@@ -1,0 +1,28 @@
+.viewer { margin-top: 64px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+.bar { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.tabs { position: relative; display: flex; gap: 2px; padding: 3px; background: var(--floor); border-radius: 8px; }
+.pill { position: absolute; top: 3px; bottom: 3px; left: 0; background: #fff; border-radius: 6px; box-shadow: 0 1px 2px rgba(14, 26, 51, .12); transition: transform .3s var(--ease-ui), width .3s var(--ease-ui); }
+.tab { position: relative; z-index: 1; min-height: 30px; padding: 0 14px; border: 0; background: none; font: 500 13px var(--sans); color: var(--mute); cursor: pointer; border-radius: 6px; }
+.tab[aria-selected='true'] { color: var(--text); }
+.host { flex: 1; font-size: 11px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.repo { font: 12px var(--mono); color: var(--ink); text-decoration: none; padding: 8px 6px; }
+.repo:hover { text-decoration: underline; }
+.frame { position: relative; aspect-ratio: 16 / 10; background: var(--paper); }
+.frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.poster { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px;
+  background: repeating-linear-gradient(0deg, transparent 0 23px, rgba(31, 63, 191, .05) 23px 24px), repeating-linear-gradient(90deg, transparent 0 23px, rgba(31, 63, 191, .05) 23px 24px); }
+.cta { min-height: 44px; padding: 0 22px; border: 1px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font: 500 14px var(--sans); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; transition: transform .16s var(--ease-ui), background .2s; }
+.cta:hover { background: var(--ink); color: #fff; }
+.cta:active { transform: scale(.97); }
+.note { font-size: 11px; color: var(--mute); }
+.skeleton { position: absolute; inset: 0; background: linear-gradient(90deg, var(--floor) 0%, #fff 50%, var(--floor) 100%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+.system { margin-top: 64px; }
+.system svg { display: block; width: 100%; height: auto; margin-top: 18px; overflow: visible; }
+.system rect { fill: var(--paper); stroke: var(--ink); stroke-opacity: .45; }
+.system rect.last { stroke: var(--red); stroke-opacity: .8; }
+.system text { font: 500 12.5px var(--sans); fill: var(--text); }
+.wire { fill: none; stroke: var(--ink); stroke-opacity: .35; stroke-dasharray: 2 4; }
+.packet { fill: var(--red); }
+@media (max-width: 760px) { .system svg { min-width: 640px; } .system { overflow-x: auto; } .frame { aspect-ratio: 4 / 5; } }
