@@ -1,10 +1,23 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { AwardPlan } from './AwardPlan'
+import { readFileSync } from 'node:fs'
 import { recognition } from '@/content'
+import { Logo } from '@/ui/Logo'
+
+// the page renders logos on the server and hands them over; the client component never imports path data
+const marks = (big: boolean) => Object.fromEntries(recognition.map((a) => [a.slug, a.logos.map((l) => <Logo key={l} id={l} draw={big ? 'scroll' : 'none'} />)]))
+const props = { awards: recognition, bayMarks: marks(false), panelMarks: marks(true) }
+
+describe('AwardPlan bundle', () => {
+  it('imports no logo data into client code', () => {
+    const src = readFileSync('src/treasury/AwardPlan.tsx', 'utf8')
+    expect(src).not.toMatch(/@\/logos|@\/ui\/Logo/)
+  })
+})
 
 describe('AwardPlan', () => {
   it('draws one bay per award, each with its logos', () => {
-    render(<AwardPlan awards={recognition} />)
+    render(<AwardPlan {...props} />)
     const bays = screen.getAllByRole('button', { name: /details/i })
     expect(bays).toHaveLength(6)
     const hack = screen.getByRole('button', { name: /HackLab/ })
@@ -12,7 +25,7 @@ describe('AwardPlan', () => {
   })
 
   it('expands a bay into its detail, linking the related story, and closes on Escape', () => {
-    render(<AwardPlan awards={recognition} />)
+    render(<AwardPlan {...props} />)
     act(() => { fireEvent.click(screen.getByRole('button', { name: /HackLab/ })) })
     const panel = screen.getByRole('dialog', { name: /HackLab/ })
     expect(within(panel).getByRole('link', { name: /FinIntel|story/i })).toHaveAttribute('href', '/work/finintel')
@@ -25,10 +38,25 @@ describe('AwardPlan', () => {
 
 describe('AwardPlan escape', () => {
   it('closes on Escape even before focus has moved into the panel', () => {
-    render(<AwardPlan awards={recognition} />)
+    render(<AwardPlan {...props} />)
     act(() => { fireEvent.click(screen.getByRole('button', { name: /HackLab/ })) })
     ;(document.activeElement as HTMLElement | null)?.blur()
     act(() => { fireEvent.keyDown(document.body, { key: 'Escape' }) })
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+})
+
+describe('AwardPlan modality', () => {
+  it('makes the plan behind an open award inert and marks the panel modal', () => {
+    const { container } = render(<AwardPlan {...props} />)
+    const bay = screen.getByRole('button', { name: /HackLab/ })
+    expect(bay).toHaveAttribute('aria-haspopup', 'dialog')
+    act(() => { fireEvent.click(bay) })
+    expect(screen.getByRole('dialog')).toHaveAttribute('aria-modal', 'true')
+    expect(container.querySelector('ol')).toHaveAttribute('inert')
+    expect(document.body.style.overflow).toBe('hidden')
+    act(() => { fireEvent.keyDown(document.body, { key: 'Escape' }) })
+    expect(container.querySelector('ol')).not.toHaveAttribute('inert')
+    expect(document.body.style.overflow).toBe('')
   })
 })

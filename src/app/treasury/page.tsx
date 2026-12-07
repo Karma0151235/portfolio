@@ -3,6 +3,7 @@ import { recognition } from '@/content'
 import { RoomHeader } from '@/rooms/RoomHeader'
 import { AwardPlan } from '@/treasury/AwardPlan'
 import { TopBar } from '@/ui/TopBar'
+import { Logo } from '@/ui/Logo'
 import styles from '@/rooms/room.module.css'
 
 export const metadata: Metadata = { title: 'Treasury', description: 'Recognition: hackathons, case competitions and selections, with who ran them.' }
@@ -13,7 +14,9 @@ export default function TreasuryRoom() {
       <TopBar room="Treasury" />
       <main id="main" className={styles.main}>
         <RoomHeader index="05 · the treasury" title="Treasury" lede="Where a cathedral keeps what it was given. Six placings and selections, each with the people who ran it. Open a bay for what happened there." />
-        <AwardPlan awards={recognition} />
+        <AwardPlan awards={recognition}
+          bayMarks={Object.fromEntries(recognition.map((a) => [a.slug, a.logos.map((l) => <Logo key={l} id={l} />)]))}
+          panelMarks={Object.fromEntries(recognition.map((a) => [a.slug, a.logos.map((l) => <Logo key={l} id={l} draw="scroll" />)]))} />
       </main>
     </>
   )

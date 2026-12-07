@@ -1,8 +1,7 @@
 'use client'
 import Link from 'next/link'
-import { startTransition, useEffect, useRef, useState, ViewTransition } from 'react'
+import { startTransition, useEffect, useRef, useState, ViewTransition, type ReactNode } from 'react'
 import type { Award } from '@/content/types'
-import { Logo } from '@/ui/Logo'
 import { sound } from '@/ui/sound'
 import bay from '@/rooms/bayplan.module.css'
 import styles from './treasury.module.css'
@@ -13,7 +12,10 @@ const COLS = 3
  * The treasury drawn in plan: one bay per award. A bay expands in place into a panel that covers the plan
  * (shared-name ViewTransition morph), and collapses back on Close or Escape, returning focus to the bay.
  */
-export function AwardPlan({ awards }: { awards: Award[] }) {
+type Marks = Record<string, ReactNode[]>
+
+/** Logos arrive pre-rendered from the server (`bayMarks` small, `panelMarks` drawn in), so no path data ships to the browser. */
+export function AwardPlan({ awards, bayMarks, panelMarks }: { awards: Award[]; bayMarks: Marks; panelMarks: Marks }) {
   const [open, setOpen] = useState<string | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const bays = useRef<Record<string, HTMLButtonElement | null>>({})
@@ -36,6 +38,13 @@ export function AwardPlan({ awards }: { awards: Award[] }) {
     return () => document.removeEventListener('keydown', onKey)
   }, [])
 
+  // while an award is open the page behind it does not scroll (phones show it as a sheet)
+  useEffect(() => {
+    if (!open) return
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = '' }
+  }, [open])
+
   useEffect(() => {
     if (open) closeRef.current?.focus()
     else if (last.current) bays.current[last.current]?.focus()
@@ -44,7 +53,7 @@ export function AwardPlan({ awards }: { awards: Award[] }) {
   return (
     <div className={bay.site} style={{ '--cols': COLS, '--rows': rows } as React.CSSProperties}>
       <div className={bay.walls}>
-        <ol className={bay.bays}>
+        <ol className={bay.bays} inert={!!open}>
           {awards.map((a, i) => (
             <li key={a.slug} className={bay.cell}>
               {open === a.slug ? (
@@ -52,11 +61,11 @@ export function AwardPlan({ awards }: { awards: Award[] }) {
               ) : (
                 <ViewTransition name={`award-${a.slug}`} share="morph" default="none">
                   <button ref={(el) => { bays.current[a.slug] = el }} type="button" className={`${bay.bay} ${styles.btn}`}
-                    aria-label={`${a.title}: details`} aria-expanded={false} onClick={() => show(a.slug, i)}>
+                    aria-label={`${a.title}: details`} aria-haspopup="dialog" onClick={() => show(a.slug, i)}>
                     <span className={bay.label}>{a.date.toUpperCase()}</span>
                     <span className={bay.num}>{a.rank}</span>
                     <span className={`${bay.art} ${styles.art}`}>
-                      {a.logos.map((l) => <span key={l} className={styles.logo}><Logo id={l} /></span>)}
+                      {bayMarks[a.slug]?.map((m, k) => <span key={k} className={styles.logo}>{m}</span>)}
                     </span>
                     <span className={bay.tb}>
                       <span className={bay.tt}><b>{a.title}</b><span>{a.detail}</span></span>
@@ -75,7 +84,7 @@ export function AwardPlan({ awards }: { awards: Award[] }) {
         </span>
         {current && (
           <ViewTransition name={`award-${current.slug}`} share="morph" default="none">
-            <div role="dialog" aria-labelledby="award-title" className={styles.panel}>
+            <div role="dialog" aria-modal="true" aria-labelledby="award-title" className={styles.panel}>
               <div className={styles.pHead}>
                 <span className="eyebrow">{current.date}</span>
                 <button ref={closeRef} type="button" className={styles.close} onClick={() => show(null)}>Close ✕</button>
@@ -88,7 +97,7 @@ export function AwardPlan({ awards }: { awards: Award[] }) {
                   {current.story && <Link href={current.story} className={styles.story}>Read the story →</Link>}
                 </div>
                 <div className={styles.pLogos}>
-                  {current.logos.map((l) => <span key={l} className={styles.pLogo}><Logo id={l} draw="scroll" /></span>)}
+                  {panelMarks[current.slug]?.map((m, k) => <span key={k} className={styles.pLogo}>{m}</span>)}
                 </div>
               </div>
             </div>
