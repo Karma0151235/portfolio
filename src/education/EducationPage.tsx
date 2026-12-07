@@ -20,7 +20,6 @@ export function EducationPage() {
         <div className="eyebrow">Education · 2022 – 2028</div>
         <h1 className={s.title}>Foundations</h1>
         <p className={s.org}>Computer science, theology and statistics</p>
-        <p className={s.lede}>Four schools, one argument: build the thing, judge it honestly, then <span className="red">prove it with numbers.</span></p>
       </header>
 
       {education.map((e, i) => (

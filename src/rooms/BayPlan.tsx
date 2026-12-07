@@ -36,7 +36,6 @@ export function BayPlan({ items, columns, years }: { items: BayItem[]; columns: 
   return (
     <div className={styles.site} style={{ '--cols': columns, '--rows': rows } as React.CSSProperties}>
       <div className={styles.walls}>
-        <span className={styles.door} aria-hidden="true" />
         <ol className={styles.bays}>
           {items.map((b, i) => (
             <li key={b.id} className={styles.cell}>
