@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import { experience } from '@/content'
-import { FlowMap } from '@/flow/FlowMap'
+import { BayPlan, bayItems } from '@/rooms/BayPlan'
 import { RoomHeader } from '@/rooms/RoomHeader'
-import { StoryIndex } from '@/rooms/StoryIndex'
 import { TopBar } from '@/ui/TopBar'
 import styles from '@/rooms/room.module.css'
 
@@ -13,15 +12,8 @@ export default function ExperienceRoom() {
     <>
       <TopBar room="Experience" />
       <main id="main" className={styles.main}>
-        <RoomHeader index="01 · the nave" title="Experience" lede="Three roles, each a problem I was handed and what changed because of it. Trace one through, or open it." />
-        <FlowMap
-          heads={['SECTOR', 'ROLE', 'WHAT CHANGED']}
-          categories={['Operations', 'Banking', 'Enterprise AI']}
-          outcomes={['Adoption', 'Operating model', 'Executive buy-in']}
-          items={experience.map((s) => ({ id: s.slug, label: s.org.split(' · ')[0].replace(' Sdn. Bhd.', '').replace(' Group', ''), category: s.flow.category, outcome: s.flow.outcome, href: `/experience/${s.slug}` }))}
-          height={220}
-        />
-        <StoryIndex stories={experience} />
+        <RoomHeader index="01 · the nave" title="Experience" lede="Three roles, each a bay of the nave: the problem I was handed, and what changed because of it." />
+        <BayPlan items={bayItems(experience, 'A')} columns={3} years={['Jan – Apr 2025', 'Apr – Aug 2026', 'Oct – Dec 2026']} />
       </main>
     </>
   )

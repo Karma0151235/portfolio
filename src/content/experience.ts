@@ -173,8 +173,8 @@ export const experience: Story[] = [
       },
     ],
     outcomes: [
-      { value: 12, caption: 'tier-1 conglomerates engaged' },
       { value: 10, prefix: 'USD ', suffix: 'M+', caption: 'enterprise pipeline supported' },
+      { value: 12, caption: 'tier-1 conglomerates engaged' },
       { value: 'C-level', caption: 'group executive buy-in' },
     ],
   },
