@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { within, fireEvent, render, screen } from '@testing-library/react'
 import { ProductViewer } from './ProductViewer'
-import { SystemDiagram } from './SystemDiagram'
+import { Architecture } from './Architecture'
+import { work } from '@/content'
 
 describe('ProductViewer', () => {
   it('loads no iframe until asked, then loads the live site', () => {
@@ -24,9 +25,13 @@ describe('ProductViewer', () => {
   })
 })
 
-describe('SystemDiagram', () => {
-  it('draws one box per station', () => {
-    const { container } = render(<SystemDiagram stations={['A', 'B', 'C']} />)
-    expect(container.querySelectorAll('[data-station]')).toHaveLength(3)
+describe('Architecture', () => {
+  it('draws the real system and keys every component with its technology', () => {
+    const finintel = work.find((s) => s.slug === 'finintel')!
+    render(<Architecture arch={finintel.architecture!} slug="finintel" />)
+    const key = screen.getByRole('list', { name: /components/i })
+    expect(within(key).getAllByRole('listitem')).toHaveLength(finintel.architecture!.nodes.length)
+    expect(key.textContent).toContain('Milvus')
+    expect(screen.getByText(/FinIntel, as built/i)).toBeInTheDocument()
   })
 })

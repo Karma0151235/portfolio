@@ -23,6 +23,7 @@ import { compare } from './compare'
 import { signoff } from './signoff'
 import { upgrade } from './upgrade'
 import { wayfind } from './wayfind'
+import { system } from './system'
 
 export type BuiltFigure = {
   update(p: number, t: number): void
@@ -34,4 +35,4 @@ export type BuiltFigure = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Builder = (root: Group, params: any, rand: () => number) => BuiltFigure
 
-export const BUILDERS: Record<BuilderName, Builder> = { city, stack, spineGate, towers, bridge, pipeline, crowd, scatter, platform, gap, strata, desks, sprints, boardroom, sources, agents, audience, route, tether, compare, signoff, upgrade, wayfind }
+export const BUILDERS: Record<BuilderName, Builder> = { city, stack, spineGate, towers, bridge, pipeline, crowd, scatter, platform, gap, strata, desks, sprints, boardroom, sources, agents, audience, route, tether, compare, signoff, upgrade, wayfind, system }

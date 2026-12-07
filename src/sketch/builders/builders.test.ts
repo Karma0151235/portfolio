@@ -8,7 +8,7 @@ const DEFAULTS: Record<string, unknown> = {
   city: { count: 20, flagships: 4 }, stack: { sheets: 30, ring: 10 }, spineGate: { keep: 20, drop: 10 },
   towers: { count: 6, siloed: true }, pipeline: { stations: ['A', 'B', 'C'] }, crowd: { count: 12, grouped: true },
   scatter: { count: 12, ordered: true }, platform: { tiers: 3 }, bridge: { towers: 6, spans: 5 },
-  gap: { from: 'A', to: 'B', closed: true }, desks: {}, sprints: {}, boardroom: {}, sources: {}, agents: {}, audience: {}, route: {}, tether: {}, compare: {}, signoff: {}, upgrade: {}, wayfind: {}, strata: { layers: [{ label: 'a', thickness: 1 }, { label: 'b', thickness: 0.5 }] },
+  gap: { from: 'A', to: 'B', closed: true }, desks: {}, sprints: {}, boardroom: {}, sources: {}, agents: {}, audience: {}, route: {}, tether: {}, compare: {}, signoff: {}, upgrade: {}, wayfind: {}, system: { nodes: [{ id: 'a', label: 'A', tech: 't', kind: 'ui', col: 0 }, { id: 'b', label: 'B', tech: 't', kind: 'store', col: 1 }], edges: [['a', 'b']], path: ['a', 'b'], caption: '' }, strata: { layers: [{ label: 'a', thickness: 1 }, { label: 'b', thickness: 0.5 }] },
 }
 
 const visibleBoxes = (root: Object3D) => {

@@ -11,7 +11,7 @@ export const BUILDER_NAMES = [
   'platform',
   'bridge',
   'gap',
-  'strata', 'desks', 'sprints', 'boardroom', 'sources', 'agents', 'audience', 'route', 'tether', 'compare', 'signoff', 'upgrade', 'wayfind'] as const
+  'strata', 'desks', 'sprints', 'boardroom', 'sources', 'agents', 'audience', 'route', 'tether', 'compare', 'signoff', 'upgrade', 'wayfind', 'system'] as const
 export type BuilderName = (typeof BUILDER_NAMES)[number]
 
 export type Vec3 = [number, number, number]
@@ -55,6 +55,20 @@ export type Outcome = {
   caption: string
 }
 
+export type ArchNode = {
+  id: string
+  label: string
+  /** the real technology, as named in the repo */
+  tech: string
+  kind: 'source' | 'ui' | 'service' | 'store' | 'model'
+  /** site grid: columns run with the request, rows sit beside it */
+  col: number
+  row?: number
+  /** gets a margin callout in the drawing */
+  callout?: boolean
+}
+export type Architecture = { nodes: ArchNode[]; edges: [string, string][]; path: string[]; caption: string }
+
 export type Media = { live?: string; video?: string; post?: string; repo?: string }
 
 export type Status = 'live' | 'playable' | 'prototype' | 'award'
@@ -72,7 +86,8 @@ export type Story = {
   outcomes: Outcome[]
   flow: { category: string; outcome: string }
   media?: Media
-  system?: string[]
+  /** the product's real system, drawn as buildings on one site */
+  architecture?: Architecture
   status?: Status
   /** organisation logos (experience: the employer) */
   logo?: LogoId[]

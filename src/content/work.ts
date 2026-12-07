@@ -15,7 +15,21 @@ export const work: Story[] = [
     status: 'award',
     logo: ['ambank'],
     media: { video: 'ABiwPSwpz3g', repo: GH + 'Hacklab2.0' },
-    system: ['Filings & news', 'Milvus index', 'Analyst agents', 'Audit check', 'CFTO brief'],
+    architecture: {
+      caption: 'FinIntel, as built',
+      nodes: [
+        { id: 'sources', label: 'Market sources', tech: 'Playwright scraper, recorded for audit', kind: 'source', col: 0, callout: true },
+        { id: 'etl', label: 'ETL', tech: 'section → chunk → embed', kind: 'service', col: 1 },
+        { id: 'pg', label: 'PostgreSQL', tech: 'metadata, structured data', kind: 'store', col: 2, row: -1 },
+        { id: 'milvus', label: 'Milvus', tech: 'vector store', kind: 'store', col: 2, callout: true },
+        { id: 'redis', label: 'Redis', tech: 'progress cache', kind: 'store', col: 2, row: 1 },
+        { id: 'agents', label: 'Agents', tech: 'Supervisor → RAG · Financial · Alert', kind: 'model', col: 3, callout: true },
+        { id: 'api', label: 'FastAPI', tech: 'REST + WebSocket', kind: 'service', col: 4 },
+        { id: 'ui', label: 'Analyst view', tech: 'cited insights', kind: 'ui', col: 5, callout: true },
+      ],
+      edges: [['sources', 'etl'], ['etl', 'pg'], ['etl', 'milvus'], ['sources', 'redis'], ['milvus', 'agents'], ['pg', 'agents'], ['agents', 'api'], ['redis', 'api'], ['api', 'ui']],
+      path: ['sources', 'etl', 'milvus', 'agents', 'api', 'ui'],
+    },
     steps: [
       {
         heading: 'Days of gathering before any judgement.',
@@ -51,7 +65,22 @@ export const work: Story[] = [
     status: 'prototype',
     logo: ['nvidia', 'gigabyte', 'alphv'],
     media: { repo: GH + 'Hackermen_GIGABYTExNvidia_Hackathon' },
-    system: ['999 call audio', 'Speech triage', 'Human confirms', 'Hospital pre-alert'],
+    architecture: {
+      caption: 'Aegis, as built',
+      nodes: [
+        { id: 'call', label: '999 call', tech: 'recorded or live audio', kind: 'source', col: 0, callout: true },
+        { id: 'stt', label: 'Omni STT', tech: 'DGX Spark speech-to-text', kind: 'model', col: 1 },
+        { id: 'fusion', label: 'Signal fusion', tech: 'FastAPI · triage tree → P1–P3', kind: 'service', col: 2, callout: true },
+        { id: 'nemotron', label: 'Nemotron', tech: 'DGX Spark · lightning + nano', kind: 'model', col: 2, row: -1.2 },
+        { id: 'dispatcher', label: 'Dispatcher', tech: 'Next.js 15 · accepts or overrides', kind: 'ui', col: 3, callout: true },
+        { id: 'pg', label: 'PostgreSQL 16', tech: 'cases', kind: 'store', col: 3, row: 1.2 },
+        { id: 'dispatch', label: 'Live dispatch', tech: 'ETA, capability, crew', kind: 'service', col: 4 },
+        { id: 'osrm', label: 'OSRM', tech: 'Greater KL road graph', kind: 'store', col: 4, row: 1.2 },
+        { id: 'hospital', label: 'Hospital pre-alert', tech: 'Nemotron nano agent', kind: 'ui', col: 5, callout: true },
+      ],
+      edges: [['call', 'stt'], ['stt', 'fusion'], ['fusion', 'nemotron'], ['fusion', 'dispatcher'], ['fusion', 'pg'], ['dispatcher', 'dispatch'], ['dispatch', 'osrm'], ['dispatch', 'pg'], ['dispatch', 'hospital'], ['nemotron', 'hospital']],
+      path: ['call', 'stt', 'fusion', 'dispatcher', 'dispatch', 'hospital'],
+    },
     steps: [
       {
         heading: 'The minute between the call and the hospital.',
@@ -99,7 +128,20 @@ export const work: Story[] = [
     status: 'live',
     logo: ['alibaba'],
     media: { live: 'https://terang4u.vercel.app', repo: GH + 'terang-alibaba' },
-    system: ['Gazettes & tenders', 'Extraction', 'Reconciliation', 'Cited portal'],
+    architecture: {
+      caption: 'Terang, as built',
+      nodes: [
+        { id: 'sources', label: 'Public sources', tech: 'portals, PDFs, plan drawings', kind: 'source', col: 0, callout: true },
+        { id: 'import', label: 'Plan scan', tech: 'OpenCV + Qwen vision', kind: 'service', col: 1 },
+        { id: 'router', label: 'AI router', tech: 'Qoder Agent SDK → Qwen', kind: 'model', col: 2, row: -1.2, callout: true },
+        { id: 'knowledge', label: 'Knowledge', tech: 'BM25 → cited answer', kind: 'service', col: 2 },
+        { id: 'db', label: 'SQLite', tech: 'project registry', kind: 'store', col: 3, row: 1.2 },
+        { id: 'api', label: 'FastAPI', tech: 'Pydantic v2', kind: 'service', col: 3 },
+        { id: 'web', label: 'Portal', tech: 'Next.js 15 · Three.js · MapLibre', kind: 'ui', col: 4, callout: true },
+      ],
+      edges: [['sources', 'import'], ['sources', 'knowledge'], ['import', 'router'], ['knowledge', 'router'], ['knowledge', 'api'], ['import', 'db'], ['db', 'api'], ['api', 'web']],
+      path: ['sources', 'import', 'knowledge', 'api', 'web'],
+    },
     steps: [
       {
         heading: 'Public, but not readable.',
@@ -146,7 +188,21 @@ export const work: Story[] = [
     status: 'live',
     logo: ['shopee'],
     media: { live: 'https://minto-iota.vercel.app', repo: GH + 'minto_HACKERMEN' },
-    system: ['Campaign data', 'Variance explainer', 'Option compare', 'Approval brief'],
+    architecture: {
+      caption: 'Minto, as built',
+      nodes: [
+        { id: 'web', label: 'Workspace', tech: 'React · Vite', kind: 'ui', col: 0, callout: true },
+        { id: 'bot', label: 'Minto Bot', tech: 'Telegram · grammY', kind: 'ui', col: 0, row: 1.4 },
+        { id: 'api', label: 'Hono API', tech: 'planner, brief synthesis', kind: 'service', col: 1 },
+        { id: 'agents', label: 'Agents', tech: 'OpenAI Agents SDK', kind: 'model', col: 2, row: -1.2, callout: true },
+        { id: 'engine', label: 'Analytics engine', tech: 'FastAPI · DuckDB · Mintology', kind: 'service', col: 2, callout: true },
+        { id: 'lake', label: '12.12 sale data', tech: 'synthetic Parquet', kind: 'store', col: 3, row: 1.2 },
+        { id: 'pg', label: 'PostgreSQL', tech: 'receipts, decisions, audit', kind: 'store', col: 3 },
+        { id: 'export', label: 'Brief', tech: 'PptxGenJS deck · Typst memo', kind: 'ui', col: 4, callout: true },
+      ],
+      edges: [['web', 'api'], ['bot', 'api'], ['api', 'agents'], ['api', 'engine'], ['engine', 'lake'], ['engine', 'pg'], ['bot', 'pg'], ['pg', 'export']],
+      path: ['web', 'api', 'engine', 'pg', 'export'],
+    },
     steps: [
       {
         heading: 'A missed plan, and days of debate.',
@@ -187,7 +243,19 @@ export const work: Story[] = [
     status: 'playable',
     logo: ['ilmu'],
     media: { live: 'https://maustudyspm.vercel.app/', repo: GH + 'ilmucode-maustudy' },
-    system: ['Question bank', 'Spaced repetition', 'Game loop', 'Multiplayer rooms'],
+    architecture: {
+      caption: 'MauStudy, as built',
+      nodes: [
+        { id: 'papers', label: 'Past-year papers', tech: 'year, school, state', kind: 'source', col: 0, callout: true },
+        { id: 'ilmu', label: 'ILMU API', tech: 'retrieve · generate · explain', kind: 'model', col: 1, callout: true },
+        { id: 'questions', label: 'Questions', tech: 'term, fill-in, MCQ', kind: 'service', col: 2 },
+        { id: 'game', label: 'Game', tech: 'browser · spaced repetition · localStorage', kind: 'ui', col: 3 },
+        { id: 'room', label: 'Room server', tech: 'Cloudflare Worker · Durable Objects', kind: 'service', col: 4, callout: true },
+        { id: 'party', label: 'Parti Kelas', tech: '2–6 players, one room code', kind: 'ui', col: 5, callout: true },
+      ],
+      edges: [['papers', 'ilmu'], ['ilmu', 'questions'], ['questions', 'game'], ['game', 'room'], ['room', 'party']],
+      path: ['papers', 'ilmu', 'questions', 'game', 'room', 'party'],
+    },
     steps: [
       {
         heading: 'Revision is a lonely grind.',
@@ -229,7 +297,18 @@ export const work: Story[] = [
     status: 'award',
     logo: ['figma', 'mst'],
     media: { post: 'https://www.linkedin.com/feed/update/urn:li:activity:7521771641627107328/', repo: GH + 'mst-golf_figma-make-a-thon' },
-    system: ['First visit', 'Onboarding', 'Tutorial', 'Location finder'],
+    architecture: {
+      caption: 'The prototype flow, in Figma Make',
+      nodes: [
+        { id: 'arrive', label: 'First visit', tech: 'no account yet', kind: 'source', col: 0, callout: true },
+        { id: 'onboard', label: 'Onboarding', tech: 'how to start', kind: 'ui', col: 1, callout: true },
+        { id: 'tutorial', label: 'Tutorial', tech: 'one short round', kind: 'ui', col: 2 },
+        { id: 'finder', label: 'Location finder', tech: 'arena map', kind: 'service', col: 3, callout: true },
+        { id: 'bay', label: 'Your bay', tech: 'where to go', kind: 'store', col: 4, callout: true },
+      ],
+      edges: [['arrive', 'onboard'], ['onboard', 'tutorial'], ['tutorial', 'finder'], ['finder', 'bay']],
+      path: ['arrive', 'onboard', 'tutorial', 'finder', 'bay'],
+    },
     steps: [
       {
         heading: 'A first visit with no map.',
