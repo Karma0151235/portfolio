@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
 import { OrthographicCamera, PCFSoftShadowMap, Scene, Group, WebGLRenderer } from 'three'
 import { computeProgress } from './progress'
+import { hasWebGL } from './hasWebGL'
 
 export type FigureHandle = {
   el: HTMLElement
@@ -29,7 +30,7 @@ export function SketchStage({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const cv = canvas.current
-    if (!cv) return
+    if (!cv || !hasWebGL()) return
     let renderer: WebGLRenderer
     try { renderer = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true }) } catch { return }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))

@@ -1,0 +1,5 @@
+.bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.home { font: 12px var(--mono); color: var(--ink); text-decoration: none; padding: 6px 2px; }
+.home:hover { text-decoration: underline; }
+.name { font: 500 13px var(--sans); letter-spacing: -.01em; }
+.room { color: var(--mute); font-weight: 400; }

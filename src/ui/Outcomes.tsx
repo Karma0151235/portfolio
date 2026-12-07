@@ -13,7 +13,7 @@ function Value({ o, animate }: { o: Outcome; animate: boolean }) {
   const [shown, setShown] = useState<number | string>(animate && numeric ? start : o.value)
 
   useEffect(() => {
-    if (!animate || !numeric || !ref.current) { setShown(o.value); return }
+    if (!animate || !numeric || !ref.current || typeof IntersectionObserver === 'undefined') { setShown(o.value); return }
     const el = ref.current
     let raf = 0
     const io = new IntersectionObserver(([e]) => {
