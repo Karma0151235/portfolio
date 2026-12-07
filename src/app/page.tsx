@@ -1,3 +1,5 @@
-export default function Home() {
-  return <main id="main" />
+import { Home } from '@/home/Home'
+
+export default function Page() {
+  return <Home />
 }
