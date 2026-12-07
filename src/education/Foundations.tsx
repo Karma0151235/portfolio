@@ -1,5 +1,5 @@
 'use client'
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { education } from '@/content'
 import type { FigureSpec } from '@/content/types'
 import { Figure } from '@/sketch/Figure'
@@ -18,12 +18,19 @@ const spec: FigureSpec = {
       anchor: `layer${i}`, value: SHORT[s.id], caption: s.credential.toUpperCase().slice(0, 34),
       side: (i % 2 ? 'left' : 'right') as 'left' | 'right', dy: [70, 60, -10, -60][i], showAt: 0.12 + i * 0.16, red: s.id === 'stpauls',
     })),
-    { anchor: 'piers', value: 'The building', caption: 'RESTS ON ALL FOUR', side: 'right' as const, dy: -40, showAt: 0.8 },
+    { anchor: 'piers', value: 'The building', caption: 'RESTS ON ALL FOUR', side: 'right' as const, dy: -40, showAt: 0.7 },
   ],
 }
 
 export function Foundations() {
   const track = useRef<HTMLDivElement>(null)
+  // the figure is only sticky on wide screens; on phones it scrolls, so it drives its own progress
+  const [wide, setWide] = useState(true)
+  useEffect(() => {
+    if (!window.matchMedia) return
+    const m = window.matchMedia('(min-width: 761px)'), on = () => setWide(m.matches)
+    on(); m.addEventListener('change', on); return () => m.removeEventListener('change', on)
+  }, [])
   return (
     <SketchStage>
       <div ref={track} className={styles.grid}>
@@ -38,7 +45,7 @@ export function Foundations() {
           ))}
         </div>
         <div className={styles.side}>
-          <Figure spec={spec} seed={4242} n={1} track={track} className={styles.fig} />
+          <Figure spec={spec} seed={4242} n={1} track={wide ? track : undefined} className={styles.fig} />
         </div>
       </div>
     </SketchStage>

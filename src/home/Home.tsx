@@ -32,7 +32,7 @@ export function Home() {
 
   return (
     <main id="main" className={`${styles.home} ${flying ? styles.flying : ''}`}>
-      {gl === true && <Model reduced={reduced} from={from} onFlying={setFlying} bindEnter={(fn) => { enter.current = fn }} />}
+      {gl === true && <Model reduced={reduced} from={from} onFlying={setFlying} bindEnter={(fn) => { enter.current = fn }} onFail={() => { enter.current = null; setGl(false) }} />}
       {gl === false && <div className={styles.fallbackWrap}><PlanFallback /></div>}
       <div className={styles.copy}>
         <div className="eyebrow">{site.name} · Kuala Lumpur</div>

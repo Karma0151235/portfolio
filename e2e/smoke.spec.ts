@@ -54,3 +54,28 @@ test('a click during the flight enters exactly one room', async ({ page }) => {
   await page.waitForTimeout(1200)
   expect(new URL(page.url()).pathname).toBe('/work')
 })
+
+test('an immediate click on the home page still enters the room', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('canvas').first().waitFor({ state: 'attached' })
+  await page.evaluate(() => (document.querySelector('nav a[href="/work"]') as HTMLAnchorElement).click())
+  await page.waitForURL('**/work', { timeout: 5000 })
+})
+
+test('a click while climbing out of a room still works', async ({ page }) => {
+  await page.goto('/?from=work')
+  await page.locator('canvas').first().waitFor({ state: 'attached' })
+  await page.waitForTimeout(100)
+  await page.evaluate(() => (document.querySelector('nav a[href="/education"]') as HTMLAnchorElement).click())
+  await page.waitForURL('**/education', { timeout: 5000 })
+})
+
+test('the foundations drawing finishes on a phone while in view', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/education')
+  const fig = page.locator('figure').first()
+  await fig.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await page.waitForTimeout(1200)
+  const ops = await fig.locator('div[class*="chip"]').evaluateAll((els) => els.map((e) => +getComputedStyle(e).opacity))
+  expect(Math.min(...ops)).toBeGreaterThan(0.95)
+})

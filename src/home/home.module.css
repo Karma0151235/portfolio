@@ -17,6 +17,7 @@
 .lbl b { display: block; font-weight: 400; opacity: .6; }
 .flying .copy { opacity: 0; transform: translateY(-6px); }
 .flying .nav, .flying .cap, .flying .lbl, .flying .corner { opacity: 0 !important; }
+.flying .nav { pointer-events: none; }
 
 .floor { position: absolute; inset: 0; z-index: 4; background: var(--paper); pointer-events: none; clip-path: inset(50%); visibility: hidden; }
 

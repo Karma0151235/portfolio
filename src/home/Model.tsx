@@ -30,9 +30,11 @@ type Props = {
   onFlying(on: boolean): void
   /** lets the plain nav links trigger the same flight */
   bindEnter(fn: (id: RoomId) => boolean): void
+  /** the renderer couldn't start: show the flat plan instead */
+  onFail(): void
 }
 
-export default function Model({ reduced, from, onFlying, bindEnter }: Props) {
+export default function Model({ reduced, from, onFlying, bindEnter, onFail }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const floorEl = useRef<HTMLDivElement>(null)
   const labels = useRef<(HTMLDivElement | null)[]>([])
@@ -41,7 +43,8 @@ export default function Model({ reduced, from, onFlying, bindEnter }: Props) {
 
   useEffect(() => {
     const el = host.current!, floor = floorEl.current!
-    const renderer = new WebGLRenderer({ antialias: true, alpha: true })
+    let renderer: WebGLRenderer
+    try { renderer = new WebGLRenderer({ antialias: true, alpha: true }) } catch { onFail(); return }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap
     el.appendChild(renderer.domElement)
@@ -118,14 +121,17 @@ export default function Model({ reduced, from, onFlying, bindEnter }: Props) {
 
     // tweens
     let tweenRaf = 0
+    let settle: ((done: boolean) => void) | null = null
+    /** resolves true when it finishes, false if a newer tween replaced it */
     const tween = (to: Partial<typeof view>, ms: number) => {
       const fromV = { ...view }, t0 = performance.now()
-      cancelAnimationFrame(tweenRaf)
-      return new Promise<void>((res) => {
+      cancelAnimationFrame(tweenRaf); settle?.(false)
+      return new Promise<boolean>((res) => {
+        settle = res
         const step = () => {
           const k = Math.min(1, (performance.now() - t0) / ms), e = ease(k)
           for (const key in to) (view as Record<string, number>)[key] = (fromV as Record<string, number>)[key] + ((to as Record<string, number>)[key] - (fromV as Record<string, number>)[key]) * e
-          if (k < 1) tweenRaf = requestAnimationFrame(step); else res()
+          if (k < 1) tweenRaf = requestAnimationFrame(step); else { settle = null; res(true) }
         }
         step()
       })
@@ -153,9 +159,8 @@ export default function Model({ reduced, from, onFlying, bindEnter }: Props) {
 
     const enter = (id: RoomId) => {
       const L = live.find((x) => x.r.id === id)!
-      if (reduced) { router.push(L.r.href); return true }
-      if (mode === 'intro') { /* allow entering during the intro: just go */ }
       if (!flight.start(id)) return false
+      if (reduced) { router.push(L.r.href); return true }
       mode = 'flying'; onFlying(true); hover = null
       sound.roomTone(TONE[L.r.tone])
       router.prefetch(L.r.href)
@@ -163,7 +168,8 @@ export default function Model({ reduced, from, onFlying, bindEnter }: Props) {
       for (const o of live) if (o !== L) later(() => { o.sp.t = 0 }, roomCenter(o.r).distanceTo(c0) * 4)
       later(() => { ctxSp.t = 0 }, 60)
       L.hov.t = 0.35
-      void tween(framed(L), 1050).then(() => {
+      void tween(framed(L), 1050).then((done) => {
+        if (!done) return
         floor.style.transition = 'none'; floor.style.visibility = 'visible'; floor.style.clipPath = floorRect(L)
         void floor.offsetHeight
         floor.style.transition = 'clip-path .55s var(--ease-page)'; floor.style.clipPath = 'inset(0px round 0px)'
@@ -174,7 +180,8 @@ export default function Model({ reduced, from, onFlying, bindEnter }: Props) {
     bindEnter(enter)
 
     // intro, or climbing out of the room we came from
-    const rebuild = () => { ctxSp.t = 1; live.forEach((o, i) => later(() => { o.sp.t = 1 }, 120 + i * 90)) }
+    const flown = () => flight.room.current !== null
+    const rebuild = () => { if (flown()) return; ctxSp.t = 1; live.forEach((o, i) => later(() => { o.sp.t = 1 }, 120 + i * 90)) }
     const back = from ? live.find((x) => x.r.id === from) : undefined
     if (reduced) {
       Object.assign(view, REST); ctxSp.x = ctxSp.t = 1; live.forEach((o) => { o.sp.x = o.sp.t = 1 }); mode = 'model'
@@ -185,10 +192,10 @@ export default function Model({ reduced, from, onFlying, bindEnter }: Props) {
       requestAnimationFrame(() => {
         floor.style.transition = 'clip-path .42s var(--ease-page)'; floor.style.clipPath = floorRect(back)
         later(() => { floor.style.visibility = 'hidden'; rebuild() }, 400)
-        later(() => { void tween({ ...REST, zoom: 1, tx: 0, tz: 0 }, 1000).then(() => { mode = 'model'; onFlying(false) }) }, 300)
+        later(() => { if (!flown()) void tween({ ...REST, zoom: 1, tx: 0, tz: 0 }, 1000).then((done) => { if (done && !flown()) { mode = 'model'; onFlying(false) } }) }, 300)
       })
     } else {
-      later(() => { rebuild(); void tween(REST, 1400).then(() => { mode = 'model' }) }, 500)
+      later(() => { if (flown()) return; rebuild(); void tween(REST, 1400).then((done) => { if (done && !flown()) mode = 'model' }) }, 500)
     }
 
     // input
@@ -255,7 +262,7 @@ export default function Model({ reduced, from, onFlying, bindEnter }: Props) {
       el.removeEventListener('pointerdown', onDown); el.removeEventListener('pointermove', onMove)
       el.removeEventListener('pointerup', onUp); el.removeEventListener('pointercancel', onUp); el.removeEventListener('pointerleave', onLeave)
       scene.traverse((o) => { (o as Mesh).geometry?.dispose?.() })
-      renderer.dispose(); renderer.domElement.remove()
+      renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove()
       flight.reset()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

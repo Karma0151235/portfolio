@@ -42,7 +42,8 @@ export function SketchStage({ children }: { children: React.ReactNode }) {
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
       if (document.hidden) return
-      const W = window.innerWidth, H = window.innerHeight, pr = renderer.getPixelRatio()
+      // size from the canvas box itself so mobile URL-bar changes can't skew the viewport mapping
+      const W = cv.clientWidth, H = cv.clientHeight, pr = renderer.getPixelRatio()
       if (cv.width !== Math.floor(W * pr) || cv.height !== Math.floor(H * pr)) renderer.setSize(W, H, false)
       renderer.setScissorTest(false); renderer.clear(); renderer.setScissorTest(true)
       const t = now / 1000
@@ -63,13 +64,13 @@ export function SketchStage({ children }: { children: React.ReactNode }) {
       }
     }
     raf = requestAnimationFrame(frame)
-    return () => { cancelAnimationFrame(raf); renderer.dispose() }
+    return () => { cancelAnimationFrame(raf); renderer.dispose(); renderer.forceContextLoss() }
   }, [])
 
   return (
     <StageCtx.Provider value={registry}>
       {children}
-      <canvas ref={canvas} aria-hidden="true" style={{ position: 'fixed', inset: 0, width: '100vw', height: '100vh', pointerEvents: 'none', zIndex: 1 }} />
+      <canvas ref={canvas} aria-hidden="true" style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 1 }} />
     </StageCtx.Provider>
   )
 }

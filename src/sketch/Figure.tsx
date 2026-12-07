@@ -89,7 +89,7 @@ export function Figure({ spec, seed, n, track, className }: Props) {
           ))}
         </>
       )}
-      {mode === 'static' && (
+      {mode !== 'gl' && (
         <ul className={styles.static}>
           {spec.labels.map((l, i) => (
             <li key={i} className={l.red ? styles.red : ''}><b>{l.value}</b>{l.caption}</li>

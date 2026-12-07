@@ -10,11 +10,13 @@ function Value({ o, animate }: { o: Outcome; animate: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const numeric = typeof o.value === 'number'
   const start = numeric ? (o.from ?? 0) : o.value
-  const [shown, setShown] = useState<number | string>(animate && numeric ? start : o.value)
+  // server HTML and no-JS readers get the real value; the count-up resets it on the client
+  const [shown, setShown] = useState<number | string>(o.value)
 
   useEffect(() => {
     if (!animate || !numeric || !ref.current || typeof IntersectionObserver === 'undefined') { setShown(o.value); return }
     const el = ref.current
+    setShown(start)
     let raf = 0
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return
