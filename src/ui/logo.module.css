@@ -1,14 +1,13 @@
 .logo { display: block; width: 100%; height: 100%; overflow: visible; }
+.wrap { display: block; width: 100%; height: 100%; }
 
-/* draw-in on scroll: progressive enhancement, complete by default */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .draw path {
-      stroke-dasharray: 1;
-      animation: draw linear both;
-      animation-timeline: view();
-      animation-range: entry 15% cover 45%;
-    }
+/* sketch-in: hidden only when scripting is on and motion is welcome, so no-JS and reduced-motion readers see it complete */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .draw path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.6s cubic-bezier(.77, 0, .175, 1);
+    transition-delay: calc(min(var(--i, 0), 60) * 18ms);
   }
+  [data-drawn] .draw path { stroke-dashoffset: 0; }
 }
-@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

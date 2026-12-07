@@ -75,7 +75,7 @@ test('education logos are complete once in view', async ({ page }) => {
   await page.goto('/education')
   const plate = page.locator('[data-school="um"] svg[role="img"]')
   await plate.evaluate((el) => el.scrollIntoView({ block: 'center' }))
-  await page.waitForTimeout(600)
+  await page.waitForTimeout(3200)
   const offs = await plate.locator('path').evaluateAll((ps) => ps.map((p) => parseFloat(getComputedStyle(p).strokeDashoffset) || 0))
   expect(Math.max(...offs)).toBeLessThan(0.05)
 })

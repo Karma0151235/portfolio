@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { act, render } from '@testing-library/react'
 import { LOGOS, type LogoId } from '.'
 import { Logo } from '@/ui/Logo'
 import { allStories, education, recognition } from '@/content'
@@ -34,5 +34,20 @@ describe('<Logo>', () => {
     const ids = [...container.querySelectorAll('linearGradient')].map((g) => g.id)
     expect(ids).toHaveLength(2)
     expect(new Set(ids).size).toBe(2)
+  })
+})
+
+describe('<Logo draw="scroll">', () => {
+  it('starts drawing when it becomes visible, even if visible on load', () => {
+    let fire: (v: boolean) => void = () => {}
+    class IO { constructor(cb: (e: { isIntersecting: boolean }[]) => void) { fire = (v) => cb([{ isIntersecting: v }]) } observe() {} disconnect() {} }
+    vi.stubGlobal('IntersectionObserver', IO)
+    const { container } = render(<Logo id="lancaster" draw="scroll" />)
+    const root = container.firstElementChild as HTMLElement
+    expect(root).not.toHaveAttribute('data-drawn')
+    act(() => fire(true))
+    expect(root).toHaveAttribute('data-drawn')
+    expect(container.querySelector('path')!.style.getPropertyValue('--i')).toBe('0')
+    vi.unstubAllGlobals()
   })
 })

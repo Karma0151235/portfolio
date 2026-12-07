@@ -23,6 +23,7 @@
 .key { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 28px; margin-top: 20px; border-top: 1px solid var(--line); counter-reset: k; }
 .key li { display: grid; grid-template-columns: 22px 1fr; padding: 11px 0; border-bottom: 1px solid var(--line); counter-increment: k; }
 .key li::before { content: counter(k, decimal-leading-zero); grid-row: span 2; font: 10px var(--mono); color: var(--ink); padding-top: 3px; }
+.sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .key b { font: 500 14px var(--sans); letter-spacing: -.01em; }
 .key span { font: 10.5px/1.45 var(--mono); color: var(--mute); }
 @media (max-width: 760px) { .frame { aspect-ratio: 4 / 5; } }

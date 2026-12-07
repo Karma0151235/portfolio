@@ -24,7 +24,7 @@ export function Architecture({ arch, slug }: { arch: Arch; slug: string }) {
       <Figure spec={spec} seed={seed} n={4} className={styles.archFig} />
       <ol className={styles.key} aria-label="Components">
         {arch.nodes.map((n) => (
-          <li key={n.id} data-kind={n.kind}><b>{n.label}</b><span>{n.tech}</span></li>
+          <li key={n.id} data-kind={n.kind}><b>{n.label}</b><i className={styles.sep}>: </i><span>{n.tech}</span></li>
         ))}
       </ol>
     </section>
