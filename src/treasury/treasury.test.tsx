@@ -22,3 +22,13 @@ describe('AwardPlan', () => {
     expect(screen.getByRole('button', { name: /HackLab/ })).toHaveFocus()
   })
 })
+
+describe('AwardPlan escape', () => {
+  it('closes on Escape even before focus has moved into the panel', () => {
+    render(<AwardPlan awards={recognition} />)
+    act(() => { fireEvent.click(screen.getByRole('button', { name: /HackLab/ })) })
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    act(() => { fireEvent.keyDown(document.body, { key: 'Escape' }) })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+})

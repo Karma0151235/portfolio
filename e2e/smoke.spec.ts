@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const ROUTES = ['/', '/experience', '/work', '/education', '/contact', '/repository',
+const ROUTES = ['/', '/experience', '/work', '/education', '/treasury', '/contact', '/repository',
   '/experience/junzo', '/experience/ambank', '/experience/axium',
   '/work/finintel', '/work/aegis', '/work/terang', '/work/minto', '/work/maustudy', '/work/mst']
 
@@ -24,7 +24,7 @@ test('a deep link renders the whole story', async ({ page }) => {
 
 test('story pages do not overflow at 375px', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  for (const r of ['/', '/experience', '/experience/ambank', '/work', '/work/terang', '/education', '/repository', '/contact']) {
+  for (const r of ['/', '/experience', '/experience/ambank', '/work', '/work/terang', '/work/aegis', '/education', '/treasury', '/repository', '/contact']) {
     await page.goto(r)
     await page.waitForTimeout(300)
     const [sw, iw] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
@@ -70,12 +70,44 @@ test('a click while climbing out of a room still works', async ({ page }) => {
   await page.waitForURL('**/education', { timeout: 5000 })
 })
 
-test('the foundations drawing finishes on a phone while in view', async ({ page }) => {
+test('education logos are complete once in view', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/education')
-  const fig = page.locator('figure').first()
-  await fig.evaluate((el) => el.scrollIntoView({ block: 'center' }))
-  await page.waitForTimeout(1200)
-  const ops = await fig.locator('div[class*="chip"]').evaluateAll((els) => els.map((e) => +getComputedStyle(e).opacity))
-  expect(Math.min(...ops)).toBeGreaterThan(0.95)
+  const plate = page.locator('[data-school="um"] svg[role="img"]')
+  await plate.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await page.waitForTimeout(600)
+  const offs = await plate.locator('path').evaluateAll((ps) => ps.map((p) => parseFloat(getComputedStyle(p).strokeDashoffset) || 0))
+  expect(Math.max(...offs)).toBeLessThan(0.05)
+})
+
+test('a bay click opens its story', async ({ page }) => {
+  await page.goto('/work')
+  await page.getByRole('link', { name: /FinIntel/ }).click()
+  await page.waitForURL('**/work/finintel')
+  await expect(page.getByRole('heading', { level: 1, name: 'FinIntel' })).toBeVisible()
+  await page.getByRole('link', { name: /all work/ }).click()
+  await page.waitForURL(/\/work$/)
+  await expect(page.getByRole('link', { name: /FinIntel/ })).toBeVisible()
+})
+
+test('with reduced motion, a bay click navigates instantly', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce' })
+  const page = await ctx.newPage()
+  await page.goto('/experience')
+  const t0 = Date.now()
+  await page.getByRole('link', { name: /Strategic Transformation/ }).click()
+  await page.waitForURL('**/experience/ambank')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  expect(Date.now() - t0).toBeLessThan(2500)
+  await ctx.close()
+})
+
+test('a treasury bay opens and closes with focus returned', async ({ page }) => {
+  await page.goto('/treasury')
+  await page.getByRole('button', { name: /HackLab/ }).click()
+  const dialog = page.getByRole('dialog', { name: /HackLab/ })
+  await expect(dialog.getByRole('link', { name: /story/ })).toHaveAttribute('href', '/work/finintel')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /HackLab/ })).toBeFocused()
 })

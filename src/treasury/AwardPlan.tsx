@@ -27,6 +27,15 @@ export function AwardPlan({ awards }: { awards: Award[] }) {
     startTransition(() => setOpen(slug))
   }
 
+  // Escape works wherever focus is, even mid-morph (effects that depend on `open` wait for the animation)
+  const openRef = useRef(open)
+  openRef.current = open
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && openRef.current) { sound.note(0, 'back'); startTransition(() => setOpen(null)) } }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
+
   useEffect(() => {
     if (open) closeRef.current?.focus()
     else if (last.current) bays.current[last.current]?.focus()
@@ -66,8 +75,7 @@ export function AwardPlan({ awards }: { awards: Award[] }) {
         </span>
         {current && (
           <ViewTransition name={`award-${current.slug}`} share="morph" default="none">
-            <div role="dialog" aria-labelledby="award-title" className={styles.panel}
-              onKeyDown={(e) => { if (e.key === 'Escape') show(null) }}>
+            <div role="dialog" aria-labelledby="award-title" className={styles.panel}>
               <div className={styles.pHead}>
                 <span className="eyebrow">{current.date}</span>
                 <button ref={closeRef} type="button" className={styles.close} onClick={() => show(null)}>Close ✕</button>
