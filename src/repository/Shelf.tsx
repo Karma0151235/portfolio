@@ -33,13 +33,13 @@ export function Shelf() {
     <>
       <section className={styles.shelf} aria-labelledby="essays">
         <h2 id="essays" className={styles.h}>Essays</h2>
-        <p className={styles.note}>Theology, ethics and judgement. Two or three, chosen carefully.</p>
-        <ol className={styles.essays}>
+        <ol className={styles.essays} aria-label="Essays">
           {repository.essays.map((e, i) => (
             <li key={e.slug} className={styles.essay}>
               <span className={styles.folio}>FOLIO {String(i + 1).padStart(2, '0')}</span>
-              <span className={styles.et}>{e.title}</span>
+              <a className={styles.et} href={e.pdf} target="_blank" rel="noreferrer">{e.title} <span aria-hidden>↗</span></a>
               <span className={styles.ed}>{e.dek}</span>
+              <span className={styles.em}>{e.course} · St. Paul’s Theological College · {e.date} · PDF, {e.pages} pp.</span>
             </li>
           ))}
         </ol>

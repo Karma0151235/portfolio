@@ -3,8 +3,16 @@ import type { Essay, RepoItem } from './types'
 const GH = 'https://github.com/Karma0151235/'
 
 const essays: Essay[] = [
-  { slug: 'essay-one', title: 'Essay forthcoming', dek: 'One of two or three essays, set here once chosen.', date: '', placeholder: true },
-  { slug: 'essay-two', title: 'Essay forthcoming', dek: 'One of two or three essays, set here once chosen.', date: '', placeholder: true },
+  {
+    slug: 'christianity-and-science', title: '“Christianity is incompatible with science”: discuss',
+    dek: 'Takes the claim literally and falsifies it with one consistent framework, tests the Resurrection with a truth table, and argues the two are not merely compatible but complementary.',
+    date: 'Apr 2026', course: 'Apologetics in Contemporary Culture', pages: 25, pdf: '/essays/christianity-and-science.pdf',
+  },
+  {
+    slug: 'creation-ex-nihilo', title: 'What creation out of nothing tells us about God',
+    dek: 'Sets creatio ex nihilo against emanation and creation from eternal matter, draws out what it says about God’s transcendence, immanence, sovereignty and goodness, and turns it into one lesson for a local church.',
+    date: 'Jan 2025', course: 'Systematic and Doctrinal Theology', pages: 13, pdf: '/essays/creation-ex-nihilo.pdf',
+  },
 ]
 
 const products: RepoItem[] = [

@@ -116,7 +116,7 @@ export type RepoItem = {
   embed?: string
 }
 
-export type Essay = { slug: string; title: string; dek: string; date: string; placeholder: boolean }
+export type Essay = { slug: string; title: string; dek: string; date: string; course: string; pages: number; pdf: string }
 
 export type Award = {
   slug: string

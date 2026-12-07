@@ -123,3 +123,12 @@ test('contact shows the email', async ({ page }) => {
   await page.goto('/contact')
   await expect(page.getByText('stephentee88@gmail.com')).toBeVisible()
 })
+
+test('essay PDFs and site icons are served', async ({ request }) => {
+  for (const u of ['/essays/christianity-and-science.pdf', '/essays/creation-ex-nihilo.pdf']) {
+    const r = await request.get(u)
+    expect(r.status()).toBe(200)
+    expect(r.headers()['content-type']).toContain('pdf')
+  }
+  for (const u of ['/icon.svg', '/favicon.ico', '/apple-icon.png']) expect((await request.get(u)).status()).toBe(200)
+})
