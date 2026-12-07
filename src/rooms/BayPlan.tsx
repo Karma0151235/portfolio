@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { NoteLink } from '@/ui/NoteLink'
 import { ViewTransition } from 'react'
 import type { Story } from '@/content/types'
 import type { LogoId } from '@/logos'
@@ -38,10 +38,10 @@ export function BayPlan({ items, columns, years }: { items: BayItem[]; columns: 
       <div className={styles.walls}>
         <span className={styles.door} aria-hidden="true" />
         <ol className={styles.bays}>
-          {items.map((b) => (
+          {items.map((b, i) => (
             <li key={b.id} className={styles.cell}>
               <ViewTransition name={`bay-${b.id}`} share="morph" default="none">
-                <Link href={b.href} className={styles.bay}>
+                <NoteLink href={b.href} note={i} className={styles.bay}>
                   <span className={styles.label}>{b.label}{b.status && MARK[b.status] && <span className={styles.mark}>{MARK[b.status]}</span>}</span>
                   <span className={styles.num}>{b.num}<small>{b.cap}</small></span>
                   <span className={styles.art}>
@@ -53,7 +53,7 @@ export function BayPlan({ items, columns, years }: { items: BayItem[]; columns: 
                     <span className={styles.tt}><b>{b.title}</b><span>{b.org} · {b.dates}</span></span>
                     <span className={styles.sheet}>SHEET<b>{b.sheet}</b></span>
                   </span>
-                </Link>
+                </NoteLink>
               </ViewTransition>
             </li>
           ))}

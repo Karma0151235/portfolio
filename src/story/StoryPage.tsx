@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ViewTransition } from 'react'
 import { Logo } from '@/ui/Logo'
+import { NoteLink } from '@/ui/NoteLink'
 import type { Story } from '@/content/types'
 import { SketchStage } from '@/sketch/SketchStage'
 import { Figure } from '@/sketch/Figure'
@@ -50,7 +51,7 @@ export function StoryPage({ story, total, prev, next }: Props) {
         {story.kind === 'work' && <ProductBlock story={story} />}
 
         <nav className={styles.nav} aria-label="More stories">
-          <Link href={base} className={styles.back}>← all {room.toLowerCase()}</Link>
+          <NoteLink href={base} note={0} kind="back" className={styles.back}>← all {room.toLowerCase()}</NoteLink>
           <div className={styles.pn}>
             {prev && <Link href={`${base}/${prev.slug}`} className={styles.card}><span className="eyebrow">← previous</span>{prev.title}</Link>}
             {next && <Link href={`${base}/${next.slug}`} className={styles.card}><span className="eyebrow">next →</span>{next.title}</Link>}

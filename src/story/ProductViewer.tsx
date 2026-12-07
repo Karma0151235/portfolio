@@ -2,6 +2,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Media } from '@/content/types'
 import styles from './viewer.module.css'
+import { sound } from '@/ui/sound'
 
 type Tab = 'live' | 'video' | 'post'
 const LABEL: Record<Tab, string> = { live: 'Live', video: 'Video', post: 'Post' }
@@ -50,7 +51,7 @@ export function ProductViewer({ media, title }: { media: Media; title: string })
             </>
           ) : (
             <div className={styles.poster}>
-              <button className={styles.cta} onClick={() => setLoaded((l) => ({ ...l, [tab]: true }))}>
+              <button className={styles.cta} onClick={() => { sound.note(tabs.indexOf(tab), 'load'); setLoaded((l) => ({ ...l, [tab]: true })) }}>
                 {tab === 'video' ? '▶ ' : ''}{CTA[tab]}
               </button>
               <span className={`mono ${styles.note}`}>{tab === 'live' ? 'runs the real product in this frame' : 'loads from YouTube'}</span>
