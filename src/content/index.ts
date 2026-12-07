@@ -9,5 +9,5 @@ export { site } from './site'
 import { experience } from './experience'
 import { work } from './work'
 export const allStories = [...experience, ...work]
-export const findStory = (kind: 'experience' | 'work', slug: string) =>
+export const findStory = (kind: 'experience' | 'projects', slug: string) =>
   (kind === 'experience' ? experience : work).find((s) => s.slug === slug)

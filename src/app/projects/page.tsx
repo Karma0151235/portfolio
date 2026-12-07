@@ -5,14 +5,14 @@ import { RoomHeader } from '@/rooms/RoomHeader'
 import { TopBar } from '@/ui/TopBar'
 import styles from '@/rooms/room.module.css'
 
-export const metadata: Metadata = { title: 'Work' }
+export const metadata: Metadata = { title: 'Projects' }
 
-export default function WorkRoom() {
+export default function ProjectsRoom() {
   return (
     <>
-      <TopBar room="Work" />
+      <TopBar room="Projects" />
       <main id="main" className={styles.main}>
-        <RoomHeader index="02 · the transept" title="Work" lede="Six products, each started from a real problem and judged by what it changed. Anything marked live or playable runs right on its page." />
+        <RoomHeader index="02 · the transept" title="Projects" lede="Six projects, each started from a real problem and judged by what it changed. Anything marked live or playable runs right on its page." />
         <BayPlan items={bayItems(work, 'B')} columns={3} />
       </main>
     </>

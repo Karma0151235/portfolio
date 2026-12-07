@@ -9,7 +9,7 @@ type Entry = { id: string; label: string; hint: string; run(go: (href: string) =
 
 function entries(): Entry[] {
   const nav = (href: string) => (go: (h: string) => void) => go(href)
-  const rooms: [string, string][] = [['Plan', '/'], ['Experience', '/experience'], ['Work', '/work'], ['Education', '/education'], ['Treasury', '/treasury'], ['Contact', '/contact'], ['Repository', '/repository']]
+  const rooms: [string, string][] = [['Plan', '/'], ['Experience', '/experience'], ['Projects', '/projects'], ['Education', '/education'], ['Treasury', '/treasury'], ['Contact', '/contact'], ['Repository', '/repository']]
   const out: Entry[] = [
     ...rooms.map(([l, h]) => ({ id: h, label: l, hint: 'room', run: nav(h) })),
     ...allStories.map((s) => ({ id: `/${s.kind}/${s.slug}`, label: s.title, hint: s.org.split(' · ')[0], run: nav(`/${s.kind}/${s.slug}`) })),

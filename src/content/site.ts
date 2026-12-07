@@ -2,7 +2,7 @@ export const site = {
   name: 'Stephen Tee',
   headline: 'From the business case to the build.',
   sub: 'Strategy, product and AI · Kuala Lumpur',
-  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? null,
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? 'stephentee88@gmail.com',
   /** null until the user confirms publishing the PDF (it carries contact details) */
   resume: process.env.NEXT_PUBLIC_RESUME_URL ?? null,
   links: {

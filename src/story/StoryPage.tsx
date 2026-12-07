@@ -13,7 +13,7 @@ import styles from './story.module.css'
 
 type Props = { story: Story; total: number; prev?: Story; next?: Story }
 
-const roomOf = (s: Story) => (s.kind === 'experience' ? 'Experience' : 'Work')
+const roomOf = (s: Story) => (s.kind === 'experience' ? 'Experience' : 'Projects')
 
 export function StoryPage({ story, total, prev, next }: Props) {
   const room = roomOf(story), base = `/${story.kind}`
@@ -48,7 +48,7 @@ export function StoryPage({ story, total, prev, next }: Props) {
           <Outcomes items={story.outcomes} />
         </section>
 
-        {story.kind === 'work' && <ProductBlock story={story} />}
+        {story.kind === 'projects' && <ProductBlock story={story} />}
 
         <nav className={styles.nav} aria-label="More stories">
           <NoteLink href={base} note={0} kind="back" className={styles.back}>← all {room.toLowerCase()}</NoteLink>

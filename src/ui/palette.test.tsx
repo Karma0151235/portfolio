@@ -15,7 +15,7 @@ describe('CommandPalette', () => {
     expect(opts).toHaveLength(1)
     expect(opts[0]).toHaveTextContent('FinIntel')
     fireEvent.keyDown(input, { key: 'Enter' })
-    expect(push).toHaveBeenCalledWith('/work/finintel')
+    expect(push).toHaveBeenCalledWith('/projects/finintel')
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 

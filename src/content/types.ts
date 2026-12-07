@@ -75,7 +75,7 @@ export type Status = 'live' | 'playable' | 'prototype' | 'award'
 
 export type Story = {
   slug: string
-  kind: 'experience' | 'work'
+  kind: 'experience' | 'projects'
   index: string
   title: string
   org: string
@@ -129,6 +129,6 @@ export type Award = {
   logos: LogoId[]
   /** what was built or done there */
   blurb: string
-  /** related story, e.g. /work/finintel */
+  /** related story, e.g. /projects/finintel */
   story?: string
 }

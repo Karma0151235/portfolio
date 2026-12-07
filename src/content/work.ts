@@ -5,7 +5,7 @@ const GH = 'https://github.com/Karma0151235/'
 export const work: Story[] = [
   {
     slug: 'finintel',
-    kind: 'work',
+    kind: 'projects',
     index: '01',
     title: 'FinIntel',
     org: 'Multi-agent market intelligence',
@@ -55,7 +55,7 @@ export const work: Story[] = [
   },
   {
     slug: 'aegis',
-    kind: 'work',
+    kind: 'projects',
     index: '02',
     title: 'Aegis',
     org: 'AI copilot for 999 ambulance dispatch',
@@ -118,7 +118,7 @@ export const work: Story[] = [
   },
   {
     slug: 'terang',
-    kind: 'work',
+    kind: 'projects',
     index: '03',
     title: 'Terang',
     org: 'Public-works transparency portal',
@@ -179,7 +179,7 @@ export const work: Story[] = [
   },
   {
     slug: 'minto',
-    kind: 'work',
+    kind: 'projects',
     index: '04',
     title: 'Minto',
     org: 'Decision copilot for retail operations',
@@ -234,7 +234,7 @@ export const work: Story[] = [
   },
   {
     slug: 'maustudy',
-    kind: 'work',
+    kind: 'projects',
     index: '05',
     title: 'MauStudy',
     org: 'SPM revision game',
@@ -287,7 +287,7 @@ export const work: Story[] = [
   },
   {
     slug: 'mst',
-    kind: 'work',
+    kind: 'projects',
     index: '06',
     title: 'MST Onboarding',
     org: 'Onboarding, tutorial and location finder for MST Golf Arena',

@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 
-const ROUTES = ['/', '/experience', '/work', '/education', '/treasury', '/contact', '/repository',
+const ROUTES = ['/', '/experience', '/projects', '/education', '/treasury', '/contact', '/repository',
   '/experience/junzo', '/experience/ambank', '/experience/axium',
-  '/work/finintel', '/work/aegis', '/work/terang', '/work/minto', '/work/maustudy', '/work/mst']
+  '/projects/finintel', '/projects/aegis', '/projects/terang', '/projects/minto', '/projects/maustudy', '/projects/mst']
 
 for (const r of ROUTES) {
   test(`${r} loads clean`, async ({ page }) => {
@@ -17,14 +17,14 @@ for (const r of ROUTES) {
 }
 
 test('a deep link renders the whole story', async ({ page }) => {
-  await page.goto('/work/finintel')
+  await page.goto('/projects/finintel')
   await expect(page.getByRole('heading', { level: 1, name: 'FinIntel' })).toBeVisible()
   await expect(page.getByText(/60%/).first()).toBeVisible()
 })
 
 test('story pages do not overflow at 375px', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  for (const r of ['/', '/experience', '/experience/ambank', '/work', '/work/terang', '/work/aegis', '/education', '/treasury', '/repository', '/contact']) {
+  for (const r of ['/', '/experience', '/experience/ambank', '/projects', '/projects/terang', '/projects/aegis', '/education', '/treasury', '/repository', '/contact']) {
     await page.goto(r)
     await page.waitForTimeout(300)
     const [sw, iw] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
@@ -38,8 +38,8 @@ test.describe('reduced motion', () => {
     await page.goto('/')
     await page.waitForTimeout(500)
     const t0 = Date.now()
-    await page.getByRole('navigation', { name: 'Rooms' }).getByRole('link', { name: 'work' }).click()
-    await page.waitForURL('**/work')
+    await page.getByRole('navigation', { name: 'Rooms' }).getByRole('link', { name: 'projects' }).click()
+    await page.waitForURL('**/projects')
     expect(Date.now() - t0).toBeLessThan(1000)
   })
 })
@@ -48,22 +48,22 @@ test('a click during the flight enters exactly one room', async ({ page }) => {
   await page.goto('/')
   await page.waitForTimeout(2500)
   const nav = page.getByRole('navigation', { name: 'Rooms' })
-  await nav.getByRole('link', { name: 'work' }).click()
+  await nav.getByRole('link', { name: 'projects' }).click()
   await nav.getByRole('link', { name: 'education' }).click({ force: true })
-  await page.waitForURL(/\/(work|education)$/, { timeout: 6000 })
+  await page.waitForURL(/\/(projects|education)$/, { timeout: 6000 })
   await page.waitForTimeout(1200)
-  expect(new URL(page.url()).pathname).toBe('/work')
+  expect(new URL(page.url()).pathname).toBe('/projects')
 })
 
 test('an immediate click on the home page still enters the room', async ({ page }) => {
   await page.goto('/')
   await page.locator('canvas').first().waitFor({ state: 'attached' })
-  await page.evaluate(() => (document.querySelector('nav a[href="/work"]') as HTMLAnchorElement).click())
-  await page.waitForURL('**/work', { timeout: 5000 })
+  await page.evaluate(() => (document.querySelector('nav a[href="/projects"]') as HTMLAnchorElement).click())
+  await page.waitForURL('**/projects', { timeout: 5000 })
 })
 
 test('a click while climbing out of a room still works', async ({ page }) => {
-  await page.goto('/?from=work')
+  await page.goto('/?from=projects')
   await page.locator('canvas').first().waitFor({ state: 'attached' })
   await page.waitForTimeout(100)
   await page.evaluate(() => (document.querySelector('nav a[href="/education"]') as HTMLAnchorElement).click())
@@ -81,12 +81,12 @@ test('education logos are complete once in view', async ({ page }) => {
 })
 
 test('a bay click opens its story', async ({ page }) => {
-  await page.goto('/work')
+  await page.goto('/projects')
   await page.getByRole('link', { name: /FinIntel/ }).click()
-  await page.waitForURL('**/work/finintel')
+  await page.waitForURL('**/projects/finintel')
   await expect(page.getByRole('heading', { level: 1, name: 'FinIntel' })).toBeVisible()
-  await page.getByRole('link', { name: /all work/ }).click()
-  await page.waitForURL(/\/work$/)
+  await page.getByRole('link', { name: /all projects/ }).click()
+  await page.waitForURL(/\/projects$/)
   await expect(page.getByRole('link', { name: /FinIntel/ })).toBeVisible()
 })
 
@@ -106,8 +106,20 @@ test('a treasury bay opens and closes with focus returned', async ({ page }) => 
   await page.goto('/treasury')
   await page.getByRole('button', { name: /HackLab/ }).click()
   const dialog = page.getByRole('dialog', { name: /HackLab/ })
-  await expect(dialog.getByRole('link', { name: /story/ })).toHaveAttribute('href', '/work/finintel')
+  await expect(dialog.getByRole('link', { name: /story/ })).toHaveAttribute('href', '/projects/finintel')
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
   await expect(page.getByRole('button', { name: /HackLab/ })).toBeFocused()
+})
+
+test('old /work links redirect to /projects', async ({ page }) => {
+  await page.goto('/work/aegis')
+  expect(new URL(page.url()).pathname).toBe('/projects/aegis')
+  await page.goto('/work')
+  expect(new URL(page.url()).pathname).toBe('/projects')
+})
+
+test('contact shows the email', async ({ page }) => {
+  await page.goto('/contact')
+  await expect(page.getByText('stephentee88@gmail.com')).toBeVisible()
 })

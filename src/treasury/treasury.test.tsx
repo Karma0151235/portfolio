@@ -28,7 +28,7 @@ describe('AwardPlan', () => {
     render(<AwardPlan {...props} />)
     act(() => { fireEvent.click(screen.getByRole('button', { name: /HackLab/ })) })
     const panel = screen.getByRole('dialog', { name: /HackLab/ })
-    expect(within(panel).getByRole('link', { name: /FinIntel|story/i })).toHaveAttribute('href', '/work/finintel')
+    expect(within(panel).getByRole('link', { name: /FinIntel|story/i })).toHaveAttribute('href', '/projects/finintel')
     expect(within(panel).getByRole('button', { name: /close/i })).toHaveFocus()
     act(() => { fireEvent.keyDown(panel, { key: 'Escape' }) })
     expect(screen.queryByRole('dialog')).toBeNull()

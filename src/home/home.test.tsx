@@ -8,7 +8,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push, prefetch: vi.fn() 
 
 describe('plan', () => {
   it('has exactly the six rooms, repository hidden', () => {
-    expect(ROOMS.map((r) => r.id).sort()).toEqual(['contact', 'education', 'experience', 'repository', 'treasury', 'work'])
+    expect(ROOMS.map((r) => r.id).sort()).toEqual(['contact', 'education', 'experience', 'projects', 'repository', 'treasury'])
     expect(ROOMS.find((r) => r.id === 'treasury')!.href).toBe('/treasury')
     expect(ROOMS.find((r) => r.id === 'repository')!.hidden).toBe(true)
   })
@@ -23,7 +23,7 @@ describe('useRoomFlight', () => {
   it('refuses a second flight while one is in progress', () => {
     const { result } = renderHook(() => useRoomFlight())
     let a = false, b = true
-    act(() => { a = result.current.start('work') })
+    act(() => { a = result.current.start('projects') })
     act(() => { b = result.current.start('experience') })
     expect(a).toBe(true)
     expect(b).toBe(false)
