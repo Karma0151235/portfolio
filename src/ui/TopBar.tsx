@@ -6,7 +6,7 @@ export function TopBar({ room }: { room?: string }) {
   return (
     <header className={styles.bar}>
       <Link href={room ? `/?from=${room.toLowerCase()}` : '/'} className={styles.home}>← plan</Link>
-      <span className={styles.name}>Stephen Tee{room ? <span className={styles.room}> / {room}</span> : null}</span>
+      <span className={styles.name}><span className={styles.who}>Stephen Tee</span>{room ? <span className={styles.room}><span className={styles.who}> / </span>{room}</span> : null}</span>
       <SoundToggle />
     </header>
   )

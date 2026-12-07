@@ -106,7 +106,8 @@ export default function Model({ reduced, from, onFlying, bindEnter }: Props) {
       cam.position.set(view.tx + Math.sin(view.az) * Math.cos(e) * R, Math.sin(e) * R, view.tz + Math.cos(view.az) * Math.cos(e) * R)
       cam.lookAt(view.tx, 0, view.tz); cam.zoom = view.zoom; cam.updateProjectionMatrix()
     }
-    const fit = () => (narrow() ? 1.35 : 1) // smaller model on phones
+    // the plan is ~100 units wide: in portrait, widen the frustum until the whole model fits across
+    const fit = () => Math.max(1, 118 / (FR * (el.clientWidth / el.clientHeight)))
     const resize = () => {
       const w = el.clientWidth, h = el.clientHeight, a = w / h, f = FR * fit()
       renderer.setSize(w, h)

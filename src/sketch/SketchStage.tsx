@@ -51,9 +51,9 @@ export function SketchStage({ children }: { children: React.ReactNode }) {
         if (r.bottom < 0 || r.top > H || r.width === 0) continue
         const tr = f.track ? f.track.getBoundingClientRect() : r
         const p = f.reduced ? 1 : computeProgress(tr.top, tr.height, H)
-        const a = r.width / r.height
-        f.cam.left = (-f.frustum * a) / 2; f.cam.right = (f.frustum * a) / 2
-        f.cam.top = f.frustum / 2; f.cam.bottom = -f.frustum / 2
+        const a = r.width / r.height, fr = f.frustum * Math.max(1, 1.15 / a) // portrait boxes: zoom out so the drawing keeps its width
+        f.cam.left = (-fr * a) / 2; f.cam.right = (fr * a) / 2
+        f.cam.top = fr / 2; f.cam.bottom = -fr / 2
         f.cam.position.set(18, 15, 18); f.cam.lookAt(0, f.lookY, 0); f.cam.updateProjectionMatrix()
         f.update(p, f.reduced ? 0 : t)
         renderer.setViewport(r.left, H - r.bottom, r.width, r.height)

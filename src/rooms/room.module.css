@@ -9,4 +9,4 @@
 .t { font: 500 17px var(--sans); letter-spacing: -.02em; }
 .s { display: block; font: 300 14px/1.5 var(--sans); color: var(--mute); margin-top: 3px; }
 .meta { font: 11px var(--mono); color: var(--red); white-space: nowrap; }
-@media (max-width: 640px) { .row { grid-template-columns: 40px 1fr; } .meta { grid-column: 2; } }
+@media (max-width: 640px) { .row { grid-template-columns: 40px 1fr; } .meta { grid-column: 2; white-space: normal; } }

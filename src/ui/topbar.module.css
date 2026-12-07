@@ -3,3 +3,6 @@
 .home:hover { text-decoration: underline; }
 .name { font: 500 13px var(--sans); letter-spacing: -.01em; }
 .room { color: var(--mute); font-weight: 400; }
+
+.home, .name { white-space: nowrap; }
+@media (max-width: 480px) { .bar { padding: 10px 16px; } .who { display: none; } .room { color: var(--text); font-weight: 500; } }
