@@ -24,9 +24,9 @@ function makeScene() {
   return { scene, root, cam: new OrthographicCamera(-1, 1, 1, -1, -100, 200) }
 }
 
-type Props = { spec: FigureSpec; seed: number; n: number }
+type Props = { spec: FigureSpec; seed: number; n: number; track?: React.RefObject<HTMLElement | null>; className?: string }
 
-export function Figure({ spec, seed, n }: Props) {
+export function Figure({ spec, seed, n, track, className }: Props) {
   const stage = useSketchStage()
   const reduced = useReducedMotion()
   const el = useRef<HTMLElement>(null)
@@ -44,7 +44,7 @@ export function Figure({ spec, seed, n }: Props) {
     const v = new Vector3()
     const resolve = (l: LabelSpec) => (typeof l.anchor === 'string' ? (built.anchors[l.anchor]?.() ?? new Vector3()) : v.set(...l.anchor))
     const remove = stage.add({
-      el: el.current, scene, cam, root, frustum: spec.frustum ?? 15, lookY: built.lookY ?? 1.6, reduced,
+      el: el.current, track: track?.current, scene, cam, root, frustum: spec.frustum ?? 15, lookY: built.lookY ?? 1.6, reduced,
       update: built.update,
       place(w, h, p) {
         spec.labels.forEach((l, i) => {
@@ -68,10 +68,10 @@ export function Figure({ spec, seed, n }: Props) {
       remove()
       scene.traverse((o) => { const m = o as Mesh; m.geometry?.dispose?.() })
     }
-  }, [mode, stage, spec, seed, reduced])
+  }, [mode, stage, spec, seed, reduced, track])
 
   return (
-    <figure ref={el} className={styles.viz} data-mode={mode}>
+    <figure ref={el} className={`${styles.viz} ${className ?? ''}`} data-mode={mode}>
       {mode === 'gl' && (
         <>
           <svg className={styles.lead} aria-hidden="true">

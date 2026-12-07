@@ -1,0 +1,27 @@
+.shelf { margin-top: 72px; }
+.h { font: 500 22px var(--sans); letter-spacing: -.02em; }
+.note { font: 300 15px var(--sans); color: var(--mute); margin-top: 6px; }
+.essays { list-style: none; margin-top: 24px; border-top: 1px solid var(--line); }
+.essay { display: grid; grid-template-columns: 110px 1fr; gap: 4px 18px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.folio { font: 11px var(--mono); color: var(--red); grid-row: span 2; padding-top: 3px; }
+.et { font: 500 17px var(--sans); letter-spacing: -.02em; color: var(--mute); }
+.ed { font: 300 14px var(--sans); color: var(--mute); }
+.grid { list-style: none; margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.item { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; display: flex; flex-direction: column; background: #fff; transition: border-color .2s var(--ease-ui); }
+.item:hover { border-color: rgba(31, 63, 191, .4); }
+.wide { grid-column: 1 / -1; }
+.plate { height: 120px; display: grid; place-items: center; border-radius: 8px; margin: -2px -4px 12px;
+  background: repeating-linear-gradient(0deg, transparent 0 15px, rgba(31, 63, 191, .045) 15px 16px), repeating-linear-gradient(90deg, transparent 0 15px, rgba(31, 63, 191, .045) 15px 16px); }
+.plate svg { height: 100%; }
+.embed { position: relative; aspect-ratio: 485 / 402; max-height: 520px; margin: -2px -4px 14px; border-radius: 8px; overflow: hidden; background: var(--paper); display: grid; place-items: center; }
+.embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.play { min-height: 44px; padding: 0 22px; border: 1px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font: 500 14px var(--sans); cursor: pointer; transition: transform .16s var(--ease-ui), background .2s; }
+.play:hover { background: var(--ink); color: #fff; }
+.play:active { transform: scale(.97); }
+.meta { display: flex; justify-content: space-between; gap: 8px; font: 10.5px var(--mono); color: var(--ink); opacity: .75; }
+.title { font: 500 16px var(--sans); letter-spacing: -.015em; margin-top: 8px; }
+.blurb { font: 300 14px/1.5 var(--sans); color: var(--mute); margin-top: 4px; flex: 1; }
+.links { display: flex; gap: 14px; margin-top: 12px; }
+.links a { font: 12px var(--mono); color: var(--ink); text-decoration: none; padding: 4px 0; }
+.links a:hover { text-decoration: underline; }
+@media (min-width: 900px) { .wide { display: grid; grid-template-columns: 1.3fr 1fr; column-gap: 24px; } .wide .embed { grid-row: span 5; margin: 0; } }

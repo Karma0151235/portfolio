@@ -1,0 +1,17 @@
+.grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; margin-top: 40px; }
+.copy { display: flex; flex-direction: column; }
+.stratum { min-height: 72vh; display: flex; flex-direction: column; justify-content: center; border-top: 1px solid var(--line); padding: 40px 0; }
+.school { font: 500 26px/1.15 var(--sans); letter-spacing: -.03em; margin-top: 12px; }
+.cred { font: 400 15px var(--sans); color: var(--mute); margin-top: 6px; }
+.points { margin-top: 18px; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.points li { font: 300 15.5px/1.6 var(--sans); color: #26324d; padding-left: 16px; position: relative; }
+.points li::before { content: ''; position: absolute; left: 0; top: .72em; width: 6px; height: 1px; background: var(--ink); }
+.side { position: relative; }
+/* sticky makes a stacking context, so lift it above the shared canvas and let the canvas show through */
+.fig { position: sticky; top: calc(50vh - 270px + 28px); height: 540px; z-index: 2; background: none; }
+@media (max-width: 760px) {
+  .grid { grid-template-columns: 1fr; }
+  .side { order: -1; }
+  .fig { position: relative; top: auto; height: 380px; z-index: auto; }
+  .stratum { min-height: 0; }
+}

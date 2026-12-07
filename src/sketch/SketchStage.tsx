@@ -6,6 +6,8 @@ import { hasWebGL } from './hasWebGL'
 
 export type FigureHandle = {
   el: HTMLElement
+  /** element whose scroll position drives progress; defaults to el */
+  track?: HTMLElement | null
   scene: Scene
   cam: OrthographicCamera
   root: Group
@@ -47,7 +49,8 @@ export function SketchStage({ children }: { children: React.ReactNode }) {
       for (const f of figures.current) {
         const r = f.el.getBoundingClientRect()
         if (r.bottom < 0 || r.top > H || r.width === 0) continue
-        const p = f.reduced ? 1 : computeProgress(r.top, r.height, H)
+        const tr = f.track ? f.track.getBoundingClientRect() : r
+        const p = f.reduced ? 1 : computeProgress(tr.top, tr.height, H)
         const a = r.width / r.height
         f.cam.left = (-f.frustum * a) / 2; f.cam.right = (f.frustum * a) / 2
         f.cam.top = f.frustum / 2; f.cam.bottom = -f.frustum / 2
