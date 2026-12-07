@@ -6,7 +6,7 @@ const essays: Essay[] = [
   {
     slug: 'christianity-and-science', title: '“Christianity is incompatible with science”: discuss',
     dek: 'Takes the claim literally and falsifies it with one consistent framework, tests the Resurrection with a truth table, and argues the two are not merely compatible but complementary.',
-    date: 'Apr 2026', course: 'Apologetics in Contemporary Culture', pages: 25, pdf: '/essays/christianity-and-science.pdf',
+    date: 'Apr 2026', course: 'Apologetics in Contemporary Culture', pages: 23, pdf: '/essays/christianity-and-science.pdf',
   },
   {
     slug: 'creation-ex-nihilo', title: 'What creation out of nothing tells us about God',
