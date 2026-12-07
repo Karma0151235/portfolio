@@ -1,0 +1,5 @@
+.grid { display: grid; border-top: 1px solid rgba(180, 54, 28, .25); margin-top: 26px; }
+.cell { padding: 22px 20px 6px 0; }
+.num { font: 500 clamp(38px, 5vw, 56px)/1 var(--sans); letter-spacing: -.05em; color: var(--red); font-variant-numeric: tabular-nums; }
+.cap { font: 10.5px/1.5 var(--mono); color: #7a5a50; margin-top: 10px; letter-spacing: .03em; text-transform: uppercase; max-width: 22ch; }
+@media (max-width: 760px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }

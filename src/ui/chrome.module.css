@@ -1,0 +1,2 @@
+.chip { font: 11px var(--mono); color: var(--ink); background: transparent; border: 1px solid rgba(31, 63, 191, .28); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.chip[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
