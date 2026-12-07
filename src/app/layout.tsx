@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Inter, JetBrains_Mono } from 'next/font/google'
+import { CommandPalette } from '@/ui/CommandPalette'
 import './globals.css'
 
 const sans = Inter({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--font-sans' })
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://stephentee.vercel.app'),
   title: { default: 'Stephen Tee', template: '%s · Stephen Tee' },
   description: 'From the business case to the build. Strategy, product and AI · Kuala Lumpur.',
+  openGraph: { type: 'website', siteName: 'Stephen Tee' },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -17,6 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <a href="#main" className="skip">Skip to content</a>
         {children}
+        <CommandPalette />
       </body>
     </html>
   )

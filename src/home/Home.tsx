@@ -45,7 +45,7 @@ export function Home() {
         ))}
       </nav>
       <div className={styles.corner}><SoundToggle /></div>
-      {gl && <div className={styles.cap}>MODEL 1:500 · CARD &amp; INK<br />drag to turn · click a room to enter</div>}
+      {gl && <div className={styles.cap}>MODEL 1:500 · CARD &amp; INK<br />drag to turn · click a room to enter · ⌘K</div>}
     </main>
   )
 }
