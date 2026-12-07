@@ -1,0 +1,31 @@
+.btn { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.ghost { visibility: hidden; }
+.art { flex-wrap: wrap; gap: 14px 22px; }
+.logo { display: block; width: min(110px, 40%); height: 64px; }
+.art .logo:only-child { width: min(180px, 70%); height: 110px; }
+
+.panel {
+  position: absolute; inset: 11px; z-index: 3; display: grid; grid-template-rows: auto 1fr; gap: 20px;
+  padding: 28px 32px; background: #fff; border: 1px solid var(--ink); overflow: auto;
+}
+.pHead { display: flex; justify-content: space-between; align-items: center; }
+.close {
+  min-height: 44px; padding: 0 16px; border: 1px solid rgba(31, 63, 191, .35); border-radius: 999px; background: #fff;
+  font: 11px var(--mono); color: var(--ink); cursor: pointer; transition: background-color .2s var(--ease-ui), transform .12s var(--ease-ui);
+}
+.close:active { transform: scale(.97); }
+.close:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .close:hover { background: rgba(31, 63, 191, .06); } }
+.pBody { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; align-items: center; }
+.pTitle { font: 500 clamp(24px, 3vw, 34px)/1.15 var(--sans); letter-spacing: -.03em; }
+.pNum { margin-top: 12px; font: 500 18px/1.35 var(--sans); color: var(--red); }
+.blurb { margin-top: 16px; font: 16px/1.6 var(--sans); color: var(--text); max-width: 46ch; }
+.story { display: inline-block; margin-top: 22px; font: 12px var(--mono); color: var(--ink); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+.pLogos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 28px; }
+.pLogo { display: block; width: min(200px, 44%); height: 120px; }
+.pLogos .pLogo:only-child { width: min(320px, 80%); height: 200px; }
+@media (max-width: 760px) {
+  .panel { position: fixed; inset: 64px 12px 12px; padding: 20px; }
+  .pBody { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .pLogos { order: -1; }
+}

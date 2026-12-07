@@ -1,13 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { recognition, site } from '@/content'
+import { site } from '@/content'
 import { RoomHeader } from '@/rooms/RoomHeader'
 import { CopyEmail } from '@/ui/CopyEmail'
 import { TopBar } from '@/ui/TopBar'
 import room from '@/rooms/room.module.css'
 import styles from './contact.module.css'
 
-export const metadata: Metadata = { title: 'Contact', description: 'LinkedIn, GitHub, Kattis and recognition.' }
+export const metadata: Metadata = { title: 'Contact', description: 'LinkedIn, GitHub and Kattis.' }
 
 const LINKS: [string, string, string][] = [
   ['LinkedIn', site.links.linkedin, 'stephen-tee'],
@@ -28,14 +28,7 @@ export default function ContactRoom() {
           ))}
           {site.resume && <li><span className={styles.k}>Résumé</span><a href={site.resume} download>PDF ↓</a></li>}
         </ul>
-        <section className={styles.rec} aria-labelledby="rec">
-          <h2 id="rec" className="eyebrow red">Recognition</h2>
-          <ol>
-            {recognition.map((a) => (
-              <li key={a.title}><span className={styles.d}>{a.date}</span><span className={styles.t}>{a.title}</span><span className={styles.s}>{a.detail}</span></li>
-            ))}
-          </ol>
-        </section>
+        <p className={styles.rec}><Link href="/treasury">Recognition lives in the Treasury: six placings and selections →</Link></p>
         <Link href="/repository" className={styles.mark} aria-label="Repository">∗</Link>
       </main>
     </>

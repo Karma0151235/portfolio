@@ -1,6 +1,6 @@
 import { Shape, Vector2 } from 'three'
 
-export type RoomId = 'contact' | 'experience' | 'work' | 'education' | 'repository'
+export type RoomId = 'contact' | 'experience' | 'work' | 'education' | 'treasury' | 'repository'
 export type Room = {
   id: RoomId; label: string; index: string; href: string; h: number
   /** plan units (x 0..100, y 0..76): [x, y, w, h] */
@@ -17,6 +17,7 @@ export const ROOMS: Room[] = [
   { id: 'experience', label: 'Experience', index: '01', href: '/experience', rect: [7, 22, 43, 32], h: 11, tone: 2 },
   { id: 'work', label: 'Work', index: '02', href: '/work', rect: [50, 6, 12, 64], h: 13, tone: 2 },
   { id: 'education', label: 'Education', index: '03', href: '/education', rect: [62, 22, 18, 32], h: 11, apse: true, tone: 1 },
+  { id: 'treasury', label: 'Treasury', index: '05', href: '/treasury', rect: [62, 54, 12, 11], h: 7, tone: 1 },
   { id: 'repository', label: 'Repository', index: '∗', href: '/repository', oct: [33, 71, 5.2], h: 7, hidden: true, tone: 0 },
 ]
 

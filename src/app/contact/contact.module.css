@@ -3,12 +3,8 @@
 .k { font: 11px var(--mono); color: var(--ink); text-transform: uppercase; letter-spacing: .06em; }
 .links a, .links button { font: 500 18px var(--sans); letter-spacing: -.02em; text-decoration: none; padding: 4px 0; }
 .links a:hover { color: var(--ink); }
-.rec { margin-top: 72px; }
-.rec ol { list-style: none; margin-top: 18px; border-top: 1px solid var(--line); }
-.rec li { display: grid; grid-template-columns: 140px 1fr; gap: 2px 0; padding: 14px 0; border-bottom: 1px solid var(--line); }
-.d { font: 11px var(--mono); color: var(--ink); grid-row: span 2; padding-top: 3px; }
-.t { font: 500 15.5px var(--sans); letter-spacing: -.01em; }
-.s { font: 300 14px var(--sans); color: var(--mute); }
+.rec { margin-top: 72px; font: 13px var(--mono); }
+.rec a { color: var(--red); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
 .mark { display: inline-block; margin-top: 64px; font: 14px var(--mono); color: var(--ink); opacity: .3; text-decoration: none; padding: 8px; margin-left: -8px; transition: opacity .2s; }
 .mark:hover, .mark:focus-visible { opacity: 1; }
-@media (max-width: 560px) { .links li, .rec li { grid-template-columns: 96px 1fr; } }
+@media (max-width: 560px) { .links li { grid-template-columns: 96px 1fr; } }

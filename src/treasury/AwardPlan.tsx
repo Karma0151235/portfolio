@@ -1,0 +1,92 @@
+'use client'
+import Link from 'next/link'
+import { startTransition, useEffect, useRef, useState, ViewTransition } from 'react'
+import type { Award } from '@/content/types'
+import { Logo } from '@/ui/Logo'
+import { sound } from '@/ui/sound'
+import bay from '@/rooms/bayplan.module.css'
+import styles from './treasury.module.css'
+
+const COLS = 3
+
+/**
+ * The treasury drawn in plan: one bay per award. A bay expands in place into a panel that covers the plan
+ * (shared-name ViewTransition morph), and collapses back on Close or Escape, returning focus to the bay.
+ */
+export function AwardPlan({ awards }: { awards: Award[] }) {
+  const [open, setOpen] = useState<string | null>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const bays = useRef<Record<string, HTMLButtonElement | null>>({})
+  const last = useRef<string | null>(null)
+  const rows = Math.ceil(awards.length / COLS)
+  const current = awards.find((a) => a.slug === open)
+
+  const show = (slug: string | null, i = 0) => {
+    sound.note(i, slug ? 'open' : 'back')
+    if (slug) last.current = slug
+    startTransition(() => setOpen(slug))
+  }
+
+  useEffect(() => {
+    if (open) closeRef.current?.focus()
+    else if (last.current) bays.current[last.current]?.focus()
+  }, [open])
+
+  return (
+    <div className={bay.site} style={{ '--cols': COLS, '--rows': rows } as React.CSSProperties}>
+      <div className={bay.walls}>
+        <ol className={bay.bays}>
+          {awards.map((a, i) => (
+            <li key={a.slug} className={bay.cell}>
+              {open === a.slug ? (
+                <div className={`${bay.bay} ${styles.ghost}`} aria-hidden="true" />
+              ) : (
+                <ViewTransition name={`award-${a.slug}`} share="morph" default="none">
+                  <button ref={(el) => { bays.current[a.slug] = el }} type="button" className={`${bay.bay} ${styles.btn}`}
+                    aria-label={`${a.title}: details`} aria-expanded={false} onClick={() => show(a.slug, i)}>
+                    <span className={bay.label}>{a.date.toUpperCase()}</span>
+                    <span className={bay.num}>{a.rank}</span>
+                    <span className={`${bay.art} ${styles.art}`}>
+                      {a.logos.map((l) => <span key={l} className={styles.logo}><Logo id={l} /></span>)}
+                    </span>
+                    <span className={bay.tb}>
+                      <span className={bay.tt}><b>{a.title}</b><span>{a.detail}</span></span>
+                      <span className={bay.sheet}>SHEET<b>T-{String(i + 1).padStart(2, '0')}</b></span>
+                    </span>
+                  </button>
+                </ViewTransition>
+              )}
+            </li>
+          ))}
+        </ol>
+        <span className={bay.cols} aria-hidden="true">
+          {Array.from({ length: (COLS + 1) * (rows + 1) }, (_, i) => (
+            <i key={i} style={{ left: `${((i % (COLS + 1)) / COLS) * 100}%`, top: `${(Math.floor(i / (COLS + 1)) / rows) * 100}%` }} />
+          ))}
+        </span>
+        {current && (
+          <ViewTransition name={`award-${current.slug}`} share="morph" default="none">
+            <div role="dialog" aria-labelledby="award-title" className={styles.panel}
+              onKeyDown={(e) => { if (e.key === 'Escape') show(null) }}>
+              <div className={styles.pHead}>
+                <span className="eyebrow">{current.date}</span>
+                <button ref={closeRef} type="button" className={styles.close} onClick={() => show(null)}>Close ✕</button>
+              </div>
+              <div className={styles.pBody}>
+                <div>
+                  <h2 id="award-title" className={styles.pTitle}>{current.title}</h2>
+                  <p className={styles.pNum}>{current.detail}</p>
+                  <p className={styles.blurb}>{current.blurb}</p>
+                  {current.story && <Link href={current.story} className={styles.story}>Read the story →</Link>}
+                </div>
+                <div className={styles.pLogos}>
+                  {current.logos.map((l) => <span key={l} className={styles.pLogo}><Logo id={l} draw="scroll" /></span>)}
+                </div>
+              </div>
+            </div>
+          </ViewTransition>
+        )}
+      </div>
+    </div>
+  )
+}

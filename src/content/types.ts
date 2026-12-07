@@ -105,6 +105,8 @@ export type Essay = { slug: string; title: string; dek: string; date: string; pl
 export type Award = {
   slug: string
   title: string
+  /** short placing for the bay, e.g. "Top 10" */
+  rank: string
   detail: string
   date: string
   /** organiser / sponsor / audience logos */
