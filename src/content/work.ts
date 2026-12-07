@@ -20,38 +20,17 @@ export const work: Story[] = [
       {
         heading: 'Days of gathering before any judgement.',
         body: 'Financial analysts spent most of their time **assembling** market intelligence by hand: filings, news, numbers. The thinking only started once the gathering was done.',
-        figure: {
-          builder: 'stack',
-          params: { sheets: 48, ring: 8 },
-          caption: 'The manual pile',
-          labels: [{ anchor: 'top', value: 'Manual', caption: 'FILINGS, NEWS, FIGURES', side: 'right', dy: -20 }],
-        },
+        figure: { builder: 'sources', params: { trips: 10 }, caption: 'Gathering first, thinking last', labels: [ { anchor: 'filings', value: 'Filings', caption: 'NEWS · NUMBERS', side: 'left', dy: -30 }, { anchor: 'judgement', value: 'Judgement', caption: 'ONLY AFTER THE GATHERING', side: 'right', dy: 120, red: true, showAt: 0.85 } ], brief: "Claim: analysts spent their time gathering filings, news and numbers; judgement came last. Drawing: three far-apart source piles, sheets ferried one by one to an analyst's desk; the vermilion judgement block appears only at the end." },
       },
       {
         heading: 'Split the job across specialists.',
         body: 'We designed a **multi-agent framework** over a **Milvus** vector store: each agent owns one part of the analysis, and an audit step checks the output before anyone sees it.',
-        figure: {
-          builder: 'pipeline',
-          params: { stations: ['Filings', 'Milvus', 'Agents', 'Audit', 'Brief'] },
-          caption: 'The agent pipeline',
-          labels: [
-            { anchor: 'station2', value: 'Analyst agents', caption: 'ONE JOB EACH', side: 'left', dy: -40 },
-            { anchor: 'station3', value: 'Audit-ready', caption: 'CHECKED BEFORE DELIVERY', side: 'right', red: true, dy: 40 },
-          ],
-        },
+        figure: { builder: 'agents', params: { count: 5 }, caption: 'Specialists around one store', labels: [ { anchor: 'store', value: 'Milvus', caption: 'VECTOR STORE', side: 'left', dy: -40 }, { anchor: 'agent', value: 'Agents', caption: 'ONE PART OF THE ANALYSIS EACH', side: 'left', dy: 40 }, { anchor: 'audit', value: 'Audit', caption: 'CHECKED BEFORE ANYONE SEES IT', side: 'right', dy: -20, red: true } ], brief: "Claim: a multi-agent framework over a Milvus vector store, each agent owning one part, with an audit step before anyone sees output. Drawing: agent kiosks around a store drum, output through a vermilion audit gate to the brief." },
       },
       {
         heading: 'Presented to the people who would use it.',
         body: 'FinIntel automated ==60% of manual financial analysis== workflows. We presented it to AmBank\'s ==Group CFTO== and senior leaders from Microsoft and Huawei Malaysia, and placed **3rd of 18 teams**.',
-        figure: {
-          builder: 'platform',
-          params: { tiers: 3, podium: true },
-          caption: 'Audit-ready, to the top',
-          labels: [
-            { anchor: 'top', value: '60%', caption: 'ANALYSIS AUTOMATED', side: 'right', red: true, dy: -20 },
-            { anchor: 'base', value: '3rd / 18', caption: 'HACKLAB 2.0', side: 'left', dy: 40 },
-          ],
-        },
+        figure: { builder: 'audience', params: { rows: 3, guests: 3, place: 3 }, caption: 'In front of the people who would use it', labels: [ { anchor: 'stage', value: '60%', caption: 'MANUAL ANALYSIS AUTOMATED', side: 'left', dy: -30, red: true }, { anchor: 'front', value: 'Group CFTO', caption: 'MICROSOFT · HUAWEI MALAYSIA', side: 'left', dy: 50 }, { anchor: 'third', value: '3rd of 18', caption: 'TEAMS', side: 'right', dy: -20, red: true } ], brief: "Claim: automated 60% of manual analysis; presented to AmBank's Group CFTO with Microsoft and Huawei leaders; 3rd of 18. Drawing: the product on stage, three guests in the front row, a podium with third place in vermilion." },
       },
     ],
     outcomes: [
@@ -81,6 +60,7 @@ export const work: Story[] = [
           params: { from: '999 call', to: 'Hospital', closed: false },
           caption: 'The lost minute',
           labels: [{ anchor: 'gap', value: 'The golden minute', caption: 'LOST BETWEEN CALL AND HOSPITAL', side: 'right', red: true, dy: -30 }],
+          brief: "Claim: a gap between what the caller says and what the hospital knows. Drawing: the call and the hospital, with an open gap between them.",
         },
       },
       {
@@ -91,17 +71,13 @@ export const work: Story[] = [
           params: { stations: ['Call', 'Triage', 'Human', 'Pre-alert'], gateAt: 2 },
           caption: 'Speech to pre-alert',
           labels: [{ anchor: 'station2', value: 'Human confirms', caption: 'EVERY CALL', side: 'left', red: true, dy: -40 }],
+          brief: "Claim: speech becomes a structured triage and a drafted pre-alert; a dispatcher confirms every call. Drawing: stations in a line; the packet stops at the tall human check before going on.",
         },
       },
       {
         heading: 'The hospital knows before the ambulance arrives.',
         body: 'An end-to-end flow from **speech triage to hospital pre-alert**, built on NVIDIA DGX Spark.',
-        figure: {
-          builder: 'gap',
-          params: { from: '999 call', to: 'Hospital', closed: true },
-          caption: 'The gap, bridged',
-          labels: [{ anchor: 'gap', value: 'Pre-alerted', caption: 'BEFORE ARRIVAL', side: 'right', red: true, dy: -30 }],
-        },
+        figure: { builder: 'route', params: {}, caption: 'The alert outruns the ambulance', labels: [ { anchor: 'hospital', value: 'Pre-alert', caption: 'BEFORE THE AMBULANCE ARRIVES', side: 'right', dy: -30, red: true }, { anchor: 'call', value: '999 call', caption: 'SPEECH → TRIAGE', side: 'left', dy: 30 } ], brief: "Claim: the hospital knows before the ambulance arrives. Drawing: the ambulance still on the road while the vermilion pre-alert lands on the hospital roof." },
       },
     ],
     outcomes: [
@@ -131,6 +107,7 @@ export const work: Story[] = [
           params: { count: 40, ordered: false, sheets: true },
           caption: 'Scattered public records',
           labels: [{ anchor: 'cluster', value: 'Scattered', caption: 'GAZETTES · TENDERS · REPORTS', side: 'left', dy: 30 }],
+          brief: "Claim: public-works spending is public but scattered across documents nobody reads end to end. Drawing: sheets strewn across the ground, no order.",
         },
       },
       {
@@ -141,17 +118,13 @@ export const work: Story[] = [
           params: { stations: ['Sources', 'Extract', 'Reconcile', 'Cite'] },
           caption: 'From documents to cited figures',
           labels: [{ anchor: 'station3', value: 'Cited', caption: 'EVERY FIGURE', side: 'right', red: true, dy: -40 }],
+          brief: "Claim: Terang extracts and reconciles figures and refuses any number without a citation. Drawing: sources \u2192 extract \u2192 reconcile \u2192 cite, the last station in vermilion.",
         },
       },
       {
         heading: 'A portal anyone can audit.',
         body: 'A live portal where every figure is ==tethered to its source==, so a citizen or a journalist can check it themselves.',
-        figure: {
-          builder: 'scatter',
-          params: { count: 40, ordered: true, sheets: true },
-          caption: 'Every figure tethered',
-          labels: [{ anchor: 'cluster', value: '100%', caption: 'FIGURES CITED', side: 'right', red: true, dy: -30 }],
-        },
+        figure: { builder: 'tether', params: { count: 12 }, caption: 'Every figure on a tether', labels: [ { anchor: 'figure', value: '100%', caption: 'OF FIGURES CITED', side: 'right', dy: -40, red: true }, { anchor: 'source', value: 'Source', caption: 'ONE CLICK AWAY', side: 'left', dy: 30 } ], brief: "Claim: every figure is tethered to its source so anyone can check it. Drawing: a portal of figures, each tied by a vermilion line to the sheet it came from." },
       },
     ],
     outcomes: [
@@ -180,27 +153,18 @@ export const work: Story[] = [
           params: { from: 'Plan', to: 'Actual', closed: false, vertical: true },
           caption: 'Plan versus actual',
           labels: [{ anchor: 'gap', value: 'The miss', caption: 'WHY? NOBODY AGREES', side: 'right', red: true, dy: -30 }],
+          brief: "Claim: a missed plan leads to days of arguing about why. Drawing: plan and actual with the gap left open.",
         },
       },
       {
         heading: 'Explain, compare, then draft.',
         body: 'Minto **explains the variance**, lays the options side by side, then **drafts the brief**, with a receipt for every figure.',
-        figure: {
-          builder: 'pipeline',
-          params: { stations: ['Data', 'Explain', 'Compare', 'Brief'] },
-          caption: 'Decision pipeline',
-          labels: [{ anchor: 'station2', value: 'Options', caption: 'SIDE BY SIDE', side: 'left', dy: -40 }],
-        },
+        figure: { builder: 'compare', params: { options: 3, pick: 1 }, caption: 'Explain, then compare', labels: [ { anchor: 'variance', value: 'Variance', caption: 'EXPLAINED', side: 'left', dy: -30, red: true }, { anchor: 'options', value: 'Options', caption: 'SIDE BY SIDE', side: 'right', dy: 40 } ], brief: "Claim: Minto explains the variance, lays options side by side, then drafts. Drawing: plan vs actual with the variance boxed in vermilion, then three options on plinths, one lifted." },
       },
       {
         heading: 'A decision someone can sign.',
         body: 'The output is an ==approval-ready brief==: the explanation, the trade-offs, and the recommended call, ready for sign-off.',
-        figure: {
-          builder: 'platform',
-          params: { tiers: 3 },
-          caption: 'Approval-ready',
-          labels: [{ anchor: 'top', value: '1 brief', caption: 'READY TO SIGN', side: 'right', red: true, dy: -20 }],
-        },
+        figure: { builder: 'signoff', params: {}, caption: 'Ready for sign-off', labels: [ { anchor: 'brief', value: 'Brief', caption: 'EXPLANATION · TRADE-OFFS', side: 'left', dy: -20 }, { anchor: 'stamp', value: '1', caption: 'APPROVAL-READY BRIEF', side: 'right', dy: -30, red: true } ], brief: "Claim: the output is an approval-ready brief: explanation, trade-offs, recommended call. Drawing: a three-band brief on the table, the approver's vermilion stamp coming down." },
       },
     ],
     outcomes: [
@@ -224,22 +188,12 @@ export const work: Story[] = [
       {
         heading: 'Revision is a lonely grind.',
         body: 'SPM revision is mostly **one student, one stack of past papers**, and students drop it.',
-        figure: {
-          builder: 'crowd',
-          params: { count: 1, grouped: false, solo: true },
-          caption: 'One student, one stack',
-          labels: [{ anchor: 'inside', value: 'Solo', caption: 'AND EASY TO QUIT', side: 'right', dy: -30 }],
-        },
+        figure: { builder: 'desks', params: { solo: true, pile: 22 }, frustum: 6, caption: 'One student, one stack', labels: [ { anchor: 'pile', value: 'Past papers', caption: 'ONE STACK, ALONE', side: 'right', dy: -30 } ], brief: "Claim: one student, one stack of past papers, and students drop it. Drawing: a single desk with a tall stack of papers." },
       },
       {
         heading: 'Make the right answer move you.',
         body: 'Every correct answer **upgrades your vehicle**, from toy bike to spaceship, with **spaced repetition** underneath so the right questions come back at the right time.',
-        figure: {
-          builder: 'pipeline',
-          params: { stations: ['Questions', 'Spacing', 'Game loop', 'Upgrade'] },
-          caption: 'The learning loop',
-          labels: [{ anchor: 'station1', value: 'Spaced repetition', caption: 'UNDERNEATH', side: 'left', dy: 40 }],
-        },
+        figure: { builder: 'upgrade', params: {}, caption: 'Toy bike to spaceship', labels: [ { anchor: 'rocket', value: 'Spaceship', caption: 'EARNED ANSWER BY ANSWER', side: 'right', dy: -30, red: true }, { anchor: 'start', value: 'Toy bike', caption: 'WHERE EVERYONE STARTS', side: 'left', dy: 40 } ], brief: "Claim: every correct answer upgrades your vehicle, bike to spaceship, with spaced repetition underneath. Drawing: rising plinths with bigger vehicles, a vermilion rocket at the top; question cards circling back." },
       },
       {
         heading: 'Then make it social.',
@@ -249,6 +203,7 @@ export const work: Story[] = [
           params: { count: 24, grouped: true },
           caption: 'Multiplayer rooms',
           labels: [{ anchor: 'inside', value: 'Live rooms', caption: 'BM · ENGLISH', side: 'right', red: true, dy: -30 }],
+          brief: "Claim: live multiplayer rooms turn revision into something friends do together, in BM and English. Drawing: a group of students inside one shared room.",
         },
       },
     ],
@@ -280,17 +235,13 @@ export const work: Story[] = [
           params: { count: 18, ordered: false, wander: true },
           caption: 'A lost first visit',
           labels: [{ anchor: 'cluster', value: 'Where to?', caption: 'FIRST-TIME VISITORS', side: 'left', dy: 30 }],
+          brief: "Claim: first-time visitors didn't know how to start or where to go. Drawing: visitors wandering the ground with no path.",
         },
       },
       {
         heading: 'Design the first five minutes.',
         body: 'We designed the path in: **onboarding**, a short **tutorial**, then a **location finder** for the arena.',
-        figure: {
-          builder: 'pipeline',
-          params: { stations: ['Arrive', 'Onboard', 'Tutorial', 'Find'] },
-          caption: 'The path in',
-          labels: [{ anchor: 'station3', value: 'Location finder', caption: 'WHERE TO GO', side: 'right', dy: -40 }],
-        },
+        figure: { builder: 'wayfind', params: { bays: 8 }, caption: 'The first five minutes', labels: [ { anchor: 'onboard', value: 'Onboard', caption: 'HOW TO START', side: 'left', dy: 40 }, { anchor: 'tutorial', value: 'Tutorial', caption: 'ONE SHORT ROUND', side: 'right', dy: 70 }, { anchor: 'bay', value: 'Finder', caption: 'WHERE TO GO', side: 'right', dy: -20, red: true } ], brief: "Claim: we designed the way in: onboarding, a tutorial, then a location finder. Drawing: entrance, kiosk, tutorial bay and a pin over your bay, joined by a vermilion path a visitor walks." },
       },
       {
         heading: 'Chosen by the judges and both sponsors.',
@@ -300,6 +251,7 @@ export const work: Story[] = [
           params: { tiers: 3, podium: true },
           caption: 'Top 3',
           labels: [{ anchor: 'top', value: 'Top 3', caption: '+ 2× SPONSORS\' CHOICE', side: 'right', red: true, dy: -20 }],
+          brief: "Claim: Top 3 at the Figma Make-a-thon and both Sponsors' Choice awards. Drawing: a podium with the team on it.",
         },
       },
     ],

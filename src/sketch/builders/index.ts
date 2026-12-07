@@ -11,6 +11,18 @@ import { scatter } from './scatter'
 import { platform } from './platform'
 import { gap } from './gap'
 import { strata } from './strata'
+import { desks } from './desks'
+import { sprints } from './sprints'
+import { boardroom } from './boardroom'
+import { sources } from './sources'
+import { agents } from './agents'
+import { audience } from './audience'
+import { route } from './route'
+import { tether } from './tether'
+import { compare } from './compare'
+import { signoff } from './signoff'
+import { upgrade } from './upgrade'
+import { wayfind } from './wayfind'
 
 export type BuiltFigure = {
   update(p: number, t: number): void
@@ -22,4 +34,4 @@ export type BuiltFigure = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Builder = (root: Group, params: any, rand: () => number) => BuiltFigure
 
-export const BUILDERS: Record<BuilderName, Builder> = { city, stack, spineGate, towers, bridge, pipeline, crowd, scatter, platform, gap, strata }
+export const BUILDERS: Record<BuilderName, Builder> = { city, stack, spineGate, towers, bridge, pipeline, crowd, scatter, platform, gap, strata, desks, sprints, boardroom, sources, agents, audience, route, tether, compare, signoff, upgrade, wayfind }

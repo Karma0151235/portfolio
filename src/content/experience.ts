@@ -18,27 +18,12 @@ export const experience: Story[] = [
       {
         heading: 'Fifty people, a pile of manual HR work.',
         body: 'Junzo runs on **50+ executives and consultants**. HR processes lived in scattered manual workflows that every team handled its own way.',
-        figure: {
-          builder: 'scatter',
-          params: { count: 54, ordered: false },
-          caption: 'Scattered manual processes',
-          labels: [
-            { anchor: 'cluster', value: '50+', caption: 'EXECUTIVES & CONSULTANTS', side: 'left', dy: 30 },
-          ],
-        },
+        figure: { builder: 'desks', params: { count: 50, teams: 6 }, frustum: 19, caption: 'Every team, its own paperwork', labels: [ { anchor: 'cluster', value: '50+', caption: 'EXECUTIVES & CONSULTANTS', side: 'left', dy: 30 }, { anchor: 'pile', value: 'Manual', caption: 'A DIFFERENT PILE PER TEAM', side: 'right', dy: -30 } ], brief: "Claim: 50+ people, HR handled differently by every team. Drawing: desks in six team clusters, each stacking its paperwork its own way." },
       },
       {
         heading: 'A migration nobody could afford to stall.',
         body: 'Moving a company-wide system mid-flight risks two parallel ways of working. I directed the HRMS migration end to end in **Agile sprints**, so each team moved in a short, reversible step.',
-        figure: {
-          builder: 'platform',
-          params: { tiers: 4 },
-          caption: 'One platform, built sprint by sprint',
-          labels: [
-            { anchor: 'top', value: 'HRMS', caption: 'ONE PLATFORM', side: 'right', dy: -20, red: true },
-            { anchor: 'base', value: 'Agile', caption: 'SPRINT BY SPRINT', side: 'left', dy: 40 },
-          ],
-        },
+        figure: { builder: 'sprints', params: { steps: 5, teams: 6 }, caption: 'One sprint, one step', labels: [ { anchor: 'top', value: 'HRMS', caption: 'ONE PLATFORM', side: 'right', dy: -20, red: true }, { anchor: 'base', value: 'Agile', caption: 'SPRINT BY SPRINT', side: 'left', dy: 40 } ], brief: "Claim: the migration ran in Agile sprints, each team moving in a short reversible step. Drawing: stepping slabs from the old way to the platform; teams cross one slab per sprint." },
       },
       {
         heading: 'The new way became the only way.',
@@ -51,6 +36,7 @@ export const experience: Story[] = [
             { anchor: 'inside', value: '95%', caption: 'PLATFORM ADOPTION', side: 'right', red: true, dy: -30 },
             { anchor: 'outside', value: '−90%', caption: 'MANUAL PROCESSING TIME', side: 'left', red: true, dy: 40 },
           ],
+          brief: "Claim: teams moved in and stayed (95% adoption, \u221290% manual time). Drawing: everyone standing inside the one structure.",
         },
       },
     ],
@@ -85,6 +71,7 @@ export const experience: Story[] = [
             { anchor: 'corner', value: '~50', caption: 'INITIATIVES A YEAR', side: 'left', dy: 60 },
             { anchor: 'flagship', value: '10+ flagships', caption: '>RM100M CAPEX EACH', side: 'right', red: true, dy: -40 },
           ],
+          brief: "Claim: ~50 initiatives a year, 10+ flagships over RM100M. Drawing: the portfolio as a city at 1:2000, flagships as the tall vermilion towers.",
         },
       },
       {
@@ -99,6 +86,7 @@ export const experience: Story[] = [
             { anchor: 'top', value: '90+', caption: 'ARTEFACTS PER PROJECT', side: 'right', red: true, dy: -30 },
             { anchor: 'ring', value: '65+', caption: 'DELIVERY TEAMS', side: 'left', dy: 40 },
           ],
+          brief: "Claim: 90+ artefacts per phase gate across 65+ teams. Drawing: a tower of paper per project ringed by the delivery teams.",
         },
       },
       {
@@ -114,6 +102,7 @@ export const experience: Story[] = [
             { anchor: 'gate', value: 'XL gate', caption: '>RM5M CAPEX · >RM1M OPEX · >75% RISK', side: 'right', red: true, dy: -30 },
             { anchor: 'spineTop', value: 'Group CFTO', caption: 'SIGNED OFF', side: 'left', dy: 70 },
           ],
+          brief: "Claim: one SharePoint spine cut artefacts 90+ \u2192 50 and one XL gate, signed off by the Group CFTO. Drawing: the stack collapses onto a single spine; the rest fall away; the XL gate stands at the end.",
         },
       },
     ],
@@ -146,17 +135,13 @@ export const experience: Story[] = [
           params: { count: 12, siloed: true },
           caption: 'Twelve tier-1 groups',
           labels: [{ anchor: 'tallest', value: '12', caption: 'TIER-1 CONGLOMERATES', side: 'right', dy: -20 }],
+          brief: "Claim: 12 tier-1 conglomerates, each judged from the top. Drawing: twelve separate towers, no links between them.",
         },
       },
       {
         heading: 'Decks don\'t move a C-suite. Working systems do.',
         body: 'I engineered **agentic proofs of concept** against each client\'s own problems and shaped the executive storyline around them, so the conversation started from something that already worked.',
-        figure: {
-          builder: 'bridge',
-          params: { towers: 12, spans: 0 },
-          caption: 'A working proof beside each tower',
-          labels: [{ anchor: 'poc', value: 'Agentic PoCs', caption: 'BUILT PER CLIENT', side: 'left', dy: 30, red: true }],
-        },
+        figure: { builder: 'boardroom', params: { seats: 8 }, caption: 'Something that already works, on the table', labels: [ { anchor: 'poc', value: 'Agentic PoCs', caption: 'BUILT PER CLIENT', side: 'right', dy: -30, red: true }, { anchor: 'deck', value: 'Decks', caption: 'SET ASIDE', side: 'left', dy: 30 } ], brief: "Claim: working agentic PoCs replaced decks in the C-suite conversation. Drawing: an executive table; the slide deck fades aside while a small working machine rises and runs in the middle." },
       },
       {
         heading: 'From proofs to a pipeline, and a way to scale it.',
@@ -169,6 +154,7 @@ export const experience: Story[] = [
             { anchor: 'aqueduct', value: 'USD 10M+', caption: 'ENTERPRISE PIPELINE', side: 'right', red: true, dy: 30 },
             { anchor: 'base', value: 'Operating model', caption: 'STANDARDISED FOR SCALE', side: 'left', dy: 50 },
           ],
+          brief: "Claim: proofs became a USD 10M+ pipeline and a standard operating model. Drawing: the twelve towers joined by one vermilion aqueduct.",
         },
       },
     ],

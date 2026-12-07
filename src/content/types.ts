@@ -11,8 +11,7 @@ export const BUILDER_NAMES = [
   'platform',
   'bridge',
   'gap',
-  'strata',
-] as const
+  'strata', 'desks', 'sprints', 'boardroom', 'sources', 'agents', 'audience', 'route', 'tether', 'compare', 'signoff', 'upgrade', 'wayfind'] as const
 export type BuilderName = (typeof BUILDER_NAMES)[number]
 
 export type Vec3 = [number, number, number]
@@ -35,6 +34,8 @@ export type FigureSpec = {
   params: Record<string, unknown>
   labels: LabelSpec[]
   caption: string
+  /** what the sentence claims → what the drawing shows */
+  brief?: string
   /** orthographic frustum height in world units */
   frustum?: number
 }
