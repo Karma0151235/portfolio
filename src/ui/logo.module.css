@@ -1,0 +1,14 @@
+.logo { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* draw-in on scroll: progressive enhancement, complete by default */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .draw path {
+      stroke-dasharray: 1;
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 15% cover 45%;
+    }
+  }
+}
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

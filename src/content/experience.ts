@@ -13,6 +13,7 @@ export const experience: Story[] = [
       highlight: '95% adoption, 90% less manual processing.',
     },
     flow: { category: 'Operations', outcome: 'Adoption' },
+    logo: ['junzo'],
     steps: [
       {
         heading: 'Fifty people, a pile of manual HR work.',
@@ -71,6 +72,7 @@ export const experience: Story[] = [
       highlight: '~60% faster phase-gate compliance across 65+ teams.',
     },
     flow: { category: 'Banking', outcome: 'Operating model' },
+    logo: ['ambank'],
     steps: [
       {
         heading: 'A portfolio that outgrew its rulebook.',
@@ -134,6 +136,7 @@ export const experience: Story[] = [
       highlight: 'supporting a USD 10M+ enterprise pipeline.',
     },
     flow: { category: 'Enterprise AI', outcome: 'Executive buy-in' },
+    logo: ['axium'],
     steps: [
       {
         heading: 'Twelve conglomerates, twelve sets of doubts.',

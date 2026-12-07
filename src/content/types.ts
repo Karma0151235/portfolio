@@ -1,3 +1,5 @@
+import type { LogoId } from '@/logos'
+
 export const BUILDER_NAMES = [
   'city',
   'stack',
@@ -71,6 +73,8 @@ export type Story = {
   media?: Media
   system?: string[]
   status?: Status
+  /** organisation logos (experience: the employer) */
+  logo?: LogoId[]
 }
 
 export type Stratum = {
@@ -80,6 +84,8 @@ export type Stratum = {
   dates: string
   thickness: number
   points: string[]
+  /** logos shown beside the entry; omitted until artwork exists */
+  logo?: LogoId[]
 }
 
 export type RepoItem = {
@@ -96,4 +102,15 @@ export type RepoItem = {
 
 export type Essay = { slug: string; title: string; dek: string; date: string; placeholder: boolean }
 
-export type Award = { title: string; detail: string; date: string }
+export type Award = {
+  slug: string
+  title: string
+  detail: string
+  date: string
+  /** organiser / sponsor / audience logos */
+  logos: LogoId[]
+  /** what was built or done there */
+  blurb: string
+  /** related story, e.g. /work/finintel */
+  story?: string
+}

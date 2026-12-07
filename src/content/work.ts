@@ -13,6 +13,7 @@ export const work: Story[] = [
     lede: { text: 'Specialised agents doing the analyst\'s legwork, audit-ready by default:', highlight: '60% of manual financial analysis automated.' },
     flow: { category: 'Finance', outcome: 'Award-winning' },
     status: 'award',
+    logo: ['ambank'],
     media: { video: 'ABiwPSwpz3g', repo: GH + 'Hacklab2.0' },
     system: ['Filings & news', 'Milvus index', 'Analyst agents', 'Audit check', 'CFTO brief'],
     steps: [
@@ -267,6 +268,7 @@ export const work: Story[] = [
     lede: { text: 'Designing the first five minutes of a visit:', highlight: 'Top 3 and both Sponsors\' Choice awards.' },
     flow: { category: 'Consumer', outcome: 'Award-winning' },
     status: 'award',
+    logo: ['figma', 'mst'],
     media: { post: 'https://www.linkedin.com/feed/update/urn:li:activity:7521771641627107328/', repo: GH + 'mst-golf_figma-make-a-thon' },
     system: ['First visit', 'Onboarding', 'Tutorial', 'Location finder'],
     steps: [

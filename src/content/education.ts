@@ -8,6 +8,7 @@ export const education: Stratum[] = [
     credential: 'BSc (Hons) Computer Science',
     dates: 'Aug 2022 – Aug 2025',
     thickness: 1.2,
+    logo: ['lancaster', 'sunway'],
     points: ['First Class Honours, CGPA 3.71', 'Dean\'s List, every eligible semester', 'RM48k in academic merit scholarships'],
   },
   {
@@ -28,6 +29,7 @@ export const education: Stratum[] = [
     credential: 'Student, 1% admission rate',
     dates: 'Oct 2025 – Sep 2026',
     thickness: 0.45,
+    logo: ['42'],
     points: ['Peer-to-peer C and systems curriculum: Libft, ft_printf, get_next_line, Born2BeRoot'],
   },
   {
@@ -36,6 +38,7 @@ export const education: Stratum[] = [
     credential: 'Master of Applied Statistics',
     dates: 'Oct 2026 – Jul 2028 (exp.)',
     thickness: 0.8,
+    logo: ['um'],
     points: ['Transferred from the MSc in Statistics after the first semester (GPA 3.85)'],
   },
 ]
