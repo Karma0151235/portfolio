@@ -1,10 +1,23 @@
-import { render, screen } from '@testing-library/react'
-import { Foundations } from './Foundations'
+import { render, screen, within } from '@testing-library/react'
+import { EducationPage } from './EducationPage'
 
-describe('Foundations', () => {
-  it('lists the four strata, with the formation woven into St. Paul\'s', () => {
-    render(<Foundations />)
-    expect(screen.getAllByRole('article')).toHaveLength(4)
-    expect(screen.getByRole('article', { name: /St. Paul/ }).textContent).toContain('Idris Jala')
+describe('EducationPage', () => {
+  it('is one entry with four numbered sections, in order', () => {
+    render(<EducationPage />)
+    const sections = screen.getAllByRole('region').filter((s) => s.hasAttribute('data-school'))
+    expect(sections.map((s) => s.getAttribute('data-school'))).toEqual(['lancaster', 'stpauls', 'ecole42', 'um'])
+    expect(sections.map((s) => within(s).getByText(/^[1-4]$/).textContent)).toEqual(['1', '2', '3', '4'])
+  })
+
+  it('draws Lancaster and Sunway side by side in the first section', () => {
+    render(<EducationPage />)
+    const first = screen.getAllByRole('region')[0]
+    expect(within(first).getByRole('img', { name: 'Lancaster University' })).toBeInTheDocument()
+    expect(within(first).getByRole('img', { name: 'Sunway University' })).toBeInTheDocument()
+  })
+
+  it('weaves the formation into St. Paul\'s', () => {
+    render(<EducationPage />)
+    expect(screen.getByRole('region', { name: /St. Paul/ }).textContent).toContain('Idris Jala')
   })
 })

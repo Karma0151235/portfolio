@@ -1,0 +1,23 @@
+.row { align-items: center; }
+@media (max-width: 760px) { .row > .plate { order: -1; } }
+.dates { margin-top: 18px; }
+.cred { margin-top: 6px; font: 15px/1.5 var(--sans); color: var(--mute); }
+.points { margin-top: 16px; padding-left: 18px; display: grid; gap: 8px; font: 16px/1.6 var(--sans); color: var(--text); }
+.points li::marker { color: var(--ink); }
+/* a drawing sheet with a thin border and a sheet number; the logos sit on it */
+.plate {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 8%;
+  min-height: 340px; padding: 40px 32px; border: 1px solid rgba(31, 63, 191, .22); background: #fff;
+  background-image: linear-gradient(rgba(31, 63, 191, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(31, 63, 191, .05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.mark { width: 80%; height: 220px; }
+.plate[data-count='2'] .mark { width: 44%; height: 180px; }
+.mono { font: 200 120px/1 var(--sans); letter-spacing: -.02em; color: transparent; -webkit-text-stroke: 1.2px var(--ink); }
+.sheet { position: absolute; right: 10px; bottom: 8px; font: 10px var(--mono); color: var(--ink); opacity: .7; }
+@media (max-width: 760px) {
+  .plate { min-height: 220px; padding: 24px; }
+  .mark { height: 150px; }
+  .plate[data-count='2'] { flex-direction: column; gap: 20px; }
+  .plate[data-count='2'] .mark { width: 80%; height: 110px; }
+}

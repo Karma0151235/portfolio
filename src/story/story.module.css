@@ -26,7 +26,7 @@
 .card:active { transform: scale(.98); }
 
 @media (max-width: 760px) {
-  .row { grid-template-columns: 1fr; min-height: 0; gap: 24px; padding: 48px 0; }
+  .row { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 24px; padding: 48px 0; }
   .row > figure { order: -1; }
   .pn { grid-template-columns: 1fr; }
   .card:last-child:nth-child(1) { grid-column: 1; }
