@@ -17,6 +17,7 @@ export const education: Stratum[] = [
     credential: 'BA Theology, Ministry & Mission',
     dates: 'Aug 2023 – Aug 2026',
     thickness: 1.0,
+    logo: ['sptc'],
     points: [
       'A three-year leadership formation track',
       'Debated ethical strategy and corporate governance with corporate, civic and clerical leaders, including Dato\' Sri Idris Jala, BCG-SEA\'s Head of Alumni and an ex-Khazanah VP',

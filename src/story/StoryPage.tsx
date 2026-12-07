@@ -24,7 +24,7 @@ export function StoryPage({ story, total, prev, next }: Props) {
       <main id="main" className={styles.main}>
         <ViewTransition name={`bay-${story.slug}`} share="morph" default="none">
         <header className={styles.head}>
-          {story.kind === 'experience' && story.logo?.[0] && <div className={styles.watermark} aria-hidden="true"><Logo id={story.logo[0]} decorative strokeWidth={1.2} /></div>}
+          {story.logo?.length ? <div className={styles.watermark} data-count={story.logo.length} aria-hidden="true">{story.logo.map((l) => <span key={l}><Logo id={l} decorative strokeWidth={1.2} /></span>)}</div> : null}
           <div className="eyebrow">{room} · {story.index} / {String(total).padStart(2, '0')} · {story.dates ?? story.event}</div>
           <h1 className={styles.title}>{story.title}</h1>
           <p className={styles.org}>{story.org}</p>

@@ -51,3 +51,5 @@
   .cols, .dim, .door { display: none; }
   .bay { min-height: 290px; }
 }
+.art:has(.logo:nth-child(3)) { flex-wrap: wrap; gap: 12px 20px; }
+.art:has(.logo:nth-child(3)) .logo { width: 40%; height: 54px; }

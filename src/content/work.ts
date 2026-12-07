@@ -49,6 +49,7 @@ export const work: Story[] = [
     lede: { text: 'Copilot, not autopilot: AI drafts the triage and the pre-alert, a human confirms every call,', highlight: 'to protect the golden minute.' },
     flow: { category: 'Public sector', outcome: 'Prototype' },
     status: 'prototype',
+    logo: ['nvidia', 'gigabyte', 'alphv'],
     media: { repo: GH + 'Hackermen_GIGABYTExNvidia_Hackathon' },
     system: ['999 call audio', 'Speech triage', 'Human confirms', 'Hospital pre-alert'],
     steps: [
@@ -96,6 +97,7 @@ export const work: Story[] = [
     lede: { text: 'Malaysia\'s infrastructure spending, rebuilt from public sources:', highlight: 'every figure cited, no receipt, no number.' },
     flow: { category: 'Public sector', outcome: 'Live & shipped' },
     status: 'live',
+    logo: ['alibaba'],
     media: { live: 'https://terang4u.vercel.app', repo: GH + 'terang-alibaba' },
     system: ['Gazettes & tenders', 'Extraction', 'Reconciliation', 'Cited portal'],
     steps: [
@@ -142,6 +144,7 @@ export const work: Story[] = [
     lede: { text: 'From "why did we miss plan?" to a decision someone can sign:', highlight: 'an approval-ready brief, with a receipt for every figure.' },
     flow: { category: 'Retail ops', outcome: 'Live & shipped' },
     status: 'live',
+    logo: ['shopee'],
     media: { live: 'https://minto-iota.vercel.app', repo: GH + 'minto_HACKERMEN' },
     system: ['Campaign data', 'Variance explainer', 'Option compare', 'Approval brief'],
     steps: [
@@ -182,7 +185,8 @@ export const work: Story[] = [
     lede: { text: 'Revision as a game: answer right and you upgrade from toy bike to spaceship,', highlight: 'in BM and English, playable now.' },
     flow: { category: 'Education', outcome: 'Live & shipped' },
     status: 'playable',
-    media: { live: 'https://brillion-nine.vercel.app', repo: GH + 'ilmucode-maustudy' },
+    logo: ['ilmu'],
+    media: { live: 'https://maustudyspm.vercel.app/', repo: GH + 'ilmucode-maustudy' },
     system: ['Question bank', 'Spaced repetition', 'Game loop', 'Multiplayer rooms'],
     steps: [
       {

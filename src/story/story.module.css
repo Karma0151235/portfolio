@@ -1,7 +1,10 @@
 .main { max-width: 1120px; margin: 0 auto; padding: 0 24px 120px; }
 .head { position: relative; padding: 96px 0 56px; border-bottom: 1px solid var(--line); background: var(--paper); }
 .head > :not(.watermark) { position: relative; }
-.watermark { position: absolute; right: 0; top: 50%; translate: 0 -50%; width: min(440px, 46%); height: 78%; opacity: .55; pointer-events: none; }
+.watermark { position: absolute; right: 0; top: 50%; translate: 0 -50%; width: min(440px, 46%); height: 78%; opacity: .55; pointer-events: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6% 8%; }
+.watermark > span { display: block; flex: 1 1 100%; height: 100%; }
+.watermark[data-count='2'] > span { flex-basis: 42%; height: 60%; }
+.watermark[data-count='3'] > span { flex-basis: 40%; height: 40%; }
 @media (max-width: 760px) { .watermark { width: 60%; height: 50%; top: 30%; opacity: .3; } }
 .title { font: 500 clamp(38px, 6vw, 56px)/1.02 var(--sans); letter-spacing: -.045em; margin-top: 14px; }
 .org { font: 400 16px var(--sans); color: var(--mute); margin-top: 10px; }
