@@ -66,6 +66,23 @@ export const lid = {
 
 /** how loud the click notes are, relative to their design levels */
 const NOTE_GAIN = 2.2
+/**
+ * The click notes' own level, separate from the music: 0 silent, 1 the old (loud) design level. Quiet by
+ * default so a click sits under the music rather than over it.
+ */
+const CLICKS_KEY = 'pf.clicks'
+const DEFAULT_CLICKS = 0.3
+const clickListeners = new Set<() => void>()
+export const clicks = {
+  level(): number {
+    try { const n = Number(localStorage.getItem(CLICKS_KEY) ?? NaN); return n >= 0 && n <= 1 ? n : DEFAULT_CLICKS } catch { return DEFAULT_CLICKS }
+  },
+  set(v: number) {
+    try { localStorage.setItem(CLICKS_KEY, String(Math.max(0, Math.min(1, v)))) } catch {}
+    clickListeners.forEach((l) => l())
+  },
+  subscribe(l: () => void) { clickListeners.add(l); return () => { clickListeners.delete(l) } },
+}
 /** the shared context if a gesture has created it yet, without creating one */
 export const existingAudio = () => ctx
 /**
@@ -87,9 +104,10 @@ export const NOTE_THROTTLE_MS = 120
 const SCALE = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25]
 
 function tone(base: number, decay: number, level: number, len = 1.2) {
+  if (clicks.level() === 0) return
   const ac = audio(), t = ac.currentTime
   if (ac.state !== 'running') void ac.resume().catch(() => {}) // notes come from clicks, so this is a gesture
-  const out = ac.createGain(); out.gain.value = level * NOTE_GAIN
+  const out = ac.createGain(); out.gain.value = level * NOTE_GAIN * clicks.level()
   const verb = ac.createConvolver()
   if (!verbs.has(decay)) verbs.set(decay, impulse(ac, decay))
   verb.buffer = verbs.get(decay)!

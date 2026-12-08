@@ -1,2 +1,16 @@
 .chip { font: 11px var(--mono); color: var(--ink); background: transparent; border: 1px solid rgba(31, 63, 191, .28); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
 .chip[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* the sound chip and its levels */
+.sound { position: relative; display: inline-flex; gap: 4px; }
+.caret { display: grid; place-items: center; padding: 6px 7px; }
+.caret[aria-expanded='true'] { background: rgba(31, 63, 191, .08); }
+.levels {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 50; width: 260px; display: grid; gap: 12px;
+  padding: 14px 16px; background: #fff; border: 1px solid rgba(31, 63, 191, .28); border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(14, 26, 51, .08); font: 11px var(--mono); color: var(--ink);
+}
+.row { display: grid; grid-template-columns: 78px 1fr auto; align-items: center; gap: 10px; }
+.row input[type='range'] { width: 100%; accent-color: var(--ink); }
+.val { min-width: 30px; white-space: nowrap; text-align: right; color: var(--mute); }
+.to { color: var(--ink); text-decoration: none; border-bottom: 1px solid currentColor; justify-self: start; }
