@@ -9,6 +9,8 @@ import { useReducedMotion } from '@/ui/useReducedMotion'
 import { PlanFallback } from './PlanFallback'
 import { ROOMS, type RoomId } from './plan'
 import { klTime, skyAt, type Sky } from './sky'
+import { Verger } from '@/verger/Verger'
+import type { Entry } from '@/verger/search'
 import styles from './home.module.css'
 
 const Model = dynamic(() => import('./Model'), { ssr: false })
@@ -35,7 +37,7 @@ function skyNow(): Sky {
 }
 const everyHalfMinute = (cb: () => void) => { const t = setInterval(cb, 30_000); return () => clearInterval(t) }
 
-export function Home() {
+export function Home({ verger = [] }: { verger?: Entry[] }) {
   const reduced = useReducedMotion()
   const glOk = useSyncExternalStore(subscribeNever, webGLSnapshot, webGLServerSnapshot)
   const [failed, setFailed] = useState(false)
@@ -44,6 +46,7 @@ export function Home() {
   const sky = useSyncExternalStore(everyHalfMinute, skyNow, () => null)
   const [flying, setFlying] = useState(false)
   const enter = useRef<((id: RoomId) => boolean) | null>(null)
+  const lit = useRef<RoomId[]>([])
 
   useEffect(() => {
     if (fromCache) window.history.replaceState(null, '', '/')
@@ -57,7 +60,7 @@ export function Home() {
 
   return (
     <main id="main" className={`${styles.home} ${flying ? styles.flying : ''}`} data-sky={!sky ? 'day' : sky.night ? 'night' : sky.warm > 0.35 ? 'golden' : 'day'}>
-      {gl === true && <Model reduced={reduced} sky={sky} from={from} onFlying={setFlying} bindEnter={(fn) => { enter.current = fn }} onFail={() => { enter.current = null; setFailed(true) }} />}
+      {gl === true && <Model reduced={reduced} sky={sky} from={from} lit={lit} onFlying={setFlying} bindEnter={(fn) => { enter.current = fn }} onFail={() => { enter.current = null; setFailed(true) }} />}
       {gl === false && <div className={styles.fallbackWrap}><PlanFallback /></div>}
       <div className={styles.copy}>
         <div className="eyebrow">{site.name} · Kuala Lumpur</div>
@@ -65,6 +68,12 @@ export function Home() {
         <p>I turn a business problem into a working product, and measure what it changed.</p>
         <Link href="/drawings" className={styles.set}>download the drawing set →</Link>
       </div>
+      {verger.length > 0 && (
+        <div className={styles.vergerWrap}><Verger index={verger} onLight={(rooms) => { lit.current = rooms }} onGo={(href, e) => {
+          const room = ROOMS.find((r) => r.href === href)
+          if (room) go(room.id)(e)
+        }} /></div>
+      )}
       <nav className={styles.nav} aria-label="Rooms">
         {ROOMS.filter((r) => !r.hidden && !r.aside).sort((a, b) => a.index.localeCompare(b.index)).map((r) => (
           <Link key={r.id} href={r.href} onClick={go(r.id)}>{r.label.toLowerCase()}</Link>

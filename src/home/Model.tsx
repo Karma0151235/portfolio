@@ -29,6 +29,8 @@ type Props = {
   reduced: boolean
   /** the sun over Kuala Lumpur, now (null before the page knows the time: plain daylight) */
   sky: Sky | null
+  /** rooms the verger is pointing at: lifted as if hovered */
+  lit: { readonly current: RoomId[] }
   /** room we just came back from: start inside it and climb out */
   from: RoomId | null
   onFlying(on: boolean): void
@@ -57,7 +59,7 @@ const hourNow = (s: Sky) => {
   return (+m[1] % 12) + (m[3] === 'pm' ? 12 : 0) + +m[2] / 60
 }
 
-export default function Model({ reduced, sky, from, onFlying, bindEnter, onFail }: Props) {
+export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, onFail }: Props) {
   const skyRef = useRef(sky)
   useEffect(() => { skyRef.current = sky }, [sky])
   const host = useRef<HTMLDivElement>(null)
@@ -321,7 +323,7 @@ export default function Model({ reduced, sky, from, onFlying, bindEnter, onFail 
       if (mode === 'model' && !dragging && !down) { ray.setFromCamera(ndc, cam); hover = (ray.intersectObjects(pickables, false)[0]?.object.userData.live as Live) ?? null }
       el.classList.toggle(styles.hovering, !!hover && !dragging && mode === 'model')
       const springs = [ctxSp, ...live.flatMap((L) => [L.sp, L.hov])]
-      for (const L of live) { if (mode === 'model') L.hov.t = L === hover ? 1 : 0; (L.floor.material as MeshBasicMaterial).opacity = 0.03 + Math.max(0, L.hov.x) * 0.1 }
+      for (const L of live) { if (mode === 'model') L.hov.t = L === hover || lit.current.includes(L.r.id) ? 1 : 0; (L.floor.material as MeshBasicMaterial).opacity = 0.03 + Math.max(0, L.hov.x) * 0.1 }
       for (const s of springs) { s.v += (s.t - s.x) * s.k; s.v *= s.d; s.x += s.v }
       ctx.scale.y = Math.max(0.001, ctxSp.x)
       live.forEach((L, i) => {

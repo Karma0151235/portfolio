@@ -192,3 +192,16 @@ test('the drawing set: twelve sheets on the page, the PDF served, and a way ther
   await page.goto('/')
   await expect(page.getByRole('link', { name: /drawing set/ })).toHaveAttribute('href', '/drawings')
 })
+
+test('the verger answers from the site, cites it, and admits what it does not know', async ({ page }) => {
+  await page.goto('/')
+  const box = page.getByLabel(/Ask the verger/)
+  await box.fill('has he worked with banks?'); await box.press('Enter')
+  const answer = page.getByRole('region', { name: "The verger's answer" })
+  await expect(answer).toContainText('AmBank')
+  await expect(answer.getByRole('link', { name: /take me there/ })).toHaveAttribute('href', '/experience/ambank')
+  await box.fill('write me a poem about cats'); await box.press('Enter')
+  await expect(answer).toContainText('only know this building')
+  await page.keyboard.press('Escape')
+  await expect(answer).toHaveCount(0)
+})
