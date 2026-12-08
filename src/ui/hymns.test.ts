@@ -11,7 +11,8 @@ describe('parseLily', () => {
   })
 
   it('reads Veni Emmanuel as engraved: first phrase and refrain', () => {
-    const v = parseLily(HYMNS[0].lily, HYMNS[0].from).map((n) => name(n.midi))
+    const veni = HYMNS.find((h) => h.id === 'veni-emmanuel')!
+    const v = parseLily(veni.lily, veni.from).map((n) => name(n.midi))
     expect(v.slice(0, 10).join(' ')).toBe('E4 G4 B4 B4 B4 A4 C5 B4 A4 G4') // O come, O come, Emmanuel
     expect(v.slice(10, 20).join(' ')).toBe('A4 B4 G4 E4 G4 A4 F#4 E4 D4 E4') // and ransom captive Israel
     expect(v.slice(39, 45).join(' ')).toBe('D5 D5 r B4 B4 r') // Rejoice! Rejoice!
@@ -20,6 +21,8 @@ describe('parseLily', () => {
 
 describe('every tune opens as it should', () => {
   const opens: Record<string, string> = {
+    'londonderry-air': 'D4 Eb4 F4 G4 F4 G4 C5 Bb4 G4 F4 Eb4 C4', // Oh Danny boy, the pipes, the pipes are calling
+    'scarborough-fair': 'D4 D4 A4 A4 A4 E4 F4 E4 D4', // Are you going to Scarborough Fair
     'veni-emmanuel': 'E4 G4 B4 B4 B4 A4 C5 B4', // O come, O come, Emmanuel
     'stille-nacht': 'G4 A4 G4 E4 G4 A4 G4 E4 D5 D5 B4', // Silent night, holy night, all is calm
     'kings-of-orient': 'B4 A4 G4 E4 F#4 G4 F#4 E4', // We three kings of Orient are
@@ -36,6 +39,16 @@ describe('every tune opens as it should', () => {
     expect(want, `no opening recorded for ${h.id}`).toBeDefined()
     expect(notes.slice(0, want.split(' ').length).join(' ')).toBe(want)
   })
+})
+
+it('opens on a folk air, not a hymn', () => {
+  expect(HYMNS[0].id).toBe('londonderry-air')
+})
+
+it('harmonises a Dorian tune with its own chords (G major under B natural, no B flat)', () => {
+  const h = HYMNS.find((x) => x.id === 'scarborough-fair')!
+  const pcs = harmonise(h, parseLily(h.lily, h.from)).flatMap((c) => [c.root, c.third, c.fifth])
+  expect(pcs).not.toContain(10)
 })
 
 describe('harmonise / arrangeVerse', () => {

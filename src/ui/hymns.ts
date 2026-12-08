@@ -21,6 +21,8 @@ export type Hymn = {
   minor: boolean
   /** seconds per whole note, at an ordinary hymn tempo */
   whole: number
+  /** a mode other than plain major/minor, as semitones above the tonic (e.g. Dorian) */
+  scale?: number[]
   /** span of one chord, in whole notes, and how far into the tune the first full span starts */
   span: number
   pickup?: number
@@ -28,6 +30,27 @@ export type Hymn = {
 }
 
 export const HYMNS: Hymn[] = [
+  // two folk airs first: the site opens on something gentle and familiar, not obviously churchy
+  {
+    id: 'londonderry-air',
+    title: 'Londonderry Air',
+    source: 'Wikipedia, "Londonderry Air", melody as engraved there (Petrie collection, 1855)',
+    from: "c'",
+    lily: `d8 es f g4. f8 g c bes g f es c4 r8 es g as bes4. c8 bes g es g f2 r8 d es f
+      g4. f8 g c bes g f es c b c d es f g4. as8 g f es f es2 r8 \\breathe bes' c d
+      es4. d8 d c bes g bes g es4 r8 bes' c d es4. d8 d c bes g f2 r8 \\breathe bes bes bes
+      g'4. f8 f es c es bes g es4 r8 d es f g c bes g f es c d es2~ es8`,
+    tonic: 3, minor: false, whole: 3.4, span: 0.5, pickup: 0.375, colour: '#2e7d4f',
+  },
+  {
+    id: 'scarborough-fair',
+    title: 'Scarborough Fair',
+    source: 'Wikipedia, "Scarborough Fair (ballad)", traditional Dorian tune as engraved there',
+    from: "c'",
+    lily: `d2 d4 a'8 a4. a4 e4. f8 e4 d2. \\breathe r4 a' c d2 c4 a b g a2 d4 \\breathe
+      d2 d4 c2 a4 a g f e2. \\breathe d2 a'4 g2 f4 e d c d2.`,
+    tonic: 2, minor: true, scale: [0, 2, 3, 5, 7, 9, 10], whole: 2.1, span: 0.75, colour: '#7a8a5a',
+  },
   {
     id: 'veni-emmanuel',
     title: 'Veni Emmanuel',
@@ -177,9 +200,12 @@ export function parseLily(src: string, from: string): Note[] {
 export type Chord = { root: number; third: number; fifth: number; at: number }
 
 export function harmonise(h: Hymn, notes: Note[]): Chord[] {
-  const scale = h.minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11]
-  const degrees = h.minor ? [0, 2, 3, 4, 5, 6] : [0, 1, 3, 4, 5] // i III iv v VI VII · I ii IV V vi
+  const scale = h.scale ?? (h.minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11])
   const triad = (deg: number) => [0, 2, 4].map((k) => (h.tonic + scale[(deg + k) % 7]) % 12)
+  // i III iv v VI VII · I ii IV V vi; a modal tune uses every chord of its mode that isn't diminished
+  const degrees = h.scale
+    ? [0, 1, 2, 3, 4, 5, 6].filter((d) => { const [r, , f] = triad(d); return (f - r + 12) % 12 === 7 })
+    : h.minor ? [0, 2, 3, 4, 5, 6] : [0, 1, 3, 4, 5]
   const end = notes.reduce((e, n) => Math.max(e, n.at + n.dur), 0)
   const starts: number[] = []
   for (let t = h.pickup ?? 0, first = true; t < end - 1e-6; t += first && h.pickup ? h.span : h.span, first = false) starts.push(t)
