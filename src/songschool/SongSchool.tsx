@@ -72,13 +72,14 @@ export function SongSchool() {
           <div className="eyebrow">How it plays</div>
           <p>
             There are no recordings here. Each record is a published score in LilyPond, the plain-text notation music engravers
-            use. The site reads the notes, writes an accompaniment in the song&apos;s style (held chords for a hymn, rocking ones for a
-            lullaby, a bass and off-beats for a dance) and plays it live on a piano synthesised in your browser. Hand it any
-            score and it becomes a record.
+            use. LilyPond reads it; where the score has parts, the piano plays the alto, tenor and bass as written, and where it
+            has only a tune, the site writes an accompaniment in the song&apos;s style (rocking chords for a lullaby, a bass and
+            off-beats for a dance). It all plays live, on a piano synthesised in your browser. Drop in another score and it
+            becomes a record.
           </p>
         </div>
         <p className={styles.credits}>
-          Every tune is out of copyright.
+          Every tune is out of copyright; the scores come from Wikipedia (score markup CC BY-SA 4.0).
           Sleeves are public-domain pictures from Wikimedia Commons:{' '}
           {HYMNS.map((h, k) => SLEEVES[h.id] && (
             <span key={h.id}>

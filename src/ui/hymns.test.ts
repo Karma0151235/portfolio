@@ -1,4 +1,6 @@
 import { HYMNS, arrangeVerse, harmonise, parseLily } from './hymns'
+import MELODIES from '../../music/melodies.json'
+import SCORES from './scores.json'
 
 const name = (m: number | null) => (m === null ? 'r' : ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'][m % 12] + (Math.floor(m / 12) - 1))
 
@@ -71,5 +73,27 @@ describe('harmonise / arrangeVerse', () => {
         expect(events.every((e) => e.t >= 0 && e.t < length && Number.isFinite(e.t) && e.len > 0)).toBe(true)
       }
     }
+  })
+})
+
+describe('the published scores, as LilyPond reads them (music/*.ly)', () => {
+  const scored = MELODIES as Record<string, number[][]>
+  for (const h of HYMNS) it(`${h.title}: every note of the tune matches the score`, () => {
+    const mine = parseLily(h.lily, h.from).filter((n) => n.midi !== null)
+    // the score's ornaments (grace notes) fall off the sixteenth-note grid; the tune leaves them out
+    const theirs = scored[h.id].filter(([at]) => Math.abs(at * 16 - Math.round(at * 16)) < 1e-3)
+    const shift = theirs[0][2] - mine[0].midi!
+    expect(mine.map((n) => n.midi! + shift)).toEqual(theirs.map((n) => n[2]))
+  })
+
+  it('plays the alto, tenor and bass as written under a scored hymn', () => {
+    const h = HYMNS.find((x) => x.id === 'passion-chorale')!
+    const parts = (SCORES as Record<string, { from: number[]; notes: number[][] }>)[h.id]
+    const shift = parts.from[2] - parseLily(h.lily, h.from).find((n) => n.midi !== null)!.midi!
+    const { events } = arrangeVerse(h, 0, () => 0.5)
+    const firstChord = events.filter((e) => !e.melody && e.t < 0.05).map((e) => e.midi).sort((a, b) => a - b)
+    const written = parts.notes.filter(([a]) => a === parts.from[0]).map(([, , p]) => p - shift).sort((a, b) => a - b)
+    expect(written.length).toBeGreaterThanOrEqual(3)
+    expect(firstChord).toEqual(written)
   })
 })

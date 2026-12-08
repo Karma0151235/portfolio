@@ -6,6 +6,11 @@
  * Tunes only, no texts; all long out of copyright.
  */
 
+import SCORES from './scores.json'
+
+/** a score's other parts, from LilyPond's reading of it (scripts/scores.py): [start, length, pitch], whole notes */
+type Parts = { from: number[]; notes: number[][] }
+
 export type Note = { midi: number | null; at: number; dur: number; hold?: boolean; breath?: boolean }
 export type Hymn = {
   id: string
@@ -353,6 +358,8 @@ export function arrangeVerse(h: Hymn, verse: number, rand: () => number = Math.r
   const notes = parseLily(h.lily, h.from)
   const chords = harmonise(h, notes)
   const { at, total } = clock(h, notes)
+  const parts = (SCORES as Record<string, Parts>)[h.id]
+  if (parts) return fromParts(h, notes, parts, at, total, rand)
   const style = h.style ?? 'air'
   if (style !== 'air') return patterned(h, notes, chords, at, total, rand)
   const lift = verse % 3 === 2 ? 12 : 0
@@ -422,4 +429,29 @@ function patterned(h: Hymn, notes: Note[], chords: Chord[], at: (w: number) => n
   const tail = total + 0.4
   ;[up(h.tonic, 36), up(h.tonic + 7, 43), up(h.minor ? h.tonic + 3 : h.tonic + 4, 52)].forEach((m, k) => events.push({ midi: m, t: tail + k * (style === 'chorale' ? 0 : 0.08), vel: 0.2 - k * 0.03, len: 3 }))
   return { events: events.sort((a, b) => a.t - b.t), length: tail + 2.4 }
+}
+
+/**
+ * A score with its own parts: the tune on top, and under it the alto, tenor and bass as written, on the same
+ * clock (breaths and all), moved to the tune's key and starting beat. Real harmony, no chords guessed.
+ */
+function fromParts(h: Hymn, notes: Note[], parts: Parts, at: (w: number) => number, total: number, rand: () => number) {
+  const events: Event[] = []
+  const first = notes.find((n) => n.midi !== null)!
+  const offset = parts.from[0] - first.at, shift = parts.from[2] - first.midi!
+  const detached = h.style === 'dance' ? 0.75 : 1
+  for (const n of notes) {
+    if (n.midi === null) continue
+    const len = Math.max(0.25, n.dur * h.whole * detached * (n.breath ? 1.3 : 1) + 0.12)
+    events.push({ midi: n.midi, t: at(n.at) + (rand() - 0.5) * 0.015, vel: 0.46 + rand() * 0.04, len, melody: true })
+  }
+  for (const [a, d, p] of parts.notes) {
+    const pos = a - offset
+    if (pos < -1e-6 || pos > total) continue
+    const t = at(pos), len = (at(pos + d) - t) * detached
+    events.push({ midi: p - shift, t: t + (rand() - 0.5) * 0.012, vel: p - shift < 52 ? 0.19 : 0.15, len: Math.max(0.2, len + 0.08) })
+  }
+  const tail = total + 0.4
+  ;[up(h.tonic, 36), up(h.tonic + 7, 43), up(h.minor ? h.tonic + 3 : h.tonic + 4, 52)].forEach((m) => events.push({ midi: m, t: tail, vel: 0.17, len: 3 }))
+  return { events: events.sort((x, y) => x.t - y.t), length: tail + 2.4 }
 }
