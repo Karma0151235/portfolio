@@ -24,17 +24,18 @@ export function AwardPlan({ awards, bayMarks, panelMarks, photos = {} }: { award
   const rows = Math.ceil(awards.length / COLS)
   const current = awards.find((a) => a.slug === open)
 
+  const openRef = useRef<string | null>(open)
   const show = (slug: string | null, i = 0) => {
     sound.note(i, slug ? 'open' : 'back')
     if (slug) last.current = slug
+    openRef.current = slug
     startTransition(() => setOpen(slug))
   }
 
-  // Escape works wherever focus is, even mid-morph (effects that depend on `open` wait for the animation)
-  const openRef = useRef(open)
-  openRef.current = open
+  // Escape works wherever focus is, even mid-morph: effects wait for the animation, so which bay is open is
+  // recorded by the handlers that open and close it, not read back from state
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && openRef.current) { sound.note(0, 'back'); startTransition(() => setOpen(null)) } }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && openRef.current) { openRef.current = null; sound.note(0, 'back'); startTransition(() => setOpen(null)) } }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [])

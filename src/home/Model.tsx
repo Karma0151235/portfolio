@@ -139,7 +139,6 @@ export default function Model({ reduced, from, onFlying, bindEnter, onFail }: Pr
     }
     const timers: ReturnType<typeof setTimeout>[] = []
     const later = (fn: () => void, ms: number) => timers.push(setTimeout(fn, ms))
-    const wait = (ms: number) => new Promise<void>((r) => later(r, ms))
 
     let mode: 'intro' | 'model' | 'flying' = 'intro'
     resize(); ro.observe(el)

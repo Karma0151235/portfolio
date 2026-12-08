@@ -28,7 +28,7 @@ export function CommandPalette() {
   const [q, setQ] = useState('')
   const [i, setI] = useState(0)
   const input = useRef<HTMLInputElement>(null)
-  const all = useMemo(entries, [])
+  const all = useMemo(() => entries(), [])
   const list = all.filter((e) => e.label.toLowerCase().includes(q.trim().toLowerCase()))
 
   useEffect(() => {

@@ -7,3 +7,9 @@ export function hasWebGL(): boolean {
     return false
   }
 }
+
+let cached: boolean | undefined
+/** for useSyncExternalStore: checked once per page load (making a context is not free); null on the server */
+export const webGLSnapshot = () => (cached ??= hasWebGL())
+export const webGLServerSnapshot = () => null
+export const subscribeNever = () => () => {}

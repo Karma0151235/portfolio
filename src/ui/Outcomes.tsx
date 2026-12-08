@@ -31,7 +31,7 @@ function Value({ o, animate }: { o: Outcome; animate: boolean }) {
     }, { threshold: 0.6 })
     io.observe(el)
     return () => { io.disconnect(); cancelAnimationFrame(raf) }
-  }, [animate, numeric, o])
+  }, [animate, numeric, o, start])
 
   return <div ref={ref} className={styles.num}>{fmt(o, shown)}</div>
 }

@@ -1,10 +1,10 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { DirectionalLight, Group, HemisphereLight, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShadowMaterial, Vector3 } from 'three'
 import type { FigureSpec, LabelSpec } from '@/content/types'
 import { useReducedMotion } from '@/ui/useReducedMotion'
 import { BUILDERS } from './builders'
-import { hasWebGL } from './hasWebGL'
+import { subscribeNever, webGLServerSnapshot, webGLSnapshot } from './hasWebGL'
 import { clamp } from './progress'
 import { rng } from './rng'
 import { useSketchStage } from './SketchStage'
@@ -33,9 +33,8 @@ export function Figure({ spec, seed, n, track, className }: Props) {
   const chips = useRef<(HTMLDivElement | null)[]>([])
   const lines = useRef<(SVGLineElement | null)[]>([])
   const dots = useRef<(SVGCircleElement | null)[]>([])
-  const [mode, setMode] = useState<'pending' | 'gl' | 'static'>('pending')
-
-  useEffect(() => { setMode(hasWebGL() && BUILDERS[spec.builder] ? 'gl' : 'static') }, [spec.builder])
+  const gl = useSyncExternalStore(subscribeNever, webGLSnapshot, webGLServerSnapshot)
+  const mode: 'pending' | 'gl' | 'static' = gl === null ? 'pending' : gl && BUILDERS[spec.builder] ? 'gl' : 'static'
 
   useEffect(() => {
     if (mode !== 'gl' || !stage || !el.current) return

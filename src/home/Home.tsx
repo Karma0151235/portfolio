@@ -1,9 +1,9 @@
 'use client'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { site } from '@/content/site'
-import { hasWebGL } from '@/sketch/hasWebGL'
+import { subscribeNever, webGLServerSnapshot, webGLSnapshot } from '@/sketch/hasWebGL'
 import { SoundToggle } from '@/ui/SoundToggle'
 import { useReducedMotion } from '@/ui/useReducedMotion'
 import { PlanFallback } from './PlanFallback'
@@ -12,17 +12,28 @@ import styles from './home.module.css'
 
 const Model = dynamic(() => import('./Model'), { ssr: false })
 
+/** the room we came back from (?from=), read once per visit to the plan: the URL is tidied straight after */
+let fromCache: RoomId | null | undefined
+function readFrom(): RoomId | null {
+  if (fromCache === undefined) {
+    const f = new URLSearchParams(window.location.search).get('from')
+    fromCache = f && ROOMS.some((r) => r.id === f) ? (f as RoomId) : null
+  }
+  return fromCache
+}
+
 export function Home() {
   const reduced = useReducedMotion()
-  const [gl, setGl] = useState<boolean | null>(null)
-  const [from, setFrom] = useState<RoomId | null>(null)
+  const glOk = useSyncExternalStore(subscribeNever, webGLSnapshot, webGLServerSnapshot)
+  const [failed, setFailed] = useState(false)
+  const gl = failed ? false : glOk
+  const from = useSyncExternalStore(subscribeNever, readFrom, () => null)
   const [flying, setFlying] = useState(false)
   const enter = useRef<((id: RoomId) => boolean) | null>(null)
 
   useEffect(() => {
-    setGl(hasWebGL())
-    const f = new URLSearchParams(window.location.search).get('from')
-    if (f && ROOMS.some((r) => r.id === f)) { setFrom(f as RoomId); window.history.replaceState(null, '', '/') }
+    if (fromCache) window.history.replaceState(null, '', '/')
+    return () => { fromCache = undefined } // the next visit to the plan reads its own ?from=
   }, [])
 
   const go = (id: RoomId) => (e: React.MouseEvent) => {
@@ -32,7 +43,7 @@ export function Home() {
 
   return (
     <main id="main" className={`${styles.home} ${flying ? styles.flying : ''}`}>
-      {gl === true && <Model reduced={reduced} from={from} onFlying={setFlying} bindEnter={(fn) => { enter.current = fn }} onFail={() => { enter.current = null; setGl(false) }} />}
+      {gl === true && <Model reduced={reduced} from={from} onFlying={setFlying} bindEnter={(fn) => { enter.current = fn }} onFail={() => { enter.current = null; setFailed(true) }} />}
       {gl === false && <div className={styles.fallbackWrap}><PlanFallback /></div>}
       <div className={styles.copy}>
         <div className="eyebrow">{site.name} · Kuala Lumpur</div>

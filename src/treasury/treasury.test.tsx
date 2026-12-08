@@ -38,7 +38,7 @@ describe('AwardPlan', () => {
 
 describe('AwardPlan photos', () => {
   it('shows the photo from the day in its panel, with the logos kept small beside the text', () => {
-    render(<AwardPlan {...props} photos={{ hacklab: <img alt="On stage at HackLab" /> }} />)
+    render(<AwardPlan {...props} photos={{ hacklab: <span role="img" aria-label="On stage at HackLab" /> }} />)
     act(() => { fireEvent.click(screen.getByRole('button', { name: /HackLab/ })) })
     const panel = screen.getByRole('dialog', { name: /HackLab/ })
     expect(within(panel).getByRole('img', { name: 'On stage at HackLab' })).toBeInTheDocument()
