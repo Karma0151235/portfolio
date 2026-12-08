@@ -1,17 +1,15 @@
 'use client'
-import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { clicks, lid, sound } from './sound'
+import { Balance } from './Balance'
+import { sound } from './sound'
 import styles from './chrome.module.css'
 
 /**
- * The sound chip on every page: the chip switches sound on and off; the caret beside it opens the levels,
- * where the click notes have their own slider (the music's volume is the turntable's lid, in the Song School).
+ * The sound chip on every page: the chip mutes and unmutes everything; the caret beside it opens the levels,
+ * drawn as a balance (music on one end, click notes on the other, the pivot's height the master).
  */
 export function SoundToggle() {
   const on = useSyncExternalStore((cb) => sound.subscribe(cb), sound.enabled, () => false)
-  const click = useSyncExternalStore(clicks.subscribe, clicks.level, () => 0.3)
-  const music = useSyncExternalStore(lid.subscribe, lid.shown, () => 0)
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
 
@@ -33,19 +31,7 @@ export function SoundToggle() {
       </button>
       {open && (
         <div className={styles.levels} role="group" aria-label="Sound levels">
-          <label className={styles.row}>
-            <span>click notes</span>
-            <input type="range" min={0} max={1} step={0.05} value={click}
-              onChange={(e) => clicks.set(Number(e.target.value))}
-              onPointerUp={() => sound.note(3, 'open')} onKeyUp={() => sound.note(3, 'open')}
-              aria-valuetext={click ? `${Math.round(click * 100)}%` : 'off'} />
-            <span className={styles.val}>{click ? `${Math.round(click * 100)}%` : 'off'}</span>
-          </label>
-          <div className={styles.row}>
-            <span>music</span>
-            <Link href="/song-school" className={styles.to} onClick={() => setOpen(false)}>Song School →</Link>
-            <span className={styles.val}>{music ? `lid ${Math.round(music * 100)}%` : 'lid shut'}</span>
-          </div>
+          <Balance onLeave={() => setOpen(false)} />
         </div>
       )}
     </div>

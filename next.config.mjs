@@ -8,6 +8,8 @@ const nextConfig = {
     return [
       { source: '/work', destination: '/projects', permanent: true },
       { source: '/work/:slug', destination: '/projects/:slug', permanent: true },
+      // the Music Room's instruments moved into the Song School
+      { source: '/music-room', destination: '/song-school', permanent: true },
     ]
   },
 }

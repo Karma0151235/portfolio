@@ -20,7 +20,7 @@ export function LidReadout() {
   return (
     <div
       className={styles.lid} role="slider" tabIndex={0} aria-label="Music volume (the turntable's lid)"
-      aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-valuetext={pct ? `lid ${pct}% open` : 'lid closed, silent'}
+      aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-valuetext={pct ? `lid ${pct}% open` : 'lid closed, music silent'}
       onKeyDown={onKey}
     >
       <span className={styles.lidBar} aria-hidden="true"><span style={{ transform: `scaleX(${v})` }} /></span>

@@ -7,7 +7,7 @@ import {
 } from 'three'
 import { INK } from '@/styles/tokens'
 import { piano } from '@/ui/piano'
-import { lid, sound } from '@/ui/sound'
+import { lid, musicOn } from '@/ui/sound'
 import styles from './songschool.module.css'
 
 /** a ring of n points in the xz plane */
@@ -147,7 +147,7 @@ export default function Turntable({ reduced, labels, onFail }: { reduced: boolea
       if (drag.moved) { el.style.cursor = 'grabbing'; lid.set(drag.v + dy / 140 + dx / 220) }
     }
     const onUp = () => {
-      if (drag && !drag.moved && lid.shown() === 0) lid.set(lid.level())
+      if (drag && !drag.moved && lid.shown() === 0) lid.reopen()
       drag = null; el.style.cursor = ''
     }
     el.addEventListener('pointerdown', onDown); el.addEventListener('pointermove', onMove)
@@ -159,7 +159,7 @@ export default function Turntable({ reduced, labels, onFail }: { reduced: boolea
       raf = requestAnimationFrame(loop)
       if (document.hidden) return
       const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now
-      const playing = sound.enabled() && piano.playing()
+      const playing = musicOn() && piano.playing()
       // platter eases up to speed and coasts down
       spin = lerp(spin, playing ? RPS : 0, reduced ? 1 : 0.04)
       const turn = spin * Math.PI * 2 * dt

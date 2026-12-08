@@ -1,4 +1,4 @@
-import { clicks, sound, NOTE_THROTTLE_MS } from './sound'
+import { clicks, fromBalance, levels, lid, musicOn, needle, sound, toBalance, NOTE_THROTTLE_MS } from './sound'
 
 class FakeNode { gain = { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} }; frequency = { value: 0 }; type = ''; buffer: unknown = null
   connect(n: unknown) { return n } start() {} stop() {} }
@@ -58,5 +58,47 @@ describe('click notes have their own level', () => {
     later()
     sound.note(0, 'open')
     expect(oscillators).toBe(0)
+  })
+})
+
+describe('the balance: music and click notes, set apart', () => {
+  it('reaches every pair of levels: the pivot is the louder, the tilt their ratio', () => {
+    for (const m of [0, 0.2, 0.5, 0.7, 1]) for (const c of [0, 0.15, 0.5, 1]) {
+      const b = toBalance(m, c), back = fromBalance(b.master, b.tilt)
+      expect(b.master).toBe(Math.max(m, c))
+      expect(back.music).toBeCloseTo(m, 9)
+      expect(back.clicks).toBeCloseTo(c, 9)
+    }
+    expect(toBalance(0.7, 0.7).tilt).toBeCloseTo(0, 9) // level beam: both equal
+    expect(fromBalance(0.8, -1)).toEqual({ music: 0.8, clicks: 0 }) // tipped all the way: the high end is silent
+  })
+
+  it('the lid moves the music only, and closing it leaves the sound on', () => {
+    sound.set(true)
+    clicks.set(0.4)
+    lid.set(0)
+    expect(levels.music()).toBe(0)
+    expect(levels.clicks()).toBe(0.4)
+    expect(sound.enabled()).toBe(true)
+    expect(musicOn()).toBe(false)
+    lid.reopen()
+    expect(levels.music()).toBeGreaterThan(0)
+  })
+
+  it('carries over a returning visitor\'s lid as their music level', () => {
+    localStorage.setItem('pf.lid', '0.45')
+    expect(levels.music()).toBe(0.45)
+    levels.set({ music: 0.6 })
+    expect(levels.music()).toBe(0.6)
+  })
+
+  it('lifting the needle stops the music and nothing else', () => {
+    sound.set(true)
+    expect(musicOn()).toBe(true)
+    needle.set(false)
+    expect(musicOn()).toBe(false)
+    expect(sound.enabled()).toBe(true)
+    lid.set(0.5) // lifting the lid is a wish to hear it
+    expect(musicOn()).toBe(true)
   })
 })

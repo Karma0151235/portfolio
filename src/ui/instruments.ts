@@ -1,16 +1,14 @@
-'use client'
 /**
- * The Music Room's instruments, all synthesised: no samples, so each costs a few lines rather than megabytes.
+ * The instruments a record can play on, all synthesised: no samples, so each costs a few lines rather than megabytes.
  * Every voice has the same shape: schedule a note at `t` for `len` seconds (the record's notes), or hold it
  * until `release` is called (the visitor's keys).
  */
 
-export type InstrumentId = 'piano' | 'harp' | 'organ' | 'choir'
+export type InstrumentId = 'piano' | 'harp' | 'organ'
 export const INSTRUMENTS: { id: InstrumentId; name: string; how: string }[] = [
   { id: 'piano', name: 'Piano', how: 'paired, slightly detuned partials, the upper ones dying first' },
   { id: 'harp', name: 'Harp', how: 'a plucked string: a burst of noise, fed back through a delay as long as one wave' },
   { id: 'organ', name: 'Organ', how: 'pipe ranks an octave apart and above, like pulled stops, speaking slowly' },
-  { id: 'choir', name: 'Choir', how: 'three voices a few cents apart, through the resonances of an open "ah", with vibrato' },
 ]
 
 export const hz = (m: number) => 440 * 2 ** ((m - 69) / 12)
@@ -122,47 +120,6 @@ function organ(ac: AudioContext, dest: AudioNode, n: Note, held: boolean): Voice
   return e
 }
 
-/* ---------- choir ---------- */
-
-/** the resonances of an open "ah": frequency, sharpness, level */
-const AH = [[730, 9, 1], [1090, 11, 0.5], [2440, 14, 0.22], [3400, 16, 0.08]]
-
-function choir(ac: AudioContext, dest: AudioNode, n: Note, held: boolean): Voice {
-  const f = hz(n.midi), voices = [-9, 0, 8]
-  const e = envelope(ac, dest, voices.length + 1, 0.35)
-  const g = e.env.gain, level = (e.sustain = n.vel * 1.12)
-  g.setValueAtTime(0, n.t); g.linearRampToValueAtTime(level, n.t + 0.16) // voices swell in
-  const mouth = ac.createGain(); mouth.gain.value = 1
-  const formants = AH.map(([fq, q, a]) => {
-    const bp = ac.createBiquadFilter(), fg = ac.createGain()
-    bp.type = 'bandpass'; bp.frequency.value = fq; bp.Q.value = q; fg.gain.value = a * 3.2
-    mouth.connect(bp).connect(fg).connect(e.env)
-    return [bp, fg] as const
-  })
-  // vibrato, a little late to start, as singers do
-  const vib = ac.createOscillator(), depth = ac.createGain()
-  vib.frequency.value = 5.1 + Math.random() * 0.4
-  depth.gain.setValueAtTime(0, n.t); depth.gain.linearRampToValueAtTime(14, n.t + 0.45)
-  vib.connect(depth)
-  vib.start(n.t)
-  e.onStop((at) => { try { vib.stop(at) } catch {} })
-  vib.onended = () => e.ended()
-  for (const cents of voices) {
-    const o = ac.createOscillator(), og = ac.createGain()
-    o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = cents
-    depth.connect(o.detune)
-    og.gain.value = 0.33
-    o.connect(og).connect(mouth)
-    o.start(n.t)
-    e.onStop((at) => { try { o.stop(at) } catch {} })
-    // the vibrato and the mouth are shared by this note's three voices: let them go with the last one
-    o.onended = () => { og.disconnect(); e.ended(); if (--live === 0) { depth.disconnect(); mouth.disconnect(); formants.forEach(([b, fg]) => { b.disconnect(); fg.disconnect() }) } }
-  }
-  let live = voices.length
-  if (!held) e.release(n.t + Math.max(0.15, n.len - 0.1))
-  return e
-}
-
 /**
  * Sound one note on an instrument. Scheduled (`held` false) notes end on their own after `len`;
  * held notes sound until `release`. `wow` is the record's tape drift, which only the piano rides.
@@ -171,7 +128,6 @@ export function play(id: InstrumentId, ac: AudioContext, dest: AudioNode, n: Not
   switch (id) {
     case 'harp': return harp(ac, dest, n, held)
     case 'organ': return organ(ac, dest, n, held)
-    case 'choir': return choir(ac, dest, n, held)
     default: return piano(ac, dest, n, held, wow)
   }
 }

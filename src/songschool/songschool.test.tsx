@@ -6,7 +6,7 @@ vi.mock('next/image', () => ({ default: ({ alt }: { alt: string }) => <span role
 
 import { HYMNS } from '@/ui/hymns'
 import { piano } from '@/ui/piano'
-import { lid, sound } from '@/ui/sound'
+import { clicks, lid, musicOn, sound } from '@/ui/sound'
 import { SLEEVES } from './sleeves'
 import { SongSchool } from './SongSchool'
 
@@ -32,10 +32,10 @@ describe('Song School', () => {
     expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1)
   })
 
-  it('sets how loud with the lid: arrows lift and lower it, Home closes it', () => {
+  it('sets the music with the lid: arrows lift and lower it, Home closes it, and the click notes carry on', () => {
     render(<SongSchool />)
     const ctl = screen.getByRole('slider', { name: /music volume/i })
-    expect(ctl).toHaveAttribute('aria-valuetext', 'lid closed, silent')
+    expect(ctl).toHaveAttribute('aria-valuetext', 'lid closed, music silent')
     fireEvent.keyDown(ctl, { key: 'ArrowUp' })
     expect(sound.enabled()).toBe(true)
     fireEvent.keyDown(ctl, { key: 'End' })
@@ -43,19 +43,32 @@ describe('Song School', () => {
     fireEvent.keyDown(ctl, { key: 'PageDown' })
     expect(ctl).toHaveAttribute('aria-valuetext', 'lid 75% open')
     fireEvent.keyDown(ctl, { key: 'Home' })
-    expect(sound.enabled()).toBe(false)
-    expect(ctl).toHaveAttribute('aria-valuetext', 'lid closed, silent')
-    // where it was left is kept for when the sound comes back
-    act(() => sound.set(true))
+    expect(ctl).toHaveAttribute('aria-valuetext', 'lid closed, music silent')
+    // closing the lid silences the music only: the sound stays on, the clicks keep their level
+    expect(sound.enabled()).toBe(true)
+    expect(clicks.level()).toBe(0.3)
+    // dropping the needle opens the lid again to where it was left
+    fireEvent.click(screen.getByRole('button', { name: 'drop the needle' }))
     expect(lid.level()).toBe(0.75)
-    expect(ctl).toHaveAttribute('aria-valuetext', 'lid 75% open')
   })
 
-  it('drops and lifts the needle', () => {
+  it('drops and lifts the needle without touching the click notes', () => {
     render(<SongSchool />)
     fireEvent.click(screen.getByRole('button', { name: 'drop the needle' }))
     expect(sound.enabled()).toBe(true)
+    expect(musicOn()).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: 'lift the needle' }))
-    expect(sound.enabled()).toBe(false)
+    expect(musicOn()).toBe(false)
+    expect(sound.enabled()).toBe(true)
+  })
+
+  it('hands the record to another instrument', () => {
+    render(<SongSchool />)
+    expect(screen.getByRole('radio', { name: 'piano' })).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(screen.getByRole('radio', { name: 'organ' }))
+    expect(piano.band()).toBe('organ')
+    expect(screen.getByRole('radio', { name: 'organ' })).toHaveAttribute('aria-checked', 'true')
+    fireEvent.keyDown(screen.getByRole('radio', { name: 'organ' }), { key: 'ArrowRight' })
+    expect(piano.band()).toBe('piano')
   })
 })

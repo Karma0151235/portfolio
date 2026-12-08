@@ -6,3 +6,13 @@
 
 .home, .name { white-space: nowrap; }
 @media (max-width: 480px) { .bar { padding: 10px 16px; } .who { display: none; } .room { color: var(--text); font-weight: 500; } }
+
+/* what's on the turntable, while it plays */
+.end { display: flex; align-items: center; gap: 12px; min-width: 0 }
+.now { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 220px; font: 11px var(--mono); color: var(--mute); text-decoration: none }
+.now:hover .nowTitle { color: var(--ink); text-decoration: underline }
+.nowTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.disc { flex: none; animation: turn 1.8s linear infinite }
+@keyframes turn { to { transform: rotate(360deg) } }
+@media (max-width: 760px) { .nowTitle { display: none } }
+@media (prefers-reduced-motion: reduce) { .disc { animation: none } }

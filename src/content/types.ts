@@ -11,7 +11,7 @@ export const BUILDER_NAMES = [
   'platform',
   'bridge',
   'gap',
-  'strata', 'desks', 'sprints', 'boardroom', 'sources', 'agents', 'audience', 'route', 'tether', 'compare', 'signoff', 'upgrade', 'wayfind', 'system'] as const
+  'strata', 'desks', 'sprints', 'boardroom', 'sources', 'agents', 'audience', 'route', 'tether', 'compare', 'signoff', 'upgrade', 'wayfind', 'system', 'floorplan', 'turntable', 'seesaw'] as const
 export type BuilderName = (typeof BUILDER_NAMES)[number]
 
 export type Vec3 = [number, number, number]

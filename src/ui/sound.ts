@@ -17,12 +17,23 @@ export function output(ac: AudioContext): AudioNode {
   return (master = lim)
 }
 /**
- * How loud the music is, the way a record player does it: its dust cover. Closed, the record is muffled; lift
- * the lid and the sound comes out, louder and brighter together. 0 is closed (sound off), 1 wide open;
- * the piano was designed at 0.7.
+ * Two levels, each 0..1, kept apart: the music (the record) and the click notes. There is no stored master:
+ * the master *is* the louder of the two, which is how the balance in the sound menu draws it (the pivot's
+ * height), so every pair of levels can be reached. The on/off chip mutes everything, independently.
  */
+const MUSIC_KEY = 'pf.music'
+const CLICKS_KEY = 'pf.clicks'
+/** the lid's old key: how far open it was left, read once so returning visitors keep their level */
 const LID_KEY = 'pf.lid'
-const DEFAULT_LID = 0.7
+const OPEN_KEY = 'pf.lid.open'
+const DEFAULT_MUSIC = 0.7
+const DEFAULT_CLICKS = 0.3
+const unit = (raw: string | null, fallback: number) => { const n = Number(raw ?? NaN); return raw !== null && n >= 0 && n <= 1 ? n : fallback }
+const read = (key: string, fallback: number) => { try { return unit(localStorage.getItem(key), fallback) } catch { return fallback } }
+const write = (key: string, v: number) => { try { localStorage.setItem(key, String(v)) } catch {} }
+/** levels snap to 5%, so the balance comes to rest on a readable value */
+const snap = (v: number) => Math.round(Math.max(0, Math.min(1, v)) * 20) / 20
+
 let musicGain: GainNode | null = null
 let musicTone: BiquadFilterNode | null = null
 const gainAt = (v: number) => (v <= 0.7 ? Math.pow(v / 0.7, 1.6) : 1 + ((v - 0.7) / 0.3) * 0.4)
@@ -30,59 +41,103 @@ const cutoffAt = (v: number) => 600 * Math.pow(20, v) // muffled when nearly clo
 /** the music's own path: under the lid (a low-pass) and its level, then the shared limiter */
 export function musicOut(ac: AudioContext): AudioNode {
   if (musicTone) return musicTone
-  const v = lid.level()
+  const v = levels.music()
   musicTone = ac.createBiquadFilter(); musicTone.type = 'lowpass'; musicTone.Q.value = 0.5; musicTone.frequency.value = cutoffAt(v)
   musicGain = ac.createGain(); musicGain.gain.value = gainAt(v)
   musicTone.connect(musicGain).connect(output(ac))
   return musicTone
 }
-const lidListeners = new Set<(v: number) => void>()
-export const lid = {
-  /** how far open the visitor left the lid (kept while the sound is off) */
-  level(): number {
-    try { const n = Number(localStorage.getItem(LID_KEY) ?? NaN); return n > 0 && n <= 1 ? n : DEFAULT_LID } catch { return DEFAULT_LID }
+const levelListeners = new Set<() => void>()
+const changed = () => levelListeners.forEach((l) => l())
+
+export const levels = {
+  music(): number {
+    try {
+      const own = localStorage.getItem(MUSIC_KEY)
+      if (own !== null) return unit(own, DEFAULT_MUSIC)
+      return unit(localStorage.getItem(LID_KEY), DEFAULT_MUSIC) // carried over from when the lid was the only control
+    } catch { return DEFAULT_MUSIC }
   },
-  /** where the lid stands: closed while the sound is off */
-  shown(): number { return sound.enabled() ? lid.level() : 0 },
-  /** set from a gesture: closing it switches the sound off, opening it switches it on */
-  set(v: number) {
-    v = Math.max(0, Math.min(1, v))
-    if (v < 0.04) { if (sound.enabled()) sound.set(false); lidListeners.forEach((l) => l(0)); return }
-    try { localStorage.setItem(LID_KEY, v.toFixed(3)) } catch {}
-    if (musicGain && musicTone) {
-      const t = musicGain.context.currentTime
-      musicGain.gain.setTargetAtTime(gainAt(v), t, 0.06)
-      musicTone.frequency.setTargetAtTime(cutoffAt(v), t, 0.06)
+  clicks: () => read(CLICKS_KEY, DEFAULT_CLICKS),
+  /** the louder of the two: the balance's pivot */
+  master: () => Math.max(levels.music(), levels.clicks()),
+  /** set either or both (snapped to 5%); music changes reach the record at once */
+  set({ music, clicks }: { music?: number; clicks?: number }) {
+    if (music !== undefined) {
+      music = snap(music)
+      write(MUSIC_KEY, music)
+      if (music > 0) write(OPEN_KEY, music)
+      if (musicGain && musicTone) {
+        const t = musicGain.context.currentTime
+        musicGain.gain.setTargetAtTime(gainAt(music), t, 0.06)
+        musicTone.frequency.setTargetAtTime(cutoffAt(music), t, 0.06)
+      }
     }
-    if (!sound.enabled()) sound.set(true)
-    lidListeners.forEach((l) => l(v))
+    if (clicks !== undefined) write(CLICKS_KEY, snap(clicks))
+    changed()
   },
-  subscribe(l: (v: number) => void) {
-    lidListeners.add(l)
-    const off = sound.subscribe(() => l(lid.shown()))
-    return () => { lidListeners.delete(l); off() }
+  subscribe(l: () => void) {
+    levelListeners.add(l)
+    const off = sound.subscribe(l)
+    return () => { levelListeners.delete(l); off() }
   },
+}
+
+/**
+ * The balance's geometry from the two levels, and back. `tilt` runs -1..1: below 0 the music end is down
+ * (music the louder), above 0 the clicks end; at full tilt the high end is silent.
+ */
+export function toBalance(music: number, clicks: number) {
+  const master = Math.max(music, clicks)
+  if (master === 0) return { master, tilt: 0 }
+  return { master, tilt: music >= clicks ? -(1 - clicks / music) : 1 - music / clicks }
+}
+export function fromBalance(master: number, tilt: number) {
+  const t = Math.max(-1, Math.min(1, tilt))
+  return { music: master * (t <= 0 ? 1 : 1 - t), clicks: master * (t >= 0 ? 1 : 1 + t) }
+}
+
+/**
+ * Whether the needle is on the record: lift it and the music stops while click notes carry on. Down by default,
+ * so switching sound on plays the record, as it always has.
+ */
+const NEEDLE_KEY = 'pf.needle'
+export const needle = {
+  down(): boolean { try { return localStorage.getItem(NEEDLE_KEY) !== '0' } catch { return true } },
+  set(on: boolean) { try { localStorage.setItem(NEEDLE_KEY, on ? '1' : '0') } catch {} changed() },
+}
+/** whether the record should be sounding: sound on, needle down, and the music above silence */
+export const musicOn = () => sound.enabled() && needle.down() && levels.music() > 0
+
+/**
+ * The turntable's dust cover, the music's own volume: closed, the record is muffled to silence; lift it and the
+ * sound comes out, louder and brighter together. It only ever moves the music, never the click notes.
+ */
+export const lid = {
+  /** the music's level */
+  level: () => levels.music(),
+  /** where the lid stands: closed while the sound is off */
+  shown(): number { return sound.enabled() ? levels.music() : 0 },
+  /** set from a gesture. Lifting it is a wish to hear the record, so it switches the sound (and the needle) on */
+  set(v: number) {
+    v = v < 0.04 ? 0 : Math.min(1, v)
+    levels.set({ music: v })
+    if (v > 0) { if (!needle.down()) needle.set(true); if (!sound.enabled()) sound.set(true) }
+  },
+  /** open it again to where it was last left open */
+  reopen() { lid.set(read(OPEN_KEY, levels.music() || DEFAULT_MUSIC) || DEFAULT_MUSIC) },
+  subscribe: (l: () => void) => levels.subscribe(l),
+}
+
+/** the click notes' level, under its own name (most of the site only cares about this one) */
+export const clicks = {
+  level: () => levels.clicks(),
+  set: (v: number) => levels.set({ clicks: v }),
+  subscribe: (l: () => void) => levels.subscribe(l),
 }
 
 /** how loud the click notes are, relative to their design levels */
 const NOTE_GAIN = 2.2
-/**
- * The click notes' own level, separate from the music: 0 silent, 1 the old (loud) design level. Quiet by
- * default so a click sits under the music rather than over it.
- */
-const CLICKS_KEY = 'pf.clicks'
-const DEFAULT_CLICKS = 0.3
-const clickListeners = new Set<() => void>()
-export const clicks = {
-  level(): number {
-    try { const n = Number(localStorage.getItem(CLICKS_KEY) ?? NaN); return n >= 0 && n <= 1 ? n : DEFAULT_CLICKS } catch { return DEFAULT_CLICKS }
-  },
-  set(v: number) {
-    try { localStorage.setItem(CLICKS_KEY, String(Math.max(0, Math.min(1, v)))) } catch {}
-    clickListeners.forEach((l) => l())
-  },
-  subscribe(l: () => void) { clickListeners.add(l); return () => { clickListeners.delete(l) } },
-}
 /** the shared context if a gesture has created it yet, without creating one */
 export const existingAudio = () => ctx
 /**

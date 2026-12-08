@@ -1,0 +1,6 @@
+.built { padding: 56px 0 0; border-top: 1px solid var(--line); margin-top: 48px; }
+.list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 22px 32px; margin-top: 20px; }
+.item dt { font: 500 15px var(--sans); letter-spacing: -.01em; }
+.item dd { margin-top: 4px; color: var(--mute); font-size: 14px; line-height: 1.5; }
+.source { margin-top: 28px; font: 12px var(--mono); color: var(--mute); }
+.source a { color: var(--ink); }

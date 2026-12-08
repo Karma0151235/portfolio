@@ -1,12 +1,12 @@
 'use client'
 import { useEffect } from 'react'
 import { piano } from './piano'
-import { existingAudio, sound, unlockAudio } from './sound'
+import { existingAudio, levels, musicOn, sound, unlockAudio } from './sound'
 
 const GESTURES = ['pointerdown', 'pointerup', 'click', 'touchend', 'keydown'] as const
 
 /**
- * Plays the background piano while sound is on and the tab is visible. Mounted once, so it carries across pages.
+ * Plays the record while sound is on, the needle is down, the music is above silence and the tab is visible. Mounted once, so it carries across pages.
  * Browsers hold audio until the visitor interacts, so nothing is created before a gesture, and every gesture
  * retries until the browser lets audio run (Safari accepts some gestures and not others).
  */
@@ -16,7 +16,7 @@ export function Ambient() {
     const sync = () => {
       const ac = existingAudio()
       if (ac && ac !== watched) { watched = ac; ac.addEventListener('statechange', sync) }
-      if (sound.enabled() && !document.hidden && ac) piano.start()
+      if (musicOn() && !document.hidden && ac) piano.start()
       else piano.stop()
       // listen for a gesture whenever audio is held: at first, and again whenever the browser suspends or
       // interrupts it later (Safari does on app switches, sleep and calls), so the music always comes back
@@ -26,7 +26,7 @@ export function Ambient() {
     }
     const wake = () => { if (sound.enabled()) { unlockAudio(); sync() } }
     sync()
-    const off = sound.subscribe(sync)
+    const off = levels.subscribe(sync) // sound on/off, the needle, and the levels
     document.addEventListener('visibilitychange', sync)
     return () => {
       off(); piano.stop()

@@ -37,9 +37,9 @@ const RECORD_KEY = 'pf.record'
 const saved = () => { try { return Math.max(0, HYMNS.findIndex((h) => h.id === localStorage.getItem(RECORD_KEY))) } catch { return 0 } }
 let track = typeof window === 'undefined' ? 0 : saved(), played = 0
 let nowPlaying: Hymn = HYMNS[track]
-/** which instrument plays the record (chosen in the Music Room), remembered between visits */
+/** which instrument plays the record (chosen in the Song School), remembered between visits; a stored choir falls back to piano */
 const BAND_KEY = 'pf.band'
-const BANDS: InstrumentId[] = ['piano', 'harp', 'organ', 'choir']
+const BANDS: InstrumentId[] = ['piano', 'harp', 'organ']
 let band: InstrumentId = typeof window === 'undefined' ? 'piano' : (() => { try { const b = localStorage.getItem(BAND_KEY) as InstrumentId; return BANDS.includes(b) ? b : 'piano' } catch { return 'piano' } })()
 const bandListeners = new Set<() => void>()
 /** the booked-but-unplayed events of the verse in hand, absolute times */

@@ -4,7 +4,8 @@ import Image from 'next/image'
 import { useCallback, useState, useSyncExternalStore } from 'react'
 import { HYMNS, type Hymn } from '@/ui/hymns'
 import { piano } from '@/ui/piano'
-import { sound, unlockAudio } from '@/ui/sound'
+import { levels, lid, musicOn, needle, sound, unlockAudio } from '@/ui/sound'
+import { InstrumentSwitch } from './InstrumentSwitch'
 import { LidReadout } from './LidReadout'
 import { SLEEVES } from './sleeves'
 import styles from './songschool.module.css'
@@ -13,7 +14,6 @@ const Turntable = dynamic(() => import('./Turntable'), { ssr: false })
 
 const LABELS = Object.fromEntries(Object.entries(SLEEVES).map(([id, s]) => [id, s.img.src]))
 const subscribeHymn = (cb: () => void) => piano.onHymn(cb)
-const subscribeSound = (cb: () => void) => sound.subscribe(cb)
 const reducedQuery = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 /** what each record's accompaniment does, said plainly */
@@ -21,16 +21,19 @@ const FEEL: Record<NonNullable<Hymn['style']>, string> = { air: 'air', chorale: 
 
 export function SongSchool() {
   const now = useSyncExternalStore(subscribeHymn, piano.hymn, () => HYMNS[0])
-  const on = useSyncExternalStore(subscribeSound, sound.enabled, () => false)
+  const on = useSyncExternalStore(levels.subscribe, musicOn, () => false)
   const [flat, setFlat] = useState(false)
   const onFail = useCallback(() => setFlat(true), [])
   const [reduced] = useState(reducedQuery)
 
-  const put = (h: Hymn) => {
+  /** play the record: the needle goes down, the sound comes on, and a shut lid opens to where it was left */
+  const drop = () => {
     unlockAudio()
-    piano.select(h.id)
+    if (!needle.down()) needle.set(true)
+    if (levels.music() === 0) lid.reopen()
     if (!sound.enabled()) sound.set(true)
   }
+  const put = (h: Hymn) => { piano.select(h.id); drop() }
   const sleeve = SLEEVES[now.id]
 
   return (
@@ -43,9 +46,10 @@ export function SongSchool() {
         <div className={styles.now} aria-live="polite">
           <span className="eyebrow">{on ? 'on the platter' : 'on the platter · stopped'}</span>
           <span className={styles.nowTitle}>{now.title}</span>
-          <button type="button" className={styles.play} onClick={() => { if (!on) unlockAudio(); sound.set(!on) }}>
+          <button type="button" className={styles.play} onClick={() => (on ? needle.set(false) : drop())}>
             {on ? 'lift the needle' : 'drop the needle'}
           </button>
+          <InstrumentSwitch />
         </div>
       </section>
 
@@ -74,7 +78,7 @@ export function SongSchool() {
             There are no recordings here. Each record is a published score in LilyPond, the plain-text notation music engravers
             use. LilyPond reads it; where the score has parts, the piano plays the alto, tenor and bass as written, and where it
             has only a tune, the site writes an accompaniment in the song&apos;s style (rocking chords for a lullaby, a bass and
-            off-beats for a dance). It all plays live, on a piano synthesised in your browser. Drop in another score and it
+            off-beats for a dance). It all plays live, on a piano, harp or organ synthesised in your browser. Drop in another score and it
             becomes a record.
           </p>
         </div>

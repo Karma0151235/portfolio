@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const ROUTES = ['/', '/experience', '/projects', '/education', '/treasury', '/contact', '/repository', '/resume', '/song-school', '/music-room',
+const ROUTES = ['/', '/experience', '/projects', '/education', '/treasury', '/contact', '/repository', '/resume', '/song-school', '/tracing-floor',
   '/experience/junzo', '/experience/ambank', '/experience/axium',
   '/projects/finintel', '/projects/aegis', '/projects/terang', '/projects/minto', '/projects/maustudy', '/projects/mst']
 
@@ -159,12 +159,26 @@ test('the sitemap lists every room and story, and each one loads; robots points 
   expect(robots).toContain('Sitemap: https://stephen-tee.vercel.app/sitemap.xml')
 })
 
-test('the music room hands the record to an instrument and plays from the keyboard', async ({ page }) => {
+test('the Song School hands the record to another instrument; the old Music Room address leads there', async ({ page }) => {
   await page.goto('/music-room')
-  await page.getByRole('button', { name: 'Choir plays the record' }).click()
-  await expect(page.getByText(/played on the choir/)).toBeVisible()
-  await page.keyboard.down('a')
-  await expect(page.getByRole('button', { name: 'C4' })).toHaveClass(/down/)
-  await page.keyboard.up('a')
-  await expect(page.getByRole('button', { name: 'C4' })).not.toHaveClass(/down/)
+  await expect(page).toHaveURL(/\/song-school$/)
+  const harp = page.getByRole('radio', { name: 'harp' })
+  await harp.click()
+  await expect(harp).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByRole('radio', { name: 'piano' })).toHaveAttribute('aria-checked', 'false')
+})
+
+test('the sound levels are a balance: music and clicks set apart, the pivot moves both', async ({ page }) => {
+  await page.goto('/education')
+  await page.getByRole('button', { name: 'Sound levels' }).click()
+  const music = page.getByRole('slider', { name: 'Music volume' })
+  const clicks = page.getByRole('slider', { name: 'Click note volume' })
+  await expect(music).toHaveAttribute('aria-valuetext', '70%')
+  await expect(clicks).toHaveAttribute('aria-valuetext', '30%')
+  await music.focus(); await page.keyboard.press('Home')
+  await expect(music).toHaveAttribute('aria-valuetext', 'off')
+  await expect(clicks).toHaveAttribute('aria-valuetext', '30%')
+  await expect(page.getByRole('button', { name: 'sound: on' })).toBeVisible()
+  await page.getByRole('link', { name: 'Song School →' }).click()
+  await expect(page).toHaveURL(/\/song-school$/)
 })

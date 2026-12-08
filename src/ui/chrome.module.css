@@ -14,3 +14,30 @@
 .row input[type='range'] { width: 100%; accent-color: var(--ink); }
 .val { min-width: 30px; white-space: nowrap; text-align: right; color: var(--mute); }
 .to { color: var(--ink); text-decoration: none; border-bottom: 1px solid currentColor; justify-self: start; }
+
+/* the balance: the sound levels as a seesaw */
+.levels:has(.balance) { width: 312px; gap: 6px; padding: 12px 12px 10px }
+.balance { display: grid; gap: 6px }
+.muted .seesaw { opacity: .45 }
+.seesaw { width: 100%; height: auto; display: block; touch-action: none; user-select: none; overflow: visible }
+.seesaw .ground { stroke: rgba(31, 63, 191, .25); stroke-width: .8 }
+.seesaw .ink { stroke: var(--ink); stroke-width: 1.1; fill: none; stroke-linecap: round }
+.seesaw .thin { stroke: var(--ink); stroke-width: .8 }
+.seesaw .beam { stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round }
+.seesaw .ball { fill: #EDF0F8; stroke: var(--ink); stroke-width: 1.1 }
+.seesaw .pin { fill: #fff; stroke: var(--ink); stroke-width: 1.2 }
+.seesaw .disc { fill: var(--text); stroke: var(--ink); stroke-width: .8 }
+.seesaw .groove { fill: none; stroke: rgba(255, 255, 255, .22); stroke-width: .6 }
+.seesaw .label { fill: #fff }
+.seesaw .mark { stroke: var(--ink); stroke-width: .9 }
+.seesaw .notehead { fill: var(--ink) }
+.seesaw .lvl { font: 11px var(--mono); fill: var(--ink) }
+.seesaw .sub { font: 10px var(--mono); fill: var(--mute) }
+.handle { cursor: grab; outline: none }
+.handle rect { fill: transparent }
+.handle:active { cursor: grabbing }
+.handle:focus-visible rect { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; rx: 6px }
+.music { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; color: var(--mute); padding: 6px 2px 0; border-top: 1px solid rgba(31, 63, 191, .12) }
+.music span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.music .to { flex: none }
+.hint { color: var(--mute); font-size: 10px; padding: 0 2px }
