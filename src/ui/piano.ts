@@ -1,6 +1,8 @@
 'use client'
 import { HYMNS, arrangeVerse, type Hymn } from './hymns'
-import { audio, output } from './sound'
+import { audio, existingAudio, output } from './sound'
+
+const ctxNow = () => existingAudio()?.currentTime ?? null
 
 /**
  * Background piano: the hymns in HYMNS, set slow and sparse in a calm game-ambient manner (see hymns.ts),
@@ -51,19 +53,28 @@ const LOOKAHEAD = 1.5
 let bus: GainNode | null = null
 let parts: AudioScheduledSourceNode[] = []
 let timer: ReturnType<typeof setInterval> | undefined
-let verse = 0
+/** the record on the platter, and how many of its verses have been booked */
+let track = 0, played = 0
+let nowPlaying: Hymn = HYMNS[0]
 /** the booked-but-unplayed events of the verse in hand, absolute times */
 let queue: (NoteEvent & { t: number })[] = []
 let verseEnd = 0
 const noteListeners = new Set<(melody: boolean) => void>()
 const hymnListeners = new Set<(h: Hymn) => void>()
-/** which hymn verse `v` belongs to: each plays VERSES verses, then the next, round and round */
-export const hymnFor = (v: number) => HYMNS[Math.floor(v / VERSES) % HYMNS.length]
 
 export const piano = {
   playing: () => !!timer,
   /** the hymn now playing (or next to play) */
-  hymn: () => hymnFor(Math.max(0, verse - 1)),
+  hymn: () => nowPlaying,
+  /** put a record on: it starts at once (what was ringing dies away under it), then the crate carries on from there */
+  select(id: string) {
+    const i = HYMNS.findIndex((h) => h.id === id)
+    if (i < 0) return
+    track = i; played = 0; queue = []
+    nowPlaying = HYMNS[i]
+    if (ctxNow() !== null) verseEnd = ctxNow()! + 0.35
+    hymnListeners.forEach((l) => l(nowPlaying))
+  },
   /** every struck note, as it sounds (for the hymn board's pulse) */
   onNote(l: (melody: boolean) => void) { noteListeners.add(l); return () => { noteListeners.delete(l) } },
   onHymn(l: (h: Hymn) => void) { hymnListeners.add(l); return () => { hymnListeners.delete(l) } },
@@ -71,17 +82,17 @@ export const piano = {
     if (timer || typeof AudioContext === 'undefined') return
     const ac = audio(), now = ac.currentTime
     const g = ac.createGain(), warm = ac.createBiquadFilter(), verb = ac.createConvolver(), wet = ac.createGain()
-    warm.type = 'lowpass'; warm.frequency.value = 1700; warm.Q.value = 0.4
-    verb.buffer = noise(ac, 6, 2.2); wet.gain.value = 0.85
+    warm.type = 'lowpass'; warm.frequency.value = 3200; warm.Q.value = 0.4
+    verb.buffer = noise(ac, 3.2, 2.6); wet.gain.value = 0.35
     const dest = output(ac)
     g.connect(warm); warm.connect(dest); warm.connect(verb).connect(wet).connect(dest)
     g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(LEVEL, now + 5)
     // tape wobble: a slow, shallow pitch drift shared by every note
     const lfo = ac.createOscillator(), depth = ac.createGain()
-    lfo.frequency.value = 0.27; depth.gain.value = 5; lfo.connect(depth); lfo.start(now)
+    lfo.frequency.value = 0.27; depth.gain.value = 1.5; lfo.connect(depth); lfo.start(now)
     // a breath of hiss
     const hiss = ac.createBufferSource(), hp = ac.createBiquadFilter(), hg = ac.createGain()
-    hiss.buffer = noise(ac, 2); hiss.loop = true; hp.type = 'bandpass'; hp.frequency.value = 5000; hp.Q.value = 0.3; hg.gain.value = 0.03
+    hiss.buffer = noise(ac, 2); hiss.loop = true; hp.type = 'bandpass'; hp.frequency.value = 5000; hp.Q.value = 0.3; hg.gain.value = 0.008
     hiss.connect(hp).connect(hg).connect(g); hiss.start(now)
     parts = [lfo, hiss]
     bus = g
@@ -93,13 +104,14 @@ export const piano = {
       if (!queue.length && verseEnd < now) verseEnd = now + 0.1
       // the next verse is booked as the current one ends, so the music never stops between them
       if (!queue.length && verseEnd < now + LOOKAHEAD) {
-        const h = hymnFor(verse)
-        const { events, length } = arrangeVerse(h, verse % VERSES)
+        const h = HYMNS[track]
+        const { events, length } = arrangeVerse(h, played)
         const t0 = verseEnd
         queue = events.map((e) => ({ midi: e.midi, at: 0, vel: e.vel, len: e.len, melody: e.melody, t: t0 + e.t }))
         verseEnd = t0 + length
-        if (verse % VERSES === 0) hymnListeners.forEach((l) => l(h))
-        verse++
+        if (h !== nowPlaying || played === 0) { nowPlaying = h; hymnListeners.forEach((l) => l(h)) }
+        // a few verses, then the next record in the crate, round and round
+        if (++played >= VERSES) { played = 0; track = (track + 1) % HYMNS.length }
       }
       while (queue.length && queue[0].t < now + LOOKAHEAD) {
         const e = queue.shift()!

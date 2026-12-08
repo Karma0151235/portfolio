@@ -19,7 +19,7 @@ export type Hymn = {
   /** key: tonic pitch class (C = 0) and mode */
   tonic: number
   minor: boolean
-  /** seconds per whole note: slow, for this style */
+  /** seconds per whole note, at an ordinary hymn tempo */
   whole: number
   /** span of one chord, in whole notes, and how far into the tune the first full span starts */
   span: number
@@ -39,7 +39,84 @@ export const HYMNS: Hymn[] = [
       g2 a b b b a c b a g1. \\breathe
       d'2 d1 r2 b2 b1 r2 \\breathe
       b2 a c b a g a b g e g a fis e d e1.`,
-    tonic: 4, minor: true, whole: 2.4, span: 1, colour: '#5b3a8c',
+    tonic: 4, minor: true, whole: 1.6, span: 1, colour: '#5b3a8c',
+  },
+  {
+    id: 'stille-nacht',
+    title: 'Stille Nacht',
+    source: 'Wikipedia, "Silent Night", contemporary melody as engraved there (Gruber, 1818)',
+    from: "c''",
+    lily: `g8. a16 g8 e4. \\breathe g8. a16 g8 e4. \\breathe d'4 d8 b4. \\breathe c4 c8 g4. \\breathe
+      a4 a8 c8. b16 a8 g8. a16 g8 e4. \\breathe a4 a8 c8. b16 a8 g8. a16 g8 e4. \\breathe
+      d'4 d8 f8. d16 b8 c4. e4 r8 \\breathe c8. g16 e8 g8. f16 d8 c4.~ c4 r8`,
+    tonic: 0, minor: false, whole: 2.53, span: 0.375, colour: '#c9a227',
+  },
+  {
+    id: 'kings-of-orient',
+    title: 'Kings of Orient',
+    source: 'Wikipedia, "We Three Kings", soprano as engraved there (Hopkins, 1857)',
+    from: "c''",
+    lily: `[[ b4 a8 g4 e8 fis g fis e4 r8 ]]x2 \\breathe
+      g4 g8 a4 a8 b4 b8 d c b a b a g4 fis8 e4 r8 \\breathe
+      fis4\\fermata a8 [[ g4 g8 g4 d8 g4 e8 g4 r8 ]]x2 \\breathe
+      g4 g8 a4 b8 c4 b8 a4 b8 \\breathe g4 g8 g4 d8 g4 e8 g4.`,
+    tonic: 4, minor: true, whole: 2.67, span: 0.375, colour: '#c9a227',
+  },
+  {
+    id: 'rockingham',
+    title: 'Rockingham',
+    source: 'Wikipedia, "When I Survey the Wondrous Cross", melody as engraved there (Miller, 1790)',
+    from: "c'",
+    lily: `d2 fis g e d1 fis2 a1 b2 a1 \\breathe a2 d1 cis2 b1 a2 a g fis fis e \\breathe
+      e a1 b2 cis1 a2 d fis, gis a1 \\breathe d,2 g1 fis2 e1 d2 d4 e fis2 e d1`,
+    tonic: 2, minor: false, whole: 1.5, span: 0.5, colour: '#5b3a8c',
+  },
+  {
+    id: 'passion-chorale',
+    title: 'Passion Chorale',
+    source: 'Wikipedia, "O Sacred Head, Now Wounded", soprano as engraved there (Hassler, 1601)',
+    from: "c''",
+    lily: `[[ a4 d c bes a g2 a4\\fermata e' f f e8 d e4 d2.\\fermata ]]x2
+      f4 e8 d c4 d e f2 f4\\fermata c d c bes8 a bes4 a2.\\fermata
+      f'4 e8 f g4 f e d2 e4\\fermata a, bes a g c a2.\\fermata`,
+    tonic: 2, minor: true, whole: 3.2, span: 0.5, pickup: 0.25, colour: '#8e1b1b',
+  },
+  {
+    id: 'lasst-uns-erfreuen',
+    title: 'Lasst uns erfreuen',
+    source: 'Wikipedia, "Lasst uns erfreuen", revised sequence (1625) as engraved there',
+    from: "c'",
+    lily: `c4 c8 d e c e f g2 c,4 c8 d e c e f g2 \\breathe c8 b a4 g c8 b a4 g\\fermata
+      c c8 g g f e f g2 c4 c8 g g f e f g2 \\breathe f8 e d4 c f8 e d4 c \\breathe
+      c'8 b a4 g c8 b a4 g f8 e d2. c2`,
+    tonic: 0, minor: false, whole: 2.4, span: 0.75, pickup: 0.25, colour: '#c9a227',
+  },
+  {
+    id: 'nun-bitten',
+    title: 'Nun bitten wir',
+    source: 'Wikipedia, "Nun bitten wir den Heiligen Geist", melody as engraved there (13th century)',
+    from: "c'",
+    lily: `f1 g2 g f1 d2 c d e f1 \\breathe a2 c d c a f d e f1 \\breathe
+      a2 a a g a1 f2 f g g a1 f \\breathe g2 g a1 f d g f2 e d1 c \\breathe d4. d8 e2 f\\breve`,
+    tonic: 5, minor: false, whole: 1.5, span: 1, colour: '#c0392b',
+  },
+  {
+    id: 'lobe-den-herren',
+    title: 'Lobe den Herren',
+    source: 'Wikipedia, "Praise to the Lord, the Almighty", soprano as engraved there (Stralsund, 1665)',
+    from: "c''",
+    lily: `[[ g4 g d' b4. a8 g4 fis e d e fis g a2. g2.\\fermata ]]x2
+      d'4 d d e2.\\fermata b4. c8 d4 d4. c8 b4 a2.\\fermata d,4 e fis g a b a2. g2.\\fermata`,
+    tonic: 7, minor: false, whole: 2.2, span: 0.75, colour: '#2e7d4f',
+  },
+  {
+    id: 'nicaea',
+    title: 'Nicaea',
+    source: 'Wikipedia, "Holy, Holy, Holy! Lord God Almighty", soprano as engraved there (Dykes, 1861)',
+    from: "c'",
+    lily: `d2 d fis fis a1 a b1 b2 b a1 fis \\breathe a2. a4 a2 a d1 cis2 a e a b2. a4 a\\breve \\breathe
+      d,2 d fis fis a1 a b2. b4 b2 b a1 a \\breathe d1 a2 a b1 fis g2 e e2. d4 d\\breve`,
+    tonic: 2, minor: false, whole: 1.6, span: 1, colour: '#c9a227',
   },
 ]
 
@@ -137,7 +214,7 @@ function clock(h: Hymn, notes: Note[]) {
   let t = 0
   for (const n of notes) {
     marks.push({ at: n.at, t })
-    t += n.dur * h.whole * (n.breath ? 1.35 : 1) + (n.breath ? 0.9 : 0)
+    t += n.dur * h.whole * (n.breath ? 1.25 : 1) + (n.breath ? 0.3 : 0)
   }
   marks.push({ at: notes.reduce((e, n) => Math.max(e, n.at + n.dur), 0), t })
   const at = (pos: number) => {
@@ -164,8 +241,9 @@ export function arrangeVerse(h: Hymn, verse: number, rand: () => number = Math.r
   const events: Event[] = []
   for (const n of notes) {
     if (n.midi === null) continue
-    const len = Math.max(2.2, n.dur * h.whole * 1.8)
-    events.push({ midi: n.midi + lift, t: at(n.at) + (rand() - 0.5) * 0.04, vel: (lift ? 0.24 : 0.3) + rand() * 0.06, len, melody: true })
+    // as long as written, just touching the next note: the tune has to read clearly
+    const len = Math.max(0.35, n.dur * h.whole * (n.breath ? 1.4 : 1) + 0.18)
+    events.push({ midi: n.midi + lift, t: at(n.at) + (rand() - 0.5) * 0.02, vel: (lift ? 0.4 : 0.46) + rand() * 0.04, len, melody: true })
     if (n.breath && verse % 3 === 2 && rand() < 0.6) events.push({ midi: n.midi + 24 - 12, t: at(n.at) + 0.6, vel: 0.1, len: 3 }) // a quiet echo below
   }
   chords.forEach((c, i) => {
@@ -177,10 +255,12 @@ export function arrangeVerse(h: Hymn, verse: number, rand: () => number = Math.r
     const bass = up(c.root, 36)
     const voices = sparse ? [bass, up(c.fifth, bass + 1)] : [bass, up(c.fifth, bass + 1), up(c.third, bass + 12), up(c.root, Math.min(melodyHere - 9, bass + 19))]
     if (!sparse && c.root === h.tonic && rand() < 0.5) voices.push(up((h.tonic + 2) % 12, 55)) // an added ninth, now and then
-    voices.filter((m) => m < melodyHere + lift - 2).forEach((m, k) => events.push({ midi: m, t: t + k * 0.13, vel: 0.36 - k * 0.05, len: 7 }))
+    // the chord lasts until the next one, softly under the tune
+    const until = at(chords[i + 1]?.at ?? c.at + h.span) - t
+    voices.filter((m) => m < melodyHere + lift - 2).forEach((m, k) => events.push({ midi: m, t: t + k * 0.05, vel: 0.2 - k * 0.025, len: Math.max(0.6, until + 0.3) }))
   })
   // a held home chord and a rest before the next verse
   const tail = total + 0.4
-  ;[up(h.tonic, 36), up(h.tonic + 7, 43), up(h.minor ? h.tonic + 3 : h.tonic + 4, 52)].forEach((m, k) => events.push({ midi: m, t: tail + k * 0.2, vel: 0.26 - k * 0.04, len: 8 }))
-  return { events: events.sort((a, b) => a.t - b.t), length: tail + 5.5 }
+  ;[up(h.tonic, 36), up(h.tonic + 7, 43), up(h.minor ? h.tonic + 3 : h.tonic + 4, 52)].forEach((m, k) => events.push({ midi: m, t: tail + k * 0.08, vel: 0.2 - k * 0.03, len: 3.5 }))
+  return { events: events.sort((a, b) => a.t - b.t), length: tail + 2.6 }
 }

@@ -18,6 +18,26 @@ describe('parseLily', () => {
   })
 })
 
+describe('every tune opens as it should', () => {
+  const opens: Record<string, string> = {
+    'veni-emmanuel': 'E4 G4 B4 B4 B4 A4 C5 B4', // O come, O come, Emmanuel
+    'stille-nacht': 'G4 A4 G4 E4 G4 A4 G4 E4 D5 D5 B4', // Silent night, holy night, all is calm
+    'kings-of-orient': 'B4 A4 G4 E4 F#4 G4 F#4 E4', // We three kings of Orient are
+    'rockingham': 'D4 F#4 G4 E4 D4 F#4 A4 B4 A4', // When I survey the wondrous cross
+    'passion-chorale': 'A4 D5 C5 Bb4 A4 G4 A4', // O sacred head, now wounded
+    'lasst-uns-erfreuen': 'C4 C4 D4 E4 C4 E4 F4 G4', // All creatures of our God and King
+    'nun-bitten': 'F4 G4 G4 F4 D4 C4 D4 E4 F4',
+    'lobe-den-herren': 'G4 G4 D5 B4 A4 G4 F#4 E4 D4', // Praise to the Lord, the Almighty
+    'nicaea': 'D4 D4 F#4 F#4 A4 A4 B4 B4 B4 A4 F#4', // Holy, holy, holy! Lord God Almighty
+  }
+  for (const h of HYMNS) it(h.title, () => {
+    const notes = parseLily(h.lily, h.from).filter((n) => n.midi !== null).map((n) => name(n.midi))
+    const want = opens[h.id]
+    expect(want, `no opening recorded for ${h.id}`).toBeDefined()
+    expect(notes.slice(0, want.split(' ').length).join(' ')).toBe(want)
+  })
+})
+
 describe('harmonise / arrangeVerse', () => {
   it('ends every verse at home, and every voice stays below the tune', () => {
     for (const h of HYMNS) {

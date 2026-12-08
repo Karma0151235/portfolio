@@ -1,4 +1,4 @@
-import { VERSES, hymnFor, piano } from './piano'
+import { piano } from './piano'
 import { HYMNS } from './hymns'
 import { audio, sound } from './sound'
 
@@ -56,10 +56,17 @@ describe('piano', () => {
     expect(longestGap).toBeLessThan(12)
   })
 
-  it('plays each hymn for a few verses, then the next, round and round', () => {
-    expect(hymnFor(0)).toBe(HYMNS[0])
-    expect(hymnFor(VERSES * HYMNS.length)).toBe(HYMNS[0])
-    if (HYMNS.length > 1) expect(hymnFor(VERSES)).toBe(HYMNS[1])
+  it('plays the record put on at once, a few verses, then the next in the crate', () => {
+    sound.set(true)
+    piano.start()
+    vi.advanceTimersByTime(250)
+    piano.select(HYMNS[2].id)
+    const heard: string[] = []
+    const off = piano.onHymn((h) => heard.push(h.id))
+    for (let s = 0; s < 1800 && heard.length < 2; s += 0.25) { ac().currentTime = s; vi.advanceTimersByTime(250) }
+    off()
+    expect(piano.hymn().id === HYMNS[3].id || heard.includes(HYMNS[3].id)).toBe(true)
+    expect(heard[0]).toBe(HYMNS[2].id)
   })
 
   it('schedules notes on start and stops cleanly', () => {
