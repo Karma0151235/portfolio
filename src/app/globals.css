@@ -50,6 +50,12 @@ button { font: inherit; color: inherit; }
 ::view-transition-group(.morph) { animation-duration: 420ms; animation-timing-function: var(--ease-page); }
 ::view-transition-image-pair(.morph) { animation-name: via-blur; }
 @keyframes via-blur { 35% { filter: blur(2px); } }
+/* résumé blocks turning between their typeset and source faces */
+::view-transition-group(.resume) { animation-duration: 380ms; animation-timing-function: var(--ease-page); }
+::view-transition-old(.resume) { animation: 160ms var(--ease-ui) both vt-out; }
+::view-transition-new(.resume) { animation: 260ms var(--ease-ui) 90ms both vt-in; }
+@keyframes vt-out { to { opacity: 0; filter: blur(2px); } }
+@keyframes vt-in { from { opacity: 0; filter: blur(2px); } }
 ::view-transition-old(root) { animation-duration: 160ms; }
 ::view-transition-new(root) { animation-duration: 220ms; animation-delay: 40ms; }
 @media (prefers-reduced-motion: reduce) {

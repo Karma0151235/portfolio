@@ -15,7 +15,8 @@ function entries(): Entry[] {
     ...allStories.map((s) => ({ id: `/${s.kind}/${s.slug}`, label: s.title, hint: s.org.split(' · ')[0], run: nav(`/${s.kind}/${s.slug}`) })),
     { id: 'sound', label: 'Toggle sound', hint: 'setting', run: () => sound.set(!sound.enabled()) },
   ]
-  if (site.resume) out.push({ id: 'resume', label: 'Résumé (PDF)', hint: 'download', run: () => window.open(site.resume!, '_blank') })
+  out.push({ id: '/resume', label: 'Résumé', hint: 'sheet', run: nav('/resume') })
+  if (site.resume) out.push({ id: 'resume-pdf', label: 'Résumé (PDF)', hint: 'download', run: () => window.open(site.resume!, '_blank') })
   if (site.email) out.push({ id: 'email', label: 'Copy email', hint: site.email, run: () => void navigator.clipboard?.writeText(site.email!) })
   return out
 }

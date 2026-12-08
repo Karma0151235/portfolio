@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const ROUTES = ['/', '/experience', '/projects', '/education', '/treasury', '/contact', '/repository',
+const ROUTES = ['/', '/experience', '/projects', '/education', '/treasury', '/contact', '/repository', '/resume',
   '/experience/junzo', '/experience/ambank', '/experience/axium',
   '/projects/finintel', '/projects/aegis', '/projects/terang', '/projects/minto', '/projects/maustudy', '/projects/mst']
 
@@ -131,4 +131,19 @@ test('essay PDFs and site icons are served', async ({ request }) => {
     expect(r.headers()['content-type']).toContain('pdf')
   }
   for (const u of ['/icon.svg', '/favicon.ico', '/apple-icon.png']) expect((await request.get(u)).status()).toBe(200)
+})
+
+test('the résumé turns to its source and fits a phone', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(String(e)))
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/resume')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await page.getByRole('button', { name: 'source' }).click()
+  await expect(page.getByText('\\begin').last()).toBeVisible()
+  await page.getByRole('button', { name: 'drawing' }).click()
+  await expect(page.getByRole('heading', { name: 'Stephen Tee Wei Xin' })).toBeVisible()
+  const pdf = await page.request.get('/stephen-tee-resume.pdf')
+  expect(pdf.headers()['content-type']).toContain('pdf')
+  expect(errors).toEqual([])
 })

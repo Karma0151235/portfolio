@@ -1,0 +1,305 @@
+\documentclass[10pt, letterpaper]{article}
+
+% Packages:
+\usepackage[
+    ignoreheadfoot, % set margins without considering header and footer
+    top=1.27 cm, % 0.5 inches
+    bottom=1.27 cm, % 0.5 inches
+    left=1.27 cm, % 0.5 inches
+    right=1.27 cm, % 0.5 inches
+    footskip=1.0 cm, % seperation between body and footer
+]{geometry} % for adjusting page geometry
+\usepackage{titlesec} % for customizing section titles
+\usepackage{tabularx} % for making tables with fixed width columns
+\usepackage{array} % tabularx requires this
+\usepackage[dvipsnames]{xcolor} % for coloring text
+\definecolor{primaryColor}{RGB}{0, 0, 0} % define primary color
+\usepackage{enumitem} % for customizing lists
+\usepackage{fontawesome5} % for using icons
+\usepackage{amsmath} % for math
+\usepackage[
+    pdftitle={Stephen Tee CV},
+    pdfauthor={Stephen Tee},
+    pdfcreator={LaTeX with RenderCV},
+    colorlinks=true,
+    urlcolor=primaryColor
+]{hyperref} % for links, metadata and bookmarks
+\usepackage[pscoord]{eso-pic} % for floating text on the page
+\usepackage{calc} % for calculating lengths
+\usepackage{bookmark} % for bookmarks
+\usepackage{lastpage} % for getting the total number of pages
+\usepackage{changepage} % for one column entries (adjustwidth environment)
+\usepackage{paracol} % for two and three column entries
+\usepackage{ifthen} % for conditional statements
+\usepackage{needspace} % for avoiding page brake right after the section title
+\usepackage{iftex} % check if engine is pdflatex, xetex or luatex
+\usepackage{ragged2e}
+
+% Ensure that generate pdf is machine readable/ATS parsable:
+\ifPDFTeX
+    \input{glyphtounicode}
+    \pdfgentounicode=1
+    \usepackage[T1]{fontenc}
+    \usepackage[utf8]{inputenc}
+    \usepackage{lmodern}
+\fi
+
+\usepackage{charter}
+
+% Some settings:
+\raggedright
+\AtBeginEnvironment{adjustwidth}{\partopsep0pt} % remove space before adjustwidth environment
+\pagestyle{empty} % no header or footer
+\setcounter{secnumdepth}{0} % no section numbering
+\setlength{\parindent}{0pt} % no indentation
+\setlength{\topskip}{0pt} % no top skip
+\setlength{\columnsep}{0.15cm} % set column seperation
+\pagenumbering{gobble} % no page numbering
+
+\titleformat{\section}{\needspace{4\baselineskip}\bfseries\large}{}{0pt}{}[\vspace{1pt}\titlerule]
+
+\titlespacing{\section}{
+    -1pt
+}{
+    12pt % 12 points visual pause between major sections
+}{
+    6pt % 6 points space after the section rule
+}
+
+\renewcommand\labelitemi{$\vcenter{\hbox{\small$\bullet$}}$} % custom bullet points
+\newenvironment{highlights}{
+    \begin{itemize}[
+        topsep=0.10 cm,
+        parsep=0.10 cm,
+        partopsep=0pt,
+        itemsep=0pt,
+        leftmargin=0 cm + 10pt
+    ]
+}{
+    \end{itemize}
+} % new environment for highlights
+
+\newenvironment{highlightsforbulletentries}{
+    \begin{itemize}[
+        topsep=0.10 cm,
+        parsep=0.10 cm,
+        partopsep=0pt,
+        itemsep=0.15pt,
+        leftmargin=10pt
+    ]
+}{
+    \end{itemize}
+} % new environment for highlights for bullet entries
+
+\newenvironment{onecolentry}{
+    \begin{adjustwidth}{
+        0 cm + 0.00001 cm
+    }{
+        0 cm + 0.00001 cm
+    }
+}{
+    \end{adjustwidth}
+} % new environment for one column entries
+
+\newenvironment{twocolentry}[2][]{
+    \onecolentry
+    \def\secondColumn{#2}
+    \setcolumnwidth{\fill, 4.5 cm}
+    \begin{paracol}{2}
+}{
+    \switchcolumn \raggedleft \secondColumn
+    \end{paracol}
+    \endonecolentry
+} % new environment for two column entries
+
+\newenvironment{threecolentry}[3][]{
+    \onecolentry
+    \def\thirdColumn{#3}
+    \setcolumnwidth{, \fill, 4.5 cm}
+    \begin{paracol}{3}
+    {\raggedright #2} \switchcolumn
+}{
+    \switchcolumn \raggedleft \thirdColumn
+    \end{paracol}
+    \endonecolentry
+} % new environment for threecolentry
+
+\newenvironment{header}{
+    \setlength{\topsep}{0pt}\par\kern\topsep\centering\linespread{1.5}
+}{
+    \par\kern\topsep
+} % new environment for the header
+
+% save the original href command in a new command:
+\let\hrefWithoutArrow\href
+
+\begin{document}
+    \newcommand{\AND}{\unskip
+        \cleaders\copy\ANDbox\hskip\wd\ANDbox
+        \ignorespaces
+    }
+    \newsavebox\ANDbox
+    \sbox\ANDbox{$|$}
+
+    \begin{header}
+        \fontsize{24 pt}{24 pt}\selectfont Stephen Tee Wei Xin
+
+        \vspace{4 pt}
+
+        \normalsize
+        \mbox{Kuala Lumpur, Malaysia}%
+        \kern 5.0 pt%
+        \AND%
+        \kern 5.0 pt%
+        \mbox{\hrefWithoutArrow{mailto:stephentee88@gmail.com}{stephentee88@gmail.com}}%
+        \kern 5.0 pt%
+        \AND%
+        \kern 5.0 pt%
+        \mbox{\hrefWithoutArrow{https://www.linkedin.com/in/stephen-tee-9297182a0}{LinkedIn}}%
+        \kern 5.0 pt%
+        \AND%
+        \kern 5.0 pt%
+        \mbox{\hrefWithoutArrow{https://github.com/Karma0151235}{GitHub}}%
+        \kern 5.0 pt%
+    \end{header}
+
+    \vspace{4pt}
+    \section{Education}
+        \begin{twocolentry}{
+            Oct 2026 - Jul 2028 (Exp.)
+        }
+            \textbf{University of Malaya}, Master of Applied Statistics\end{twocolentry}
+        \begin{onecolentry}
+            \begin{highlights}
+                \item Transferred from MSc in Statistics after completing the initial semester (GPA: 3.85; Mar 2026 – Jul 2026).
+            \end{highlights}
+        \end{onecolentry}
+
+    \vspace{5pt} % 10 points space between positions
+
+        \begin{twocolentry}{
+            Aug 2023 – Aug 2026
+        }
+            \textbf{St. Paul's Theological College}, BA in Theology, Ministry, and Mission\end{twocolentry}
+        \begin{onecolentry}
+            \begin{highlights}
+                \item Formation: 3-year leadership track; debated on ethical strategy and corporate governance directly with prominent corporate, civic, and clerical figures, including Dato' Sri Idris Jala, BCG-SEA Head of Alumni, and ex-Khazanah VP.
+            \end{highlights}
+        \end{onecolentry}
+        
+    \vspace{5pt} % 10 points space between positions
+
+        \begin{twocolentry}{
+            Aug 2022 – Aug 2025
+        }
+            \textbf{Lancaster University \& Sunway University}, BSc (Hons) in Computer Science\end{twocolentry}
+        \begin{onecolentry}
+            \begin{highlights}
+                \item CGPA: 3.71/4.0 (First Class Honours)
+                \item Awards: Academic Merit Scholarships (RM48k total award); Dean's List (All Eligible Semesters)
+            \end{highlights}
+        \end{onecolentry}
+        
+    \section{Professional Experience}
+
+    \begin{twocolentry}{
+        Oct 2026 – Dec 2026
+    }
+        \textbf{AI Forward Deployed Engineer Intern}, Axium Industries Group.\end{twocolentry}
+
+        \begin{onecolentry}
+            \begin{highlights}
+                \item Enabled Group C-level and senior executive buy-in across 12 tier-1 multinational conglomerates by engineering agentic PoCs and shaping executive storylines, supporting a USD 10M+ enterprise pipeline to drive firm valuation.
+                \item Standardised the firm’s internal operating model for enterprise scale, defining commercial positioning and institutionalising resource allocation frameworks alongside executive onboarding pipelines.
+            \end{highlights}
+        \end{onecolentry}
+
+    \vspace{5pt} % 10 points space between positions
+    
+    \begin{twocolentry}{
+        Apr 2026 – Aug 2026
+    }
+        \textbf{Strategic Transformation Intern, EPPMO}, AmBank Berhad.\end{twocolentry}
+
+        \begin{onecolentry}
+            \begin{highlights}
+                \item Architected the business case securing Group CFTO buy-in for a restructuring of the Enterprise Project Management Office's operating model, managing 50 annual initiatives headlined by 10+ flagship RM100M+ CapEx projects.
+                \item Accelerated phase gate compliance by an estimated 60\% across 65+ teams by engineering a centralised SharePoint governance infrastructure, reducing required artefacts from 90+ to 50.
+                \item Institutionalised bank-wide project obsolescence risk mitigation by standardising requirements gathering and enforcing rigorous vendor due diligence timelines for  XL initiatives (>RM5M CapEx, >RM1M OpEx, or >75\% Risk).
+            \end{highlights}
+        \end{onecolentry}
+
+    \vspace{5pt} % 10 points space between positions
+
+    \begin{twocolentry}{
+        Jan 2025 – Apr 2025
+    }
+        \textbf{Digital Transformation Intern}, Junzo Sdn. Bhd.\end{twocolentry}
+
+        \begin{onecolentry}
+            \begin{highlights}
+                \item Directed a company-wide (50+ executives and consultants) HRMS migration using Agile methodologies, reducing manual processing time by 90\% and achieving a 95\% platform adoption rate through end-to-end implementation management.
+            \end{highlights}
+        \end{onecolentry}
+
+
+    \section{Select Programmes \& Competitions}
+
+        \begin{twocolentry}{
+            Nov 2026
+        }
+            \textbf{Sea x OpenAI Codex Regional Hackathon}, Top 10 (10/250+ teams)\end{twocolentry}
+        \vspace{5pt} % 10 points space between positions
+        
+        \begin{twocolentry}{
+            Oct 2026
+        }
+            \textbf{Figma Make-a-thon Kuala Lumpur}, Top 3 Winner and 2x Sponsors' Choice Award (MST Golf Arena and Airfoil Studio)\end{twocolentry}
+        \vspace{5pt} % 10 points space between positions
+        
+        \begin{twocolentry}{
+            Oct 2026
+        }
+            \textbf{Accenture Workshop and Case Day 2026}, 2nd Runner Up (1/35 3.70+ CGPA students)\end{twocolentry}
+        \vspace{5pt} % 10 points space between positions
+        
+        \begin{twocolentry}{
+            Aug 2026
+        }
+            \textbf{Oliver Wyman Ace the Case 2026}, Selected Participant (30/300+ applicants)\end{twocolentry}
+        \vspace{5pt} % 10 points space between positions
+        
+        \begin{twocolentry}{
+            Jun 2026 - Aug 2026
+        }
+            \textbf{Talentbank Tech Hackathon 2026}, Top 8\% (80/1000+ teams across 27 countries)\end{twocolentry}
+        
+    \vspace{5pt} % 10 points space between positions
+    
+        \begin{twocolentry}{
+            Feb 2026
+        }
+            \textbf{AmBank Group HackLab 2.0}, 3rd Place Winner (3/18 teams of 42 Malaysia students)\end{twocolentry}
+        \begin{onecolentry}
+            \begin{highlights}
+                \item Automated 60\% of manual financial analysis workflows by designing a multi-agent AI framework utilising Milvus, delivering audit-ready data pipelines to Group CFTO and senior leadership from Microsoft and Huawei Malaysia.
+            \end{highlights}
+        \end{onecolentry}
+
+        \vspace{5pt} % 10 points space between positions
+        
+        \begin{twocolentry}{
+            Oct 2025 - Sep 2026
+        }
+            \textbf{42 Malaysia (École 42)}, Student (1\% Admission Rate) 
+        \end{twocolentry}
+    
+    \section{Skills}
+        \begin{onecolentry}
+            \textbf{Strategy \& Operations:} Go-to-Market (GTM) Strategy \& Business Planning, Market \& Competitor Analysis, Cross-Functional Execution, Executive \& Board Reporting, OKR \& Project Tracking. \\ \vspace{2pt}
+            \textbf{AI, Productivity, \& Design:} Excel, Storyboarding (PowerPoint, Figma), Claude Code (AI Workflow Automation). \\ \vspace{2pt}
+            \textbf{Technical \& Programming:} Python (Pandas, NumPy, Scikit-Learn), C/C++, R, SQL, Git/GitHub.\\ \vspace{2pt}
+            \textbf{Interests:} Competitive Powerlifting, Competitive Programming (LeetCode \& Codeforces), Analytical Philosophy.
+        \end{onecolentry}
+
+\end{document}
