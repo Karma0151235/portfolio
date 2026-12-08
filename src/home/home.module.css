@@ -31,15 +31,7 @@
 
 @media (max-width: 640px) { .cap { display: none; } .copy h1 { font-size: 32px; } }
 
-/* the sky over Kuala Lumpur: warm paper at golden hour, a blueprint at night */
+/* the sky over Kuala Lumpur: the paper stays light; it warms a little at golden hour and cools after dark */
 .home[data-sky='golden'] { --paper-home: #F8F2EA; }
-.home[data-sky='night'] {
-  --paper-home: #17307A; --text: #F3F6FF; --mute: #B9C5EC; --ink: #DDE5FF; --line: rgba(221, 229, 255, .2);
-  /* a blueprint's grid, faint */
-  background-image: linear-gradient(rgba(221, 229, 255, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(221, 229, 255, .05) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-.home[data-sky='night'] .nav a:hover { background: rgba(221, 229, 255, .1); }
-.home[data-sky='night'] .cap { opacity: .8; }
-.home[data-sky='night'] .fbRoom path, .home[data-sky='night'] .fbRoom rect, .home[data-sky='night'] .fbRoom circle { fill: #2B4698; }
+.home[data-sky='night'] { --paper-home: #EEF1F8; }
 @media (prefers-reduced-motion: reduce) { .home { transition: none; } }

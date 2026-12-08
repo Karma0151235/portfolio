@@ -41,10 +41,10 @@ type Props = {
 /** the light for a sky: the sun's direction in the plan's frame (east +x, north -z), colours and levels */
 const MOON = { alt: 0.8, az: 3.7 }
 const C = {
-  card: new Color(0xfdfdfe), cardNight: new Color(0x2b4698),
-  ink: new Color(INK), inkNight: new Color(0xe2e9ff),
-  sun: new Color(0xffffff), gold: new Color(0xffbd7a), moon: new Color(0x9fb4ff),
-  sky: new Color(0xffffff), skyNight: new Color(0xc4d0ff), ground: new Color(0xdfe4f2), groundNight: new Color(0x1d3277),
+  card: new Color(0xfdfdfe), cardNight: new Color(0xf1f3fa),
+  ink: new Color(INK), inkNight: new Color(INK),
+  sun: new Color(0xffffff), gold: new Color(0xffbd7a), moon: new Color(0xc6d2ff),
+  sky: new Color(0xffffff), skyNight: new Color(0xe6ebfb), ground: new Color(0xdfe4f2), groundNight: new Color(0xd9dff2),
 }
 const dirOf = (alt: number, az: number, out: Vector3) => out.set(Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt))
 const DEFAULT_DIR = new Vector3(-60, 120, 70).normalize()
@@ -101,13 +101,13 @@ export default function Model({ reduced, sky, from, onFlying, bindEnter, onFail 
       light.day += (day - light.day) * k; light.warm += (warm - light.warm) * k; light.dir.lerp(want, k).normalize()
       const d = light.day
       sun.position.copy(light.dir).multiplyScalar(160)
-      sun.intensity = 0.75 + 0.85 * d
+      sun.intensity = 0.9 + 0.7 * d
       sun.color.copy(C.moon).lerp(tint.copy(C.sun).lerp(C.gold, light.warm), d)
-      hemi.intensity = 1.25 + 0.95 * d
+      hemi.intensity = 1.7 + 0.5 * d
       hemi.color.copy(C.skyNight).lerp(C.sky, d); hemi.groundColor.copy(C.groundNight).lerp(C.ground, d)
       cardMat.color.copy(C.cardNight).lerp(C.card, d)
       tint.copy(C.inkNight).lerp(C.ink, d); for (const m of inks) m.color.copy(tint)
-      shade.opacity = 0.07 + 0.1 * (1 - d)
+      shade.opacity = 0.07 + 0.03 * (1 - d)
     }
 
     // context: aisles, cloister, columns

@@ -44,7 +44,3 @@
 
 /* the levels are always a white card, whatever the sky behind them */
 .levels { --ink: #1F3FBF; --text: #0E1A33; --mute: #4A5570; color: var(--ink); }
-/* on the blueprint (the home page at night), the chips are drawn in white */
-:global([data-sky='night']) .chip { border-color: rgba(221, 229, 255, .4); }
-:global([data-sky='night']) .chip[aria-pressed='true'] { background: #DDE5FF; color: #17307A; border-color: #DDE5FF; }
-:global([data-sky='night']) .caret[aria-expanded='true'] { background: rgba(221, 229, 255, .12); }

@@ -72,7 +72,7 @@ export function Home() {
       <div className={styles.corner}><SoundToggle /></div>
       {gl && (
         <div className={styles.cap}>
-          {sky ? <>{sky.night ? 'NIGHT' : 'SUN'} OVER KUALA LUMPUR · {sky.clock}{sky.night ? ' · BLUEPRINT' : ''}<br /></> : null}
+          {sky ? <>{sky.night ? 'NIGHT' : 'SUN'} OVER KUALA LUMPUR · {sky.clock}<br /></> : null}
           MODEL 1:500 · CARD &amp; INK<br />drag to turn · click a room to enter · ⌘K
         </div>
       )}

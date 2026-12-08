@@ -1,7 +1,7 @@
 /**
  * The sun over Kuala Lumpur, now: where it stands in the sky, and what light that makes on the model. Architects
  * call this a sun study. By day the shadows swing round with the real sun, warm at either end of it; after dusk
- * the drawing turns to a blueprint, lit by the moon.
+ * the paper cools and the model is lit by the moon.
  */
 
 const KL = { lat: 3.139, lon: 101.687 }

@@ -18,7 +18,7 @@ describe('the sun over Kuala Lumpur', () => {
     expect(deg(evening.az)).toBeGreaterThan(270); expect(deg(evening.az)).toBeLessThan(315)
   })
 
-  it('makes day, golden hour and a blueprint night', () => {
+  it('makes day, golden hour and night', () => {
     const noon = skyAt(at('2026-12-09T05:00:00Z'))
     expect(noon.night).toBe(false); expect(noon.day).toBe(1); expect(noon.warm).toBeLessThan(0.05)
     const golden = skyAt(at('2026-12-09T10:30:00Z')) // 6:30 pm, the sun low in the west
