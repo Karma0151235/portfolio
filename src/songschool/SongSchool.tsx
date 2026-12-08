@@ -1,0 +1,83 @@
+'use client'
+import dynamic from 'next/dynamic'
+import Image from 'next/image'
+import { useCallback, useState, useSyncExternalStore } from 'react'
+import { HYMNS, type Hymn } from '@/ui/hymns'
+import { piano } from '@/ui/piano'
+import { sound, unlockAudio } from '@/ui/sound'
+import { Hairpin } from './Hairpin'
+import { SLEEVES } from './sleeves'
+import styles from './songschool.module.css'
+
+const Turntable = dynamic(() => import('./Turntable'), { ssr: false })
+
+const LABELS = Object.fromEntries(Object.entries(SLEEVES).map(([id, s]) => [id, s.img.src]))
+const subscribeHymn = (cb: () => void) => piano.onHymn(cb)
+const subscribeSound = (cb: () => void) => sound.subscribe(cb)
+const reducedQuery = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+/** what each record's accompaniment does, said plainly */
+const FEEL: Record<NonNullable<Hymn['style']>, string> = { air: 'air', chorale: 'chorale', lullaby: 'lullaby', dance: 'dance' }
+
+export function SongSchool() {
+  const now = useSyncExternalStore(subscribeHymn, piano.hymn, () => HYMNS[0])
+  const on = useSyncExternalStore(subscribeSound, sound.enabled, () => false)
+  const [flat, setFlat] = useState(false)
+  const onFail = useCallback(() => setFlat(true), [])
+  const [reduced] = useState(reducedQuery)
+
+  const put = (h: Hymn) => {
+    unlockAudio()
+    piano.select(h.id)
+    if (!sound.enabled()) sound.set(true)
+  }
+  const sleeve = SLEEVES[now.id]
+
+  return (
+    <div className={styles.room}>
+      <section className={styles.stage} aria-label="The turntable">
+        {flat
+          ? <div className={styles.flat} aria-hidden="true">{sleeve && <Image src={sleeve.img} alt="" className={styles.flatLabel} sizes="140px" />}</div>
+          : <Turntable reduced={reduced} labels={LABELS} onFail={onFail} />}
+        <div className={styles.now} aria-live="polite">
+          <span className="eyebrow">{on ? 'on the platter' : 'on the platter · stopped'}</span>
+          <span className={styles.nowTitle}>{now.title}</span>
+          <button type="button" className={styles.play} onClick={() => { if (!on) unlockAudio(); sound.set(!on) }}>
+            {on ? 'lift the needle' : 'drop the needle'}
+          </button>
+        </div>
+        <Hairpin />
+      </section>
+
+      <section className={styles.crate} aria-label="Records">
+        <div className="eyebrow">The crate · {HYMNS.length} records</div>
+        <ul className={styles.sleeves}>
+          {HYMNS.map((h) => {
+            const s = SLEEVES[h.id]
+            const playing = h.id === now.id
+            return (
+              <li key={h.id} style={{ '--tone': h.colour } as React.CSSProperties}>
+                <button type="button" className={`${styles.sleeve} ${playing ? styles.playing : ''}`} aria-pressed={playing} aria-label={h.title} onClick={() => put(h)}>
+                  <span className={styles.art}>
+                    {s && <Image src={s.img} alt={s.alt} placeholder="blur" sizes="(max-width: 760px) 44vw, 150px" />}
+                  </span>
+                  <span className={styles.sTitle}>{h.title}</span>
+                  <span className={styles.sMeta}>{FEEL[h.style ?? 'air']}{playing ? ' · playing' : ''}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        <p className={styles.credits}>
+          Every tune is taken note for note from its published score and is out of copyright; the piano arranges it.
+          Sleeves are public-domain pictures from Wikimedia Commons:{' '}
+          {HYMNS.map((h, k) => SLEEVES[h.id] && (
+            <span key={h.id}>
+              <a href={SLEEVES[h.id].page} target="_blank" rel="noreferrer">{h.title}</a> ({SLEEVES[h.id].by}){k < HYMNS.length - 1 ? ', ' : '.'}
+            </span>
+          ))}
+        </p>
+      </section>
+    </div>
+  )
+}

@@ -1,0 +1,63 @@
+.room { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; margin-top: 48px; align-items: start; }
+.stage { position: sticky; top: 72px; display: grid; gap: 18px; }
+.deck { width: 100%; aspect-ratio: 4 / 3; touch-action: manipulation; }
+.deck canvas { display: block; }
+
+/* no WebGL: a flat record, still turning with the music */
+.flat {
+  width: min(320px, 70%); aspect-ratio: 1; margin: 24px auto; border-radius: 50%; display: grid; place-items: center;
+  background: repeating-radial-gradient(circle, #1d2333 0 3px, #262d40 3px 4px);
+}
+.flatLabel { width: 38%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+
+.now { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 16px; align-items: end; }
+.now :global(.eyebrow) { grid-column: 1; }
+.nowTitle { grid-column: 1; font: 500 clamp(22px, 2.6vw, 30px)/1.15 var(--sans); letter-spacing: -.03em; margin-top: 6px; }
+.play {
+  grid-column: 2; grid-row: 1 / span 2; min-height: 44px; padding: 0 18px; border: 1px solid rgba(31, 63, 191, .35); border-radius: 999px;
+  background: #fff; font: 11px var(--mono); color: var(--ink); cursor: pointer; transition: background-color .2s var(--ease-ui), transform .12s var(--ease-ui);
+}
+.play:active { transform: scale(.97); }
+.play:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .play:hover { background: rgba(31, 63, 191, .06); } }
+
+/* the hairpin: a crescendo wedge with the dynamics under it */
+.hairpin { border-top: 1px solid var(--line); padding-top: 14px; }
+.pin { display: block; width: min(420px, 100%); height: auto; cursor: ew-resize; touch-action: none; overflow: visible; }
+.pin:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.pinFaint { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.pinInk { fill: rgba(31, 63, 191, .06); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; transition: d .18s var(--ease-ui); }
+.pinMark { stroke: var(--red); stroke-width: 1.5; transition: x1 .18s var(--ease-ui), x2 .18s var(--ease-ui); }
+.dyn { font: italic 700 15px Georgia, 'Times New Roman', serif; fill: var(--mute); opacity: .55; transition: opacity .15s, fill .15s; }
+.dyn:first-of-type { font: 11px var(--mono); font-style: normal; }
+.dynOn { fill: var(--ink); opacity: 1; }
+
+.crate { min-width: 0; }
+.sleeves { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 18px 14px; }
+.sleeve { width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: inherit; display: grid; gap: 6px; }
+.sleeve:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+/* the picture toned to the record's colour, like a printed sleeve; the record on the platter in full colour */
+.art { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border: 1px solid var(--line); background: color-mix(in srgb, var(--tone) 32%, #fff); transition: transform .2s var(--ease-ui), box-shadow .2s var(--ease-ui); }
+.art img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); mix-blend-mode: multiply; opacity: .9; transition: filter .25s var(--ease-ui); }
+.art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 60%, rgba(14, 26, 51, .12)); pointer-events: none; }
+.playing .art { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.playing .art img { filter: none; mix-blend-mode: normal; opacity: 1; }
+.sleeve:active .art { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) {
+  .sleeve:hover .art { transform: translateY(-2px); }
+  .sleeve:hover .art img { filter: grayscale(.4); }
+}
+.sTitle { font: 500 14px/1.25 var(--sans); letter-spacing: -.015em; }
+.sMeta { font: 10px var(--mono); color: var(--mute); }
+.playing .sMeta { color: var(--red); }
+.credits { margin-top: 36px; font: 12px/1.6 var(--sans); color: var(--mute); }
+.credits a { color: inherit; }
+
+@media (max-width: 860px) {
+  .room { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .stage { position: static; }
+  .sleeves { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art, .pinInk, .pinMark { transition: none; }
+}

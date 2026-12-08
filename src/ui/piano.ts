@@ -1,6 +1,6 @@
 'use client'
 import { HYMNS, arrangeVerse, type Hymn } from './hymns'
-import { audio, existingAudio, output } from './sound'
+import { audio, existingAudio, musicOut } from './sound'
 
 const ctxNow = () => existingAudio()?.currentTime ?? null
 
@@ -88,7 +88,7 @@ export const piano = {
     const g = ac.createGain(), warm = ac.createBiquadFilter(), verb = ac.createConvolver(), wet = ac.createGain()
     warm.type = 'lowpass'; warm.frequency.value = 3200; warm.Q.value = 0.4
     verb.buffer = noise(ac, 3.2, 2.6); wet.gain.value = 0.35
-    const dest = output(ac)
+    const dest = musicOut(ac)
     g.connect(warm); warm.connect(dest); warm.connect(verb).connect(wet).connect(dest)
     g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(LEVEL, now + 5)
     // tape wobble: a slow, shallow pitch drift shared by every note

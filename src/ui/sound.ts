@@ -16,6 +16,53 @@ export function output(ac: AudioContext): AudioNode {
   lim.connect(ac.destination)
   return (master = lim)
 }
+/**
+ * How loud the music is, as a score would mark it. Index 0 is tacet (sound off); the rest scale the piano.
+ * mf is the level the piano was designed at.
+ */
+export const DYNAMICS = [
+  { mark: 'tacet', name: 'silent', gain: 0 },
+  { mark: 'pp', name: 'pianissimo', gain: 0.3 },
+  { mark: 'p', name: 'piano', gain: 0.5 },
+  { mark: 'mp', name: 'mezzo-piano', gain: 0.72 },
+  { mark: 'mf', name: 'mezzo-forte', gain: 1 },
+  { mark: 'f', name: 'forte', gain: 1.4 },
+] as const
+const DYN_KEY = 'pf.dyn'
+const DEFAULT_DYN = 4
+let musicGain: GainNode | null = null
+/** the music's own volume, between the piano and the shared limiter */
+export function musicOut(ac: AudioContext): AudioNode {
+  if (musicGain) return musicGain
+  musicGain = ac.createGain()
+  musicGain.gain.value = DYNAMICS[dynamic.level()].gain
+  musicGain.connect(output(ac))
+  return musicGain
+}
+const dynListeners = new Set<(i: number) => void>()
+export const dynamic = {
+  /** the level the visitor set (1–5), kept even while the sound is off */
+  level(): number {
+    try { const n = Number(localStorage.getItem(DYN_KEY)); return n >= 1 && n < DYNAMICS.length ? n : DEFAULT_DYN } catch { return DEFAULT_DYN }
+  },
+  /** what the control shows: tacet while the sound is off, else the level */
+  shown(): number { return sound.enabled() ? dynamic.level() : 0 },
+  /** set from a gesture: 0 switches the sound off; anything else sets the level and switches it on */
+  set(i: number) {
+    i = Math.max(0, Math.min(DYNAMICS.length - 1, Math.round(i)))
+    if (i === 0) { sound.set(false); dynListeners.forEach((l) => l(0)); return }
+    try { localStorage.setItem(DYN_KEY, String(i)) } catch {}
+    if (musicGain) musicGain.gain.setTargetAtTime(DYNAMICS[i].gain, musicGain.context.currentTime, 0.08)
+    if (!sound.enabled()) sound.set(true)
+    dynListeners.forEach((l) => l(i))
+  },
+  subscribe(l: (i: number) => void) {
+    dynListeners.add(l)
+    const off = sound.subscribe(() => l(dynamic.shown()))
+    return () => { dynListeners.delete(l); off() }
+  },
+}
+
 /** how loud the click notes are, relative to their design levels */
 const NOTE_GAIN = 2.2
 /** the shared context if a gesture has created it yet, without creating one */

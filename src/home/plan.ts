@@ -1,6 +1,6 @@
 import { Shape, Vector2 } from 'three'
 
-export type RoomId = 'contact' | 'experience' | 'projects' | 'education' | 'treasury' | 'repository'
+export type RoomId = 'contact' | 'experience' | 'projects' | 'education' | 'treasury' | 'repository' | 'songschool'
 export type Room = {
   id: RoomId; label: string; index: string; href: string; h: number
   /** plan units (x 0..100, y 0..76): [x, y, w, h] */
@@ -18,6 +18,8 @@ export const ROOMS: Room[] = [
   { id: 'projects', label: 'Projects', index: '02', href: '/projects', rect: [50, 6, 12, 64], h: 13, tone: 2 },
   { id: 'education', label: 'Education', index: '03', href: '/education', rect: [62, 22, 18, 32], h: 11, apse: true, tone: 1 },
   { id: 'treasury', label: 'Treasury', index: '05', href: '/treasury', rect: [62, 54, 12, 11], h: 7, tone: 1 },
+  // north of the nave, off the aisle: where the choir rehearses, and where the site's music comes from
+  { id: 'songschool', label: 'Song School', index: '06', href: '/song-school', rect: [24, 4, 16, 12], h: 8, tone: 1 },
   { id: 'repository', label: 'Repository', index: '∗', href: '/repository', oct: [33, 71, 5.2], h: 7, hidden: true, tone: 0 },
 ]
 

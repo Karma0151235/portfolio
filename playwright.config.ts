@@ -7,7 +7,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     channel: 'chrome',
-    launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
+    launchOptions: { args: ['--mute-audio', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
   },
   webServer: { command: `pnpm start -p ${PORT}`, port: PORT, reuseExistingServer: false, timeout: 60_000 },
 })
