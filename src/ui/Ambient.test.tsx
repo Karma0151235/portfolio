@@ -13,7 +13,9 @@ class FakeAC extends EventTarget {
   createGain() { return new FakeNode() } createDynamicsCompressor() { return Object.assign(new FakeNode(), { threshold: { value: 0 }, knee: { value: 0 }, ratio: { value: 0 }, attack: { value: 0 }, release: { value: 0 } }) } createConvolver() { return new FakeNode() } createBiquadFilter() { return new FakeNode() }
   createOscillator() { return new FakeNode() } createBufferSource() { return new FakeNode() }
   createBuffer(_c: number, len: number) { return { getChannelData: () => new Float32Array(len) } }
-  resume() { this.state = 'running'; this.dispatchEvent(new Event('statechange')); return Promise.resolve() }
+  /** a browser that refuses to resume outside a gesture */
+  blocked = false
+  resume() { if (!this.blocked) { this.state = 'running'; this.dispatchEvent(new Event('statechange')) } return Promise.resolve() }
 }
 
 beforeEach(() => { vi.stubGlobal('AudioContext', FakeAC); created = 0; vi.useFakeTimers() })
@@ -29,6 +31,20 @@ describe('Ambient', () => {
     act(() => { window.dispatchEvent(new Event('pointerdown')) })
     expect(existingAudio()?.state).toBe('running')
     expect(piano.playing()).toBe(true)
+  })
+
+  it('when the browser suspends audio later, the next gesture brings it back', () => {
+    localStorage.setItem('pf.sound', '1')
+    render(<Ambient />)
+    act(() => { window.dispatchEvent(new Event('pointerdown')) })
+    const ac = existingAudio() as unknown as FakeAC
+    expect(ac.state).toBe('running')
+    ac.blocked = true // e.g. Safari after an app switch: suspended, and no resuming without a gesture
+    act(() => { ac.state = 'interrupted'; ac.dispatchEvent(new Event('statechange')) })
+    expect(ac.state).toBe('interrupted')
+    ac.blocked = false // the next gesture is allowed to resume
+    act(() => { window.dispatchEvent(new Event('click')) })
+    expect(ac.state).toBe('running')
   })
 
   it('turning sound on starts the music; turning it off stops it', () => {

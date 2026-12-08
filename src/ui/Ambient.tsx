@@ -18,10 +18,13 @@ export function Ambient() {
       if (ac && ac !== watched) { watched = ac; ac.addEventListener('statechange', sync) }
       if (sound.enabled() && !document.hidden && ac) piano.start()
       else piano.stop()
+      // listen for a gesture whenever audio is held: at first, and again whenever the browser suspends or
+      // interrupts it later (Safari does on app switches, sleep and calls), so the music always comes back
       if (ac?.state === 'running') GESTURES.forEach((g) => window.removeEventListener(g, wake, true))
+      else GESTURES.forEach((g) => window.addEventListener(g, wake, true))
+      if (ac && ac.state !== 'running' && sound.enabled() && !document.hidden) void ac.resume().catch(() => {})
     }
     const wake = () => { if (sound.enabled()) { unlockAudio(); sync() } }
-    GESTURES.forEach((g) => window.addEventListener(g, wake, true))
     sync()
     const off = sound.subscribe(sync)
     document.addEventListener('visibilitychange', sync)

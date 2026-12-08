@@ -1,51 +1,17 @@
 'use client'
+import { HYMNS, arrangeVerse, type Hymn } from './hymns'
 import { audio, output } from './sound'
 
 /**
- * Background piano, composed live in the manner of calm game-ambient piano: slow, spacious, wide rolled
- * chords, and a short phrase that returns with small changes before giving way to a new one. A warm,
- * slightly detuned voice with a slow tape wobble and a breath of hiss. Original material, generated as
- * it plays: nothing recorded, nothing quoted, nothing to license; it shares the click notes' key.
+ * Background piano: the hymns in HYMNS, set slow and sparse in a calm game-ambient manner (see hymns.ts),
+ * one after another, a few verses each, for as long as sound is on. A warm, slightly detuned voice with a
+ * slow tape wobble and a breath of hiss.
  */
 
+/** one note to strike, `at` seconds after its verse begins */
 export type NoteEvent = { midi: number; at: number; vel: number; len: number; melody?: boolean }
-export type Phrase = { steps: number[]; slots: number[] }
-export type ComposerState = { phrase: Phrase | null; plays: number }
-
-/** seconds per bar: slow and spacious */
-export const BAR = 8
-/** Fmaj9 · Em7 · Dm9 · Cmaj9, spread wide, low to high */
-export const CHORDS = [[41, 48, 57, 64, 67], [40, 47, 55, 62], [38, 45, 53, 60, 64], [36, 43, 52, 59, 62]]
-/** C major pentatonic, C4 to E6: the scale the click notes use */
-export const MELODY = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 88]
-/** gap between the notes of a rolled chord */
-const ROLL = 0.24
-
-function newPhrase(rand: () => number): Phrase {
-  const n = 3 + Math.floor(rand() * 2)
-  const slots = new Set<number>()
-  while (slots.size < n) slots.add(Math.floor(rand() * 7))
-  let i = 4 + Math.floor(rand() * 4)
-  const steps = [...slots].map(() => (i = Math.max(0, Math.min(MELODY.length - 1, i + Math.round(rand() * 4 - 2)))))
-  return { steps, slots: [...slots].sort((a, b) => a - b) }
-}
-
-/** One bar, offsets in seconds from its start. A phrase plays a few times, varied, then a new one takes over. */
-export function composeBar(bar: number, state: ComposerState, rand: () => number = Math.random): NoteEvent[] {
-  const ch = CHORDS[bar % CHORDS.length]
-  const out: NoteEvent[] = ch.map((midi, k) => ({ midi, at: k * ROLL, vel: 0.42 - k * 0.05, len: BAR * 1.4 }))
-  if (bar % CHORDS.length === 0 && (!state.phrase || state.plays >= 2 + Math.floor(rand() * 2))) { state.phrase = newPhrase(rand); state.plays = 0 }
-  const p = state.phrase!
-  // space: the phrase rests some bars, but never the bar it is introduced
-  if (state.plays > 0 && rand() < 0.35) return out
-  state.plays++
-  p.slots.forEach((slot, k) => {
-    let step = p.steps[k]
-    if (k === p.steps.length - 1 && rand() < 0.4) step = Math.max(0, Math.min(MELODY.length - 1, step + (rand() < 0.5 ? -1 : 1)))
-    out.push({ midi: MELODY[step], at: (slot * BAR) / 8 + rand() * 0.06, vel: 0.22 + rand() * 0.1, len: 5.5, melody: true })
-  })
-  return out
-}
+/** verses each hymn plays before the next one takes over */
+export const VERSES = 3
 
 const hz = (m: number) => 440 * 2 ** ((m - 69) / 12)
 
@@ -85,11 +51,22 @@ const LOOKAHEAD = 1.5
 let bus: GainNode | null = null
 let parts: AudioScheduledSourceNode[] = []
 let timer: ReturnType<typeof setInterval> | undefined
-let nextBar = 0, bar = 0
-const state: ComposerState = { phrase: null, plays: 0 }
+let verse = 0
+/** the booked-but-unplayed events of the verse in hand, absolute times */
+let queue: (NoteEvent & { t: number })[] = []
+let verseEnd = 0
+const noteListeners = new Set<(melody: boolean) => void>()
+const hymnListeners = new Set<(h: Hymn) => void>()
+/** which hymn verse `v` belongs to: each plays VERSES verses, then the next, round and round */
+export const hymnFor = (v: number) => HYMNS[Math.floor(v / VERSES) % HYMNS.length]
 
 export const piano = {
   playing: () => !!timer,
+  /** the hymn now playing (or next to play) */
+  hymn: () => hymnFor(Math.max(0, verse - 1)),
+  /** every struck note, as it sounds (for the hymn board's pulse) */
+  onNote(l: (melody: boolean) => void) { noteListeners.add(l); return () => { noteListeners.delete(l) } },
+  onHymn(l: (h: Hymn) => void) { hymnListeners.add(l); return () => { hymnListeners.delete(l) } },
   start() {
     if (timer || typeof AudioContext === 'undefined') return
     const ac = audio(), now = ac.currentTime
@@ -108,11 +85,28 @@ export const piano = {
     hiss.connect(hp).connect(hg).connect(g); hiss.start(now)
     parts = [lfo, hiss]
     bus = g
-    nextBar = now + 0.4
+    queue = []; verseEnd = now + 0.4
     const tick = () => {
-      // after a stall (a busy main thread, a throttled timer) pick up from now: missed bars are skipped, never crammed in late
-      if (nextBar < ac.currentTime) nextBar = ac.currentTime + 0.1
-      while (nextBar < ac.currentTime + LOOKAHEAD) { composeBar(bar, state).forEach((n) => strike(ac, g, depth, n, nextBar)); nextBar += BAR; bar++ }
+      const now = ac.currentTime
+      // after a stall (a busy main thread, a throttled timer), drop what is already late rather than cram it in
+      queue = queue.filter((e) => e.t >= now)
+      if (!queue.length && verseEnd < now) verseEnd = now + 0.1
+      // the next verse is booked as the current one ends, so the music never stops between them
+      if (!queue.length && verseEnd < now + LOOKAHEAD) {
+        const h = hymnFor(verse)
+        const { events, length } = arrangeVerse(h, verse % VERSES)
+        const t0 = verseEnd
+        queue = events.map((e) => ({ midi: e.midi, at: 0, vel: e.vel, len: e.len, melody: e.melody, t: t0 + e.t }))
+        verseEnd = t0 + length
+        if (verse % VERSES === 0) hymnListeners.forEach((l) => l(h))
+        verse++
+      }
+      while (queue.length && queue[0].t < now + LOOKAHEAD) {
+        const e = queue.shift()!
+        strike(ac, g, depth, e, e.t)
+        const melody = !!e.melody, wait = Math.max(0, (e.t - now) * 1000)
+        setTimeout(() => noteListeners.forEach((l) => l(melody)), wait)
+      }
     }
     tick(); timer = setInterval(tick, 250)
   },

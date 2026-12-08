@@ -1,37 +1,7 @@
-import { BAR, CHORDS, MELODY, composeBar, piano, type ComposerState } from './piano'
+import { VERSES, hymnFor, piano } from './piano'
+import { HYMNS } from './hymns'
 import { audio, sound } from './sound'
 
-const seeded = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
-
-describe('composeBar', () => {
-  it('keeps every note in its chord or the pentatonic scale, inside the bar, at most four melody notes a bar', () => {
-    const state: ComposerState = { phrase: null, plays: 0 }, rand = seeded(7)
-    for (let bar = 0; bar < 200; bar++) {
-      const notes = composeBar(bar, state, rand)
-      const chord = CHORDS[bar % CHORDS.length]
-      expect(notes.filter((n) => n.melody).length).toBeLessThanOrEqual(4)
-      for (const n of notes) {
-        expect(n.melody ? MELODY.includes(n.midi) : chord.includes(n.midi)).toBe(true)
-        expect(n.at).toBeGreaterThanOrEqual(0)
-        expect(n.at).toBeLessThan(BAR)
-      }
-    }
-  })
-
-  it('brings a phrase back a few times, then moves on to new ones', () => {
-    const state: ComposerState = { phrase: null, plays: 0 }, rand = seeded(3)
-    const tunes = Array.from({ length: 96 }, (_, b) => composeBar(b, state, rand).filter((n) => n.melody).map((n) => n.midi).join()).filter(Boolean)
-    const distinct = new Set(tunes)
-    expect(distinct.size).toBeLessThan(tunes.length) // phrases recur
-    expect(distinct.size).toBeGreaterThanOrEqual(5) // and change
-  })
-
-  it('leaves silences', () => {
-    const state: ComposerState = { phrase: null, plays: 0 }, rand = seeded(11)
-    const rests = Array.from({ length: 96 }, (_, b) => composeBar(b, state, rand)).filter((ns) => !ns.some((n) => n.melody)).length
-    expect(rests).toBeGreaterThan(5)
-  })
-})
 
 describe('piano', () => {
   class FakeParam { value = 0; setValueAtTime() {} linearRampToValueAtTime() {} exponentialRampToValueAtTime() {} cancelScheduledValues() {} }
@@ -59,7 +29,7 @@ describe('piano', () => {
     piano.start()
     for (let s = 0; s < 3600; s += 0.25) { ac().currentTime = s; vi.advanceTimersByTime(250) }
     expect(late).toBe(0)
-    expect(starts.length).toBeGreaterThan(3600 / 8 * 4 * 8 * 0.9) // ~450 bars of chords, 8 oscillators a note
+    expect(starts.length).toBeGreaterThan(20_000) // an hour of hymns, verse after verse, 8 oscillators a note
     ended()
     expect(attached()).toBe(0)
   })
@@ -71,6 +41,25 @@ describe('piano', () => {
     ac().currentTime = 50 // the main thread froze for 20s
     vi.advanceTimersByTime(250)
     expect(late).toBe(0)
+  })
+
+  it('never falls silent between verses: the next verse is booked before the last note of this one', () => {
+    sound.set(true)
+    piano.start()
+    let lastStart = 0, longestGap = 0
+    for (let s = 0; s < 900; s += 0.25) {
+      ac().currentTime = s
+      const before = starts.length
+      vi.advanceTimersByTime(250)
+      if (starts.length > before) { longestGap = Math.max(longestGap, s - lastStart); lastStart = s }
+    }
+    expect(longestGap).toBeLessThan(12)
+  })
+
+  it('plays each hymn for a few verses, then the next, round and round', () => {
+    expect(hymnFor(0)).toBe(HYMNS[0])
+    expect(hymnFor(VERSES * HYMNS.length)).toBe(HYMNS[0])
+    if (HYMNS.length > 1) expect(hymnFor(VERSES)).toBe(HYMNS[1])
   })
 
   it('schedules notes on start and stops cleanly', () => {
