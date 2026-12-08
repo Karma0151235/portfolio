@@ -1,5 +1,6 @@
 'use client'
 import { HYMNS, arrangeVerse, type Hymn } from './hymns'
+import { play, type InstrumentId } from './instruments'
 import { audio, existingAudio, musicOut } from './sound'
 
 const ctxNow = () => existingAudio()?.currentTime ?? null
@@ -14,29 +15,6 @@ const ctxNow = () => existingAudio()?.currentTime ?? null
 export type NoteEvent = { midi: number; at: number; vel: number; len: number; melody?: boolean }
 /** verses each hymn plays before the next one takes over */
 export const VERSES = 3
-
-const hz = (m: number) => 440 * 2 ** ((m - 69) / 12)
-
-/** a warm, slightly out-of-tune piano: paired detuned partials, upper ones dying first, all riding the tape wobble */
-function strike(ac: AudioContext, dest: AudioNode, wow: AudioNode, n: NoteEvent, t0: number) {
-  const t = t0 + n.at, f = hz(n.midi)
-  ;[[1, 1, 1], [2, 0.28, 0.55], [3, 0.08, 0.3], [4, 0.03, 0.18]].forEach(([r, a, life]) => {
-    const g = ac.createGain(), end = t + n.len * life
-    g.gain.setValueAtTime(0, t)
-    g.gain.linearRampToValueAtTime(a * n.vel * 0.5, t + 0.018)
-    g.gain.exponentialRampToValueAtTime(0.0001, end)
-    g.connect(dest)
-    let ringing = 2
-    for (const cents of [-3.5, 3.5]) {
-      const o = ac.createOscillator()
-      o.type = 'sine'; o.frequency.value = f * r; o.detune.value = cents + (r - 1) * 2
-      wow.connect(o.detune)
-      o.connect(g); o.start(t); o.stop(end + 0.1)
-      // let finished notes go: the shared wobble would otherwise hold every note ever played
-      o.onended = () => { wow.disconnect(o.detune); if (--ringing === 0) g.disconnect() }
-    }
-  })
-}
 
 function noise(ac: AudioContext, seconds: number, decay = 0) {
   const len = Math.floor(ac.sampleRate * seconds), buf = ac.createBuffer(2, len, ac.sampleRate)
@@ -59,6 +37,11 @@ const RECORD_KEY = 'pf.record'
 const saved = () => { try { return Math.max(0, HYMNS.findIndex((h) => h.id === localStorage.getItem(RECORD_KEY))) } catch { return 0 } }
 let track = typeof window === 'undefined' ? 0 : saved(), played = 0
 let nowPlaying: Hymn = HYMNS[track]
+/** which instrument plays the record (chosen in the Music Room), remembered between visits */
+const BAND_KEY = 'pf.band'
+const BANDS: InstrumentId[] = ['piano', 'harp', 'organ', 'choir']
+let band: InstrumentId = typeof window === 'undefined' ? 'piano' : (() => { try { const b = localStorage.getItem(BAND_KEY) as InstrumentId; return BANDS.includes(b) ? b : 'piano' } catch { return 'piano' } })()
+const bandListeners = new Set<() => void>()
 /** the booked-but-unplayed events of the verse in hand, absolute times */
 let queue: (NoteEvent & { t: number })[] = []
 let verseEnd = 0
@@ -79,6 +62,15 @@ export const piano = {
     if (ctxNow() !== null) verseEnd = ctxNow()! + 0.35
     hymnListeners.forEach((l) => l(nowPlaying))
   },
+  /** the instrument the record plays on */
+  band: () => band,
+  /** hand the record to another instrument: the next notes booked play on it */
+  setBand(id: InstrumentId) {
+    band = id
+    try { localStorage.setItem(BAND_KEY, id) } catch {}
+    bandListeners.forEach((l) => l())
+  },
+  onBand(l: () => void) { bandListeners.add(l); return () => { bandListeners.delete(l) } },
   /** every struck note, as it sounds (for the hymn board's pulse) */
   onNote(l: (melody: boolean) => void) { noteListeners.add(l); return () => { noteListeners.delete(l) } },
   onHymn(l: (h: Hymn) => void) { hymnListeners.add(l); return () => { hymnListeners.delete(l) } },
@@ -119,7 +111,7 @@ export const piano = {
       }
       while (queue.length && queue[0].t < now + LOOKAHEAD) {
         const e = queue.shift()!
-        strike(ac, g, depth, e, e.t)
+        play(band, ac, g, { midi: e.midi, vel: e.vel, t: e.t, len: e.len }, false, depth)
         const melody = !!e.melody, wait = Math.max(0, (e.t - now) * 1000)
         setTimeout(() => noteListeners.forEach((l) => l(melody)), wait)
       }

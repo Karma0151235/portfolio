@@ -7,8 +7,8 @@ const push = vi.fn()
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push, prefetch: vi.fn() }) }))
 
 describe('plan', () => {
-  it('has exactly the seven rooms, repository hidden', () => {
-    expect(ROOMS.map((r) => r.id).sort()).toEqual(['contact', 'education', 'experience', 'projects', 'repository', 'songschool', 'treasury'])
+  it('has exactly the eight rooms, repository hidden', () => {
+    expect(ROOMS.map((r) => r.id).sort()).toEqual(['contact', 'education', 'experience', 'musicroom', 'projects', 'repository', 'songschool', 'treasury'])
     expect(ROOMS.find((r) => r.id === 'treasury')!.href).toBe('/treasury')
     expect(ROOMS.find((r) => r.id === 'repository')!.hidden).toBe(true)
   })

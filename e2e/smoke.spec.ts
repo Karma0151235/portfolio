@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const ROUTES = ['/', '/experience', '/projects', '/education', '/treasury', '/contact', '/repository', '/resume', '/song-school',
+const ROUTES = ['/', '/experience', '/projects', '/education', '/treasury', '/contact', '/repository', '/resume', '/song-school', '/music-room',
   '/experience/junzo', '/experience/ambank', '/experience/axium',
   '/projects/finintel', '/projects/aegis', '/projects/terang', '/projects/minto', '/projects/maustudy', '/projects/mst']
 
@@ -157,4 +157,14 @@ test('the sitemap lists every room and story, and each one loads; robots points 
   for (const u of urls) expect((await request.get(u)).status(), u).toBe(200)
   const robots = await (await request.get('/robots.txt')).text()
   expect(robots).toContain('Sitemap: https://stephen-tee.vercel.app/sitemap.xml')
+})
+
+test('the music room hands the record to an instrument and plays from the keyboard', async ({ page }) => {
+  await page.goto('/music-room')
+  await page.getByRole('button', { name: 'Choir plays the record' }).click()
+  await expect(page.getByText(/played on the choir/)).toBeVisible()
+  await page.keyboard.down('a')
+  await expect(page.getByRole('button', { name: 'C4' })).toHaveClass(/down/)
+  await page.keyboard.up('a')
+  await expect(page.getByRole('button', { name: 'C4' })).not.toHaveClass(/down/)
 })
