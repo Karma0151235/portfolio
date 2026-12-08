@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const ROUTES = ['/', '/experience', '/projects', '/education', '/treasury', '/contact', '/repository', '/resume', '/song-school', '/tracing-floor',
+const ROUTES = ['/', '/experience', '/projects', '/education', '/treasury', '/contact', '/repository', '/resume', '/song-school', '/tracing-floor', '/drawings',
   '/experience/junzo', '/experience/ambank', '/experience/axium',
   '/projects/finintel', '/projects/aegis', '/projects/terang', '/projects/minto', '/projects/maustudy', '/projects/mst']
 
@@ -181,4 +181,14 @@ test('the sound levels are a balance: music and clicks set apart, the pivot move
   await expect(page.getByRole('button', { name: 'sound: on' })).toBeVisible()
   await page.getByRole('link', { name: 'Song School →' }).click()
   await expect(page).toHaveURL(/\/song-school$/)
+})
+
+test('the drawing set: twelve sheets on the page, the PDF served, and a way there from the plan', async ({ page, request }) => {
+  await page.goto('/drawings')
+  await expect(page.locator('section[aria-label^="Sheet"]')).toHaveCount(12)
+  const pdf = await request.get('/stephen-tee-drawing-set.pdf')
+  expect(pdf.status()).toBe(200)
+  expect(pdf.headers()['content-type']).toContain('pdf')
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: /drawing set/ })).toHaveAttribute('href', '/drawings')
 })

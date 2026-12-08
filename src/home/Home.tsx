@@ -63,6 +63,7 @@ export function Home() {
         <div className="eyebrow">{site.name} · Kuala Lumpur</div>
         <h1>{site.headline}</h1>
         <p>I turn a business problem into a working product, and measure what it changed.</p>
+        <Link href="/drawings" className={styles.set}>download the drawing set →</Link>
       </div>
       <nav className={styles.nav} aria-label="Rooms">
         {ROOMS.filter((r) => !r.hidden && !r.aside).sort((a, b) => a.index.localeCompare(b.index)).map((r) => (

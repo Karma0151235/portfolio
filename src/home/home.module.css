@@ -35,3 +35,6 @@
 .home[data-sky='golden'] { --paper-home: #F8F2EA; }
 .home[data-sky='night'] { --paper-home: #EEF1F8; }
 @media (prefers-reduced-motion: reduce) { .home { transition: none; } }
+.set { display: inline-block; margin-top: 14px; pointer-events: auto; font: 12px var(--mono); color: var(--ink); text-decoration: none; border-bottom: 1px solid rgba(31, 63, 191, .35); padding-bottom: 2px; }
+.set:hover { border-bottom-color: var(--ink); }
+.flying .set { pointer-events: none; }
