@@ -1,7 +1,7 @@
 /**
  * The sun over Kuala Lumpur, now: where it stands in the sky, and what light that makes on the model. Architects
  * call this a sun study. By day the shadows swing round with the real sun, warm at either end of it; after dusk
- * the paper cools and the model is lit by the moon.
+ * the paper cools and there are no shadows. The day's sun path is drawn over the model, with the sun on it.
  */
 
 const KL = { lat: 3.139, lon: 101.687 }
@@ -37,6 +37,20 @@ export type Sky = {
   night: boolean
   /** the time in Kuala Lumpur, for the caption */
   clock: string
+  /** today's sun path, every quarter hour the sun is up; `hour` is set on the whole hours (KL time, 0-23) */
+  path: { alt: number; az: number; hour?: number }[]
+}
+
+/** the day's arc of the sun over Kuala Lumpur, sampled every quarter hour while it is above the horizon */
+export function sunPath(date: Date): Sky['path'] {
+  const kl = new Date(date.getTime() + 8 * 3_600_000)
+  const midnight = Date.UTC(kl.getUTCFullYear(), kl.getUTCMonth(), kl.getUTCDate()) - 8 * 3_600_000
+  const out: Sky['path'] = []
+  for (let q = 0; q < 96; q++) {
+    const s = sunAt(new Date(midnight + q * 900_000))
+    if (s.alt > 0) out.push(q % 4 ? s : { ...s, hour: q / 4 })
+  }
+  return out
 }
 
 export function skyAt(date: Date): Sky {
@@ -44,7 +58,7 @@ export function skyAt(date: Date): Sky {
   const day = smooth(-6 * rad, 6 * rad, alt)
   const warm = day * (1 - smooth(4 * rad, 28 * rad, alt))
   const clock = date.toLocaleTimeString('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase()
-  return { alt, az, day, warm, night: day < 0.5, clock }
+  return { alt, az, day, warm, night: day < 0.5, clock, path: sunPath(date) }
 }
 
 /**

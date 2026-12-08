@@ -2,9 +2,9 @@
 import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  Color, CylinderGeometry, DirectionalLight, EdgesGeometry, ExtrudeGeometry, Group, HemisphereLight, LineBasicMaterial, LineSegments,
-  Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, OrthographicCamera, PCFSoftShadowMap, PlaneGeometry, Raycaster, Scene,
-  ShadowMaterial, ShapeGeometry, Vector2, Vector3, WebGLRenderer, type BufferGeometry,
+  BufferGeometry, Color, CylinderGeometry, DirectionalLight, EdgesGeometry, ExtrudeGeometry, Group, HemisphereLight, Line, LineBasicMaterial,
+  LineDashedMaterial, LineLoop, LineSegments, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, OrthographicCamera, PCFSoftShadowMap,
+  PlaneGeometry, Raycaster, Scene, ShadowMaterial, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three'
 import { INK } from '@/styles/tokens'
 import { sound } from '@/ui/sound'
@@ -39,15 +39,23 @@ type Props = {
 }
 
 /** the light for a sky: the sun's direction in the plan's frame (east +x, north -z), colours and levels */
-const MOON = { alt: 0.8, az: 3.7 }
 const C = {
   card: new Color(0xfdfdfe), cardNight: new Color(0xf1f3fa),
-  ink: new Color(INK), inkNight: new Color(INK),
-  sun: new Color(0xffffff), gold: new Color(0xffbd7a), moon: new Color(0xc6d2ff),
+  sun: new Color(0xffffff), gold: new Color(0xffbd7a),
   sky: new Color(0xffffff), skyNight: new Color(0xe6ebfb), ground: new Color(0xdfe4f2), groundNight: new Color(0xd9dff2),
 }
 const dirOf = (alt: number, az: number, out: Vector3) => out.set(Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt))
 const DEFAULT_DIR = new Vector3(-60, 120, 70).normalize()
+/** the sun-path drawing: the dome the sun's arc is drawn on, and the compass ring round the site */
+const DOME = 54
+const LABELLED = new Map([[6, '6 am'], [9, '9 am'], [12, 'noon'], [15, '3 pm'], [18, '6 pm']])
+
+/** the hour in Kuala Lumpur the sky was taken at, from its clock ('9:05 am' → 9.08) */
+const hourNow = (s: Sky) => {
+  const m = /^(\d+):(\d+)\s*(am|pm)$/.exec(s.clock)
+  if (!m) return -9
+  return (+m[1] % 12) + (m[3] === 'pm' ? 12 : 0) + +m[2] / 60
+}
 
 export default function Model({ reduced, sky, from, onFlying, bindEnter, onFail }: Props) {
   const skyRef = useRef(sky)
@@ -55,6 +63,9 @@ export default function Model({ reduced, sky, from, onFlying, bindEnter, onFail 
   const host = useRef<HTMLDivElement>(null)
   const floorEl = useRef<HTMLDivElement>(null)
   const labels = useRef<(HTMLDivElement | null)[]>([])
+  const hourEls = useRef<(HTMLDivElement | null)[]>([])
+  const sunEl = useRef<HTMLDivElement>(null)
+  const northEl = useRef<HTMLDivElement>(null)
   const router = useRouter()
   const flight = useRoomFlight()
 
@@ -84,31 +95,55 @@ export default function Model({ reduced, sky, from, onFlying, bindEnter, onFail 
     pivot.position.x = modelX()
 
     const cardMat = new MeshLambertMaterial({ color: 0xfdfdfe })
-    const inks: LineBasicMaterial[] = []
-    const lineMat = (o: number) => { const m = new LineBasicMaterial({ color: INK, transparent: true, opacity: o }); inks.push(m); return m }
+    const lineMat = (o: number) => { return new LineBasicMaterial({ color: INK, transparent: true, opacity: o }) }
     // the light now, eased towards the sky's (snapped on the first frame)
     const light = { day: 1, warm: 0, dir: DEFAULT_DIR.clone(), ready: false }
-    const want = new Vector3(), moonDir = dirOf(MOON.alt, MOON.az, new Vector3()), tint = new Color()
+    const want = new Vector3(), fill = dirOf(1.1, 3.9, new Vector3()) // after dark: a soft light from high up, casting nothing
     const relight = () => {
       const s = skyRef.current
       const day = s ? s.day : 1, warm = s ? s.warm : 0
-      if (s) {
-        // a sun low on the horizon would throw shadows off the page: hold it at least ~17 degrees up
-        dirOf(Math.max(s.alt, 0.3), s.az, want).lerp(moonDir, 1 - day).normalize()
-      } else want.copy(DEFAULT_DIR)
+      // the shadows fall away from the drawn sun; a sun low on the horizon would throw them off the page, so for the
+      // shadow it is held at least ~17 degrees up (the drawn sun stays where it really is)
+      if (s) dirOf(Math.max(s.alt, 0.3), s.az, want).lerp(fill, 1 - day).normalize()
+      else want.copy(DEFAULT_DIR)
       const k = light.ready && !reduced ? 0.03 : 1
       light.ready = true
       light.day += (day - light.day) * k; light.warm += (warm - light.warm) * k; light.dir.lerp(want, k).normalize()
       const d = light.day
       sun.position.copy(light.dir).multiplyScalar(160)
       sun.intensity = 0.9 + 0.7 * d
-      sun.color.copy(C.moon).lerp(tint.copy(C.sun).lerp(C.gold, light.warm), d)
-      hemi.intensity = 1.7 + 0.5 * d
+      sun.color.copy(C.sun).lerp(C.gold, light.warm)
+      hemi.intensity = 2.5 - 0.3 * d
       hemi.color.copy(C.skyNight).lerp(C.sky, d); hemi.groundColor.copy(C.groundNight).lerp(C.ground, d)
       cardMat.color.copy(C.cardNight).lerp(C.card, d)
-      tint.copy(C.inkNight).lerp(C.ink, d); for (const m of inks) m.color.copy(tint)
-      shade.opacity = 0.14 - 0.04 * (1 - d) // crisp by day, softer by moonlight
+      shade.opacity = 0.15 * d // no sun, no shadows
+      if (s && s.path !== drawnPath) drawPath(s.path)
     }
+
+    // the sun study, drawn: today's arc of the sun over the site, hour by hour, a compass ring with north marked, and a
+    // ray from the sun to the building. It turns with the model, so the shadows always fall away from the drawn sun.
+    const study = new Group(); pivot.add(study)
+    const arcMat = new LineDashedMaterial({ color: INK, transparent: true, opacity: 0.55, dashSize: 1.4, gapSize: 1 })
+    const arc = new Line(new BufferGeometry(), arcMat); study.add(arc)
+    const ringMat = lineMat(0.22)
+    const ringPts = Array.from({ length: 96 }, (_, i) => new Vector3(Math.sin((i / 96) * Math.PI * 2) * DOME, 0.05, -Math.cos((i / 96) * Math.PI * 2) * DOME))
+    study.add(new LineLoop(new BufferGeometry().setFromPoints(ringPts), ringMat))
+    const ticks: Vector3[] = []
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2, r0 = i === 0 ? DOME - 6 : i % 4 ? DOME - 1.2 : DOME - 3
+      ticks.push(new Vector3(Math.sin(a) * r0, 0.05, -Math.cos(a) * r0), new Vector3(Math.sin(a) * DOME, 0.05, -Math.cos(a) * DOME))
+    }
+    study.add(new LineSegments(new BufferGeometry().setFromPoints(ticks), lineMat(0.4)))
+    const rayMat = new LineDashedMaterial({ color: INK, transparent: true, opacity: 0.35, dashSize: 0.8, gapSize: 1.2 })
+    const sunRay = new Line(new BufferGeometry().setFromPoints([new Vector3(), new Vector3()]), rayMat); study.add(sunRay)
+    const sunPos = new Vector3(), hourPos: (Vector3 | null)[] = Array(24).fill(null)
+    let drawnPath: Sky['path'] | null = null
+    const drawPath = (path: Sky['path']) => {
+      drawnPath = path; hourPos.fill(null)
+      const pts = path.map((p) => { const v = dirOf(p.alt, p.az, new Vector3()).multiplyScalar(DOME); if (p.hour !== undefined) hourPos[p.hour] = v; return v })
+      arc.geometry.dispose(); arc.geometry = new BufferGeometry().setFromPoints(pts); arc.computeLineDistances()
+    }
+    const north = new Vector3(0, 0.05, -DOME - 4)
 
     // context: aisles, cloister, columns
     const ctx = new Group(); pivot.add(ctx)
@@ -296,7 +331,27 @@ export default function Model({ reduced, sky, from, onFlying, bindEnter, onFail 
         lbl.style.transform = `translate(${((tmp.x + 1) / 2) * el.clientWidth}px, ${((1 - tmp.y) / 2) * el.clientHeight}px) translate(-50%, -100%)`
         lbl.style.opacity = String(mode === 'intro' ? 0 : L.r.hidden ? Math.max(0, Math.min(1, L.hov.x)) : 0.9)
       })
-      relight(); placeCam(); renderer.render(scene, cam)
+      relight()
+      // the sun-path drawing builds with the context, and leaves with it when a room is entered
+      const s = skyRef.current, shown = mode === 'intro' ? 0 : Math.max(0, Math.min(1, ctxSp.x))
+      study.visible = !!s && shown > 0.02
+      arcMat.opacity = 0.55 * shown; ringMat.opacity = 0.22 * shown
+      const up = !!s && s.alt > 0
+      if (s) dirOf(s.alt, s.az, sunPos).multiplyScalar(DOME)
+      sunRay.visible = up
+      if (up) { sunRay.geometry.attributes.position.setXYZ(0, sunPos.x, sunPos.y, sunPos.z); sunRay.geometry.attributes.position.needsUpdate = true; sunRay.computeLineDistances(); rayMat.opacity = 0.35 * shown }
+      placeCam()
+      const put = (node: HTMLElement | null, v: Vector3 | null, o: number) => {
+        if (!node) return
+        if (!v || o <= 0) { node.style.opacity = '0'; return }
+        tmp.copy(v); pivot.localToWorld(tmp); tmp.project(cam)
+        node.style.transform = `translate(${((tmp.x + 1) / 2) * el.clientWidth}px, ${((1 - tmp.y) / 2) * el.clientHeight}px) translate(-50%, -50%)`
+        node.style.opacity = String(o)
+      }
+      hourPos.forEach((v, h) => put(hourEls.current[h], s ? v : null, shown * (s && Math.abs(h - hourNow(s)) < 0.6 ? 0.25 : 0.85)))
+      put(sunEl.current, up ? sunPos : null, shown)
+      put(northEl.current, s ? north : null, shown * 0.8)
+      renderer.render(scene, cam)
     }
     loop()
 
@@ -319,6 +374,18 @@ export default function Model({ reduced, sky, from, onFlying, bindEnter, onFail 
           <b>{r.label.toUpperCase()}</b>
         </div>
       ))}
+      {Array.from({ length: 24 }, (_, h) => (
+        <div key={h} ref={(n) => { hourEls.current[h] = n }} className={styles.hour} aria-hidden="true">
+          <i />{LABELLED.get(h) && <span>{LABELLED.get(h)}</span>}
+        </div>
+      ))}
+      <div ref={sunEl} className={styles.sunMark} aria-hidden="true">
+        <svg viewBox="-12 -12 24 24"><circle r="4.2" />{Array.from({ length: 8 }, (_, i) => {
+          const a = (i * Math.PI) / 4, c = Math.cos(a), s = Math.sin(a)
+          return <line key={i} x1={c * 6.6} y1={s * 6.6} x2={c * 10} y2={s * 10} />
+        })}</svg>
+      </div>
+      <div ref={northEl} className={styles.north} aria-hidden="true">N</div>
       <div ref={floorEl} className={styles.floor} aria-hidden="true" />
     </>
   )

@@ -1,4 +1,4 @@
-import { klTime, skyAt, sunAt } from './sky'
+import { klTime, skyAt, sunAt, sunPath } from './sky'
 
 const deg = (r: number) => (r * 180) / Math.PI
 const at = (iso: string) => new Date(iso)
@@ -32,5 +32,14 @@ describe('the sun over Kuala Lumpur', () => {
     const d = klTime('21:30', at('2026-12-09T01:00:00Z'))!
     expect(d.toISOString()).toBe('2026-12-09T13:30:00.000Z')
     expect(klTime('nonsense')).toBeNull()
+  })
+
+  it("draws today's sun path: up around 7 am, down around 7 pm, the hours marked, the same path all day", () => {
+    const path = sunPath(at('2026-12-09T05:00:00Z'))
+    const hours = path.filter((p) => p.hour !== undefined).map((p) => p.hour)
+    expect(hours[0]).toBe(8); expect(hours.at(-1)).toBe(19) // up just after 7, down just after 7 pm (KL, December)
+    expect(path.every((p) => p.alt > 0)).toBe(true)
+    expect(sunPath(at('2026-12-08T23:00:00Z'))).toEqual(path) // 7 am and 1 pm the same KL day: one path
+    expect(skyAt(at('2026-12-09T15:00:00Z')).path).toEqual(path) // and at night it still shows the day's arc
   })
 })
