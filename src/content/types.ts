@@ -69,7 +69,14 @@ export type ArchNode = {
 }
 export type Architecture = { nodes: ArchNode[]; edges: [string, string][]; path: string[]; caption: string }
 
-export type Media = { live?: string; video?: string; post?: string; repo?: string }
+export type Media = {
+  live?: string
+  video?: string
+  post?: string
+  repo?: string
+  /** evidence that real users used it, e.g. a feedback folder */
+  proof?: string
+}
 
 export type Status = 'live' | 'playable' | 'prototype' | 'award'
 

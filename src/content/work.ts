@@ -238,11 +238,16 @@ export const work: Story[] = [
     index: '05',
     title: 'MauStudy',
     org: 'SPM revision game',
-    lede: { text: 'Revision as a game: answer right and you upgrade from toy bike to spaceship,', highlight: 'in BM and English, playable now.' },
+    lede: { text: 'SPM revision made fun, engaging and less intimidating: answer right and you upgrade from toy bike to spaceship,', highlight: 'tested by a real SPM student and his friends.' },
     flow: { category: 'Education', outcome: 'Live & shipped' },
     status: 'playable',
     logo: ['ilmu'],
-    media: { live: 'https://maustudyspm.vercel.app/', repo: GH + 'ilmucode-maustudy' },
+    media: {
+      live: 'https://maustudyspm.vercel.app/',
+      video: '5dh3dlTItR8',
+      repo: 'https://github.com/Eddy3129/maustudy',
+      proof: 'https://drive.google.com/file/d/1DUR00Qt2neqqSsUIID8iXoeNZsRttK-j/view',
+    },
     architecture: {
       caption: 'MauStudy, as built',
       nodes: [
@@ -259,7 +264,7 @@ export const work: Story[] = [
     steps: [
       {
         heading: 'Revision is a lonely grind.',
-        body: 'SPM revision is mostly **one student, one stack of past papers**, and students drop it.',
+        body: 'It started with **Wei Zhe**, a teammate\'s cousin sitting SPM. Revision is mostly **one student, one stack of past papers**: intimidating, and easy to drop.',
         figure: { builder: 'desks', params: { solo: true, pile: 22 }, frustum: 6, caption: 'One student, one stack', labels: [ { anchor: 'pile', value: 'Past papers', caption: 'ONE STACK, ALONE', side: 'right', dy: -30 } ], brief: "Claim: one student, one stack of past papers, and students drop it. Drawing: a single desk with a tall stack of papers." },
       },
       {
@@ -282,7 +287,7 @@ export const work: Story[] = [
     outcomes: [
       { value: 2, caption: 'languages, one game' },
       { value: 'Live', caption: 'multiplayer rooms' },
-      { value: 'Playable', caption: 'in the browser, right now' },
+      { value: 'Played', caption: 'by Wei Zhe and his friends, with feedback' },
     ],
   },
   {

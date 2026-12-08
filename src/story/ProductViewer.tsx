@@ -21,7 +21,7 @@ export function ProductViewer({ media, title }: { media: Media; title: string })
     if (el) setPill({ x: el.offsetLeft, w: el.offsetWidth })
   }, [tab])
 
-  if (!tab && !media.repo) return null
+  if (!tab && !media.repo && !media.proof) return null
   const src = tab === 'live' ? media.live : tab === 'video' ? `https://www.youtube-nocookie.com/embed/${media.video}?autoplay=1&rel=0` : undefined
   const host = tab === 'live' && media.live ? new URL(media.live).host : tab === 'video' ? 'youtube.com' : 'linkedin.com'
 
@@ -35,6 +35,7 @@ export function ProductViewer({ media, title }: { media: Media; title: string })
           ))}
         </div>
         <span className={`mono ${styles.host}`}>{tab ? host : ''}</span>
+        {media.proof && <a className={styles.repo} href={media.proof} target="_blank" rel="noreferrer">Proof of use ↗</a>}
         {media.repo && <a className={styles.repo} href={media.repo} target="_blank" rel="noreferrer">Repo ↗</a>}
       </div>
       {tab && (
