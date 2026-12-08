@@ -8,7 +8,7 @@ const sans = Inter({ subsets: ['latin'], weight: ['300', '400', '500', '600'], v
 const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400'], variable: '--font-mono' })
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://stephentee.vercel.app'),
+  metadataBase: new URL('https://stephen-tee.vercel.app'),
   title: { default: 'Stephen Tee', template: '%s · Stephen Tee' },
   description: 'From the business case to the build. Strategy, product and AI · Kuala Lumpur.',
   openGraph: { type: 'website', siteName: 'Stephen Tee' },

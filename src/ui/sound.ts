@@ -7,6 +7,20 @@ const DECAY: Record<Size, number> = { small: 0.6, medium: 1.6, large: 3.2 }
 let ctx: AudioContext | null = null
 /** the one AudioContext the site shares (click notes and the background piano) */
 export const audio = () => (ctx ??= new AudioContext())
+/** the shared context if a gesture has created it yet, without creating one */
+export const existingAudio = () => ctx
+/**
+ * Call from inside a user gesture: creates the context if needed and asks the browser to let it run.
+ * Safe to call on every gesture; browsers that refuse one gesture accept a later one.
+ */
+export function unlockAudio() {
+  if (typeof AudioContext === 'undefined') return
+  // iOS: sound the visitor switched on plays through the silent switch (Safari 17+)
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+  if (session) session.type = 'playback'
+  const ac = audio()
+  if (ac.state !== 'running') void ac.resume().catch(() => {})
+}
 let last = -Infinity
 const verbs = new Map<number, AudioBuffer>()
 export const NOTE_THROTTLE_MS = 120
@@ -15,6 +29,7 @@ const SCALE = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25]
 
 function tone(base: number, decay: number, level: number, len = 1.2) {
   const ac = audio(), t = ac.currentTime
+  if (ac.state !== 'running') void ac.resume().catch(() => {}) // notes come from clicks, so this is a gesture
   const out = ac.createGain(); out.gain.value = level
   const verb = ac.createConvolver()
   if (!verbs.has(decay)) verbs.set(decay, impulse(ac, decay))
@@ -45,8 +60,8 @@ export const sound = {
   },
   set(on: boolean) {
     try { localStorage.setItem(KEY, on ? '1' : '0') } catch {}
+    if (on) unlockAudio() // first, so listeners (the background piano) find the context ready
     listeners.forEach((l) => l(on))
-    if (on && typeof AudioContext !== 'undefined') void audio().resume()
   },
   subscribe(l: (on: boolean) => void) { listeners.add(l); return () => { listeners.delete(l) } },
   /** A soft tone with reverb sized to the room you entered. */

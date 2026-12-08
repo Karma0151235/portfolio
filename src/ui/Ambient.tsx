@@ -1,23 +1,35 @@
 'use client'
 import { useEffect } from 'react'
 import { piano } from './piano'
-import { audio, sound } from './sound'
+import { existingAudio, sound, unlockAudio } from './sound'
 
-/** Plays the background piano while sound is on and the tab is visible. Mounted once, so it carries across pages. */
+const GESTURES = ['pointerdown', 'pointerup', 'click', 'touchend', 'keydown'] as const
+
+/**
+ * Plays the background piano while sound is on and the tab is visible. Mounted once, so it carries across pages.
+ * Browsers hold audio until the visitor interacts, so nothing is created before a gesture, and every gesture
+ * retries until the browser lets audio run (Safari accepts some gestures and not others).
+ */
 export function Ambient() {
   useEffect(() => {
-    const sync = () => { if (sound.enabled() && !document.hidden) piano.start(); else piano.stop() }
-    // a returning visitor with sound on: browsers hold audio until the first gesture, so resume then
-    const wake = () => { if (sound.enabled() && typeof AudioContext !== 'undefined') void audio().resume() }
+    let watched: AudioContext | null = null
+    const sync = () => {
+      const ac = existingAudio()
+      if (ac && ac !== watched) { watched = ac; ac.addEventListener('statechange', sync) }
+      if (sound.enabled() && !document.hidden && ac) piano.start()
+      else piano.stop()
+      if (ac?.state === 'running') GESTURES.forEach((g) => window.removeEventListener(g, wake, true))
+    }
+    const wake = () => { if (sound.enabled()) { unlockAudio(); sync() } }
+    GESTURES.forEach((g) => window.addEventListener(g, wake, true))
     sync()
     const off = sound.subscribe(sync)
     document.addEventListener('visibilitychange', sync)
-    window.addEventListener('pointerdown', wake, { once: true })
-    window.addEventListener('keydown', wake, { once: true })
     return () => {
       off(); piano.stop()
+      watched?.removeEventListener('statechange', sync)
       document.removeEventListener('visibilitychange', sync)
-      window.removeEventListener('pointerdown', wake); window.removeEventListener('keydown', wake)
+      GESTURES.forEach((g) => window.removeEventListener(g, wake, true))
     }
   }, [])
   return null
