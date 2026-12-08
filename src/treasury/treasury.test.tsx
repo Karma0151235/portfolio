@@ -51,12 +51,25 @@ describe('AwardPlan modality', () => {
     const { container } = render(<AwardPlan {...props} />)
     const bay = screen.getByRole('button', { name: /HackLab/ })
     expect(bay).toHaveAttribute('aria-haspopup', 'dialog')
+    withWidth(true) // phones: the award is a fixed sheet and the page behind it holds still
     act(() => { fireEvent.click(bay) })
     expect(screen.getByRole('dialog')).toHaveAttribute('aria-modal', 'true')
     expect(container.querySelector('ol')).toHaveAttribute('inert')
     expect(document.body.style.overflow).toBe('hidden')
     act(() => { fireEvent.keyDown(document.body, { key: 'Escape' }) })
     expect(container.querySelector('ol')).not.toHaveAttribute('inert')
+    expect(document.body.style.overflow).toBe('')
+  })
+
+  const withWidth = (phone: boolean) => {
+    window.matchMedia = ((q: string) => ({ matches: phone && q.includes('max-width'), media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia
+  }
+  afterEach(() => { delete (window as { matchMedia?: unknown }).matchMedia })
+
+  it('keeps the page scrollable on wide screens, so Close can always be reached', () => {
+    withWidth(false)
+    render(<AwardPlan {...props} />)
+    act(() => { fireEvent.click(screen.getByRole('button', { name: /HackLab/ })) })
     expect(document.body.style.overflow).toBe('')
   })
 })

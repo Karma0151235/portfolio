@@ -18,6 +18,7 @@ type Marks = Record<string, ReactNode[]>
 export function AwardPlan({ awards, bayMarks, panelMarks }: { awards: Award[]; bayMarks: Marks; panelMarks: Marks }) {
   const [open, setOpen] = useState<string | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const bays = useRef<Record<string, HTMLButtonElement | null>>({})
   const last = useRef<string | null>(null)
   const rows = Math.ceil(awards.length / COLS)
@@ -38,15 +39,20 @@ export function AwardPlan({ awards, bayMarks, panelMarks }: { awards: Award[]; b
     return () => document.removeEventListener('keydown', onKey)
   }, [])
 
-  // while an award is open the page behind it does not scroll (phones show it as a sheet)
+  // on phones the award is a fixed sheet, so the page behind it stays put; on wider screens the panel sits
+  // in the page, so the page must keep scrolling (otherwise Close can be stranded above the fold)
   useEffect(() => {
-    if (!open) return
+    if (!open || !window.matchMedia?.('(max-width: 760px)').matches) return
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = '' }
   }, [open])
 
   useEffect(() => {
-    if (open) closeRef.current?.focus()
+    if (open) {
+      const top = panelRef.current?.getBoundingClientRect().top ?? 0
+      if (top < 72) window.scrollBy({ top: top - 72, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) // bring Close below the sticky top bar
+      closeRef.current?.focus({ preventScroll: true })
+    }
     else if (last.current) bays.current[last.current]?.focus()
   }, [open])
 
@@ -84,7 +90,7 @@ export function AwardPlan({ awards, bayMarks, panelMarks }: { awards: Award[]; b
         </span>
         {current && (
           <ViewTransition name={`award-${current.slug}`} share="morph" default="none">
-            <div role="dialog" aria-modal="true" aria-labelledby="award-title" className={styles.panel}>
+            <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="award-title" className={styles.panel}>
               <div className={styles.pHead}>
                 <span className="eyebrow">{current.date}</span>
                 <button ref={closeRef} type="button" className={styles.close} onClick={() => show(null)}>Close ✕</button>
