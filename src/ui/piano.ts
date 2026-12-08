@@ -1,5 +1,5 @@
 'use client'
-import { audio } from './sound'
+import { audio, output } from './sound'
 
 /**
  * Background piano, composed live in the manner of calm game-ambient piano: slow, spacious, wide rolled
@@ -79,7 +79,7 @@ function noise(ac: AudioContext, seconds: number, decay = 0) {
   return buf
 }
 
-const LEVEL = 0.09
+const LEVEL = 0.24
 /** how far ahead the scheduler books notes, seconds */
 const LOOKAHEAD = 1.5
 let bus: GainNode | null = null
@@ -96,7 +96,8 @@ export const piano = {
     const g = ac.createGain(), warm = ac.createBiquadFilter(), verb = ac.createConvolver(), wet = ac.createGain()
     warm.type = 'lowpass'; warm.frequency.value = 1700; warm.Q.value = 0.4
     verb.buffer = noise(ac, 6, 2.2); wet.gain.value = 0.85
-    g.connect(warm); warm.connect(ac.destination); warm.connect(verb).connect(wet).connect(ac.destination)
+    const dest = output(ac)
+    g.connect(warm); warm.connect(dest); warm.connect(verb).connect(wet).connect(dest)
     g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(LEVEL, now + 5)
     // tape wobble: a slow, shallow pitch drift shared by every note
     const lfo = ac.createOscillator(), depth = ac.createGain()

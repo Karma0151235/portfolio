@@ -7,6 +7,17 @@ const DECAY: Record<Size, number> = { small: 0.6, medium: 1.6, large: 3.2 }
 let ctx: AudioContext | null = null
 /** the one AudioContext the site shares (click notes and the background piano) */
 export const audio = () => (ctx ??= new AudioContext())
+let master: AudioNode | null = null
+/** everything the site plays goes through one gentle limiter, so louder notes over the music never clip */
+export function output(ac: AudioContext): AudioNode {
+  if (master) return master
+  const lim = ac.createDynamicsCompressor()
+  lim.threshold.value = -10; lim.knee.value = 8; lim.ratio.value = 8; lim.attack.value = 0.003; lim.release.value = 0.25
+  lim.connect(ac.destination)
+  return (master = lim)
+}
+/** how loud the click notes are, relative to their design levels */
+const NOTE_GAIN = 2.8
 /** the shared context if a gesture has created it yet, without creating one */
 export const existingAudio = () => ctx
 /**
@@ -30,12 +41,13 @@ const SCALE = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25]
 function tone(base: number, decay: number, level: number, len = 1.2) {
   const ac = audio(), t = ac.currentTime
   if (ac.state !== 'running') void ac.resume().catch(() => {}) // notes come from clicks, so this is a gesture
-  const out = ac.createGain(); out.gain.value = level
+  const out = ac.createGain(); out.gain.value = level * NOTE_GAIN
   const verb = ac.createConvolver()
   if (!verbs.has(decay)) verbs.set(decay, impulse(ac, decay))
   verb.buffer = verbs.get(decay)!
   const wet = ac.createGain(); wet.gain.value = 0.7
-  out.connect(ac.destination); verb.connect(wet).connect(ac.destination)
+  const dest = output(ac)
+  out.connect(dest); verb.connect(wet).connect(dest)
   ;[[1, 1], [2, 0.35], [3, 0.12]].forEach(([r, a]) => {
     const o = ac.createOscillator(), g = ac.createGain()
     o.type = 'sine'; o.frequency.value = base * r
