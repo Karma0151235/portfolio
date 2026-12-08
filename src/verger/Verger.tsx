@@ -89,12 +89,11 @@ export function Verger({ index, onLight, onGo }: {
   )
 }
 
-/** the verger's staff: the mark of the guide who knows the building */
+/** the verger's mark: a staff raised, pointing the way */
 function Crozier() {
   return (
     <svg className={styles.mark} viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M8 15V6.5M8 6.5c0-2.6 1.4-4.5 3.4-4.5 1.6 0 2.6 1.1 2.6 2.4 0 1.2-.9 2.1-2 2.1-.9 0-1.5-.6-1.5-1.3" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-      <path d="M6 15h4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M8 1.5v13M5.5 4.2 8 1.5l2.5 2.7M6 14.5h4" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
