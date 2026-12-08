@@ -87,6 +87,8 @@ export type Story = {
   title: string
   org: string
   dates?: string
+  /** what kind of role it was, shown as a tag (e.g. Internship) */
+  term?: string
   event?: string
   lede: { text: string; highlight: string }
   steps: [Step, Step, Step]

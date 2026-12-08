@@ -8,6 +8,8 @@
 @media (max-width: 760px) { .watermark { width: 60%; height: 50%; top: 30%; opacity: .3; } }
 .title { font: 500 clamp(38px, 6vw, 56px)/1.02 var(--sans); letter-spacing: -.045em; margin-top: 14px; }
 .org { font: 400 16px var(--sans); color: var(--mute); margin-top: 10px; }
+.term { margin-top: 12px; }
+.term :global(.tag) { margin-left: 0; font-size: 10.5px; padding: 3px 8px 2px; }
 .lede { font: 400 clamp(18px, 2.2vw, 21px)/1.45 var(--sans); letter-spacing: -.01em; margin-top: 28px; max-width: 680px; }
 
 .row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; min-height: 86vh; border-bottom: 1px solid var(--line); padding: 40px 0; }

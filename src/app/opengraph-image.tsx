@@ -17,7 +17,7 @@ export default function OG() {
         <div style={{ display: 'flex', flexDirection: 'column', width: 520 }}>
           <div style={{ fontSize: 22, color: ink, letterSpacing: 3 }}>STEPHEN TEE · KUALA LUMPUR</div>
           <div style={{ fontSize: 68, lineHeight: 1.04, color: '#0E1A33', marginTop: 28, letterSpacing: -2 }}>From the business case to the build.</div>
-          <div style={{ fontSize: 28, color: '#4A5570', marginTop: 28 }}>Strategy, product and AI.</div>
+          <div style={{ fontSize: 28, color: '#4A5570', marginTop: 28 }}>I turn a business problem into a working product, and measure what it changed.</div>
         </div>
         <div style={{ position: 'relative', display: 'flex', width: 520, height: 420, marginLeft: 40, marginTop: 40 }}>
           {room(0, 30, 7, 16)}

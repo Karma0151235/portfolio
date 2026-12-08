@@ -8,6 +8,7 @@ export const experience: Story[] = [
     title: 'Digital Transformation',
     org: 'Junzo Sdn. Bhd.',
     dates: 'Jan – Apr 2025',
+    term: 'Internship',
     lede: {
       text: 'I moved a whole consultancy onto one HR platform, and people actually used it:',
       highlight: '95% adoption, 90% less manual processing.',
@@ -53,6 +54,7 @@ export const experience: Story[] = [
     title: 'Strategic Transformation',
     org: 'AmBank Group · Enterprise Project Management Office',
     dates: 'Apr – Aug 2026',
+    term: 'Internship',
     lede: {
       text: 'I redesigned how a bank governs its biggest projects, then made the new way the easy way:',
       highlight: '~60% faster phase-gate compliance across 65+ teams.',
@@ -120,6 +122,7 @@ export const experience: Story[] = [
     title: 'AI Forward Deployed Engineer',
     org: 'Axium Industries Group',
     dates: 'Oct – Dec 2026',
+    term: 'Internship',
     lede: {
       text: 'I built the proof before the pitch: agentic PoCs that brought C-suites at tier-1 conglomerates on board,',
       highlight: 'supporting a USD 10M+ enterprise pipeline.',

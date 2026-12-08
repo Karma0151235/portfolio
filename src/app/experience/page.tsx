@@ -12,7 +12,7 @@ export default function ExperienceRoom() {
     <>
       <TopBar room="Experience" />
       <main id="main" className={styles.main}>
-        <RoomHeader index="the nave" title="Experience" lede="Three roles, each a bay of the nave: the problem I was handed, and what changed because of it." />
+        <RoomHeader index="the nave" title="Experience" lede="Three internships, each a bay of the nave: the problem I was handed, and what changed because of it." />
         <BayPlan items={bayItems(experience, 'A')} columns={3} years={['Jan – Apr 2025', 'Apr – Aug 2026', 'Oct – Dec 2026']} />
       </main>
     </>

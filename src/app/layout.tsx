@@ -11,7 +11,7 @@ const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400'], variable: '--
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: 'Stephen Tee', template: '%s · Stephen Tee' },
-  description: 'From the business case to the build. Strategy, product and AI · Kuala Lumpur.',
+  description: 'From the business case to the build. I turn a business problem into a working product, and measure what it changed.',
   openGraph: { type: 'website', siteName: 'Stephen Tee' },
 }
 

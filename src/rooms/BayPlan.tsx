@@ -10,7 +10,7 @@ export type BayItem = {
   /** e.g. "FINANCE → AWARD-WINNING" */
   label: string
   num: string; cap: string; sheet: string
-  logo?: LogoId[]; status?: string
+  logo?: LogoId[]; status?: string; term?: string
 }
 
 const fmt = (s: Story) => { const o = s.outcomes[0]; return `${o.prefix ?? ''}${o.value}${o.suffix ?? ''}` }
@@ -21,7 +21,7 @@ export function bayItems(stories: Story[], series: string): BayItem[] {
     dates: s.dates ?? s.event?.split(' · ').pop() ?? '',
     label: `${s.flow.category} → ${s.flow.outcome}`.toUpperCase(),
     num: fmt(s), cap: s.outcomes[0].caption, sheet: `${series}-${String(i + 1).padStart(2, '0')}`,
-    logo: s.logo, status: s.status,
+    logo: s.logo, status: s.status, term: s.term,
   }))
 }
 
@@ -49,7 +49,7 @@ export function BayPlan({ items, columns, years }: { items: BayItem[]; columns: 
                       : <span className={styles.mono} aria-hidden="true">{b.title.slice(0, 1)}</span>}
                   </span>
                   <span className={styles.tb}>
-                    <span className={styles.tt}><b>{b.title}</b><span>{b.org} · {b.dates}</span></span>
+                    <span className={styles.tt}><b>{b.title}{b.term && <span className="tag">{b.term}</span>}</b><span>{b.org} · {b.dates}</span></span>
                     <span className={styles.sheet}>SHEET<b>{b.sheet}</b></span>
                   </span>
                 </NoteLink>
