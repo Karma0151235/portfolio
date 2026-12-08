@@ -39,15 +39,24 @@ function envelope(ac: AudioContext, dest: AudioNode, sources: number, releaseTim
 
 /* ---------- piano ---------- */
 
+/** how long a struck string takes to die away on its own, seconds: low strings ring much longer than high ones */
+const ringOf = (midi: number) => Math.min(6, Math.max(1.2, 3.2 * Math.pow(2, -(midi - 60) / 18)))
+
+/**
+ * A struck string rings on by itself, each partial dying at its own pace (the upper ones first), however long
+ * the note is written. The damper comes down just after the written length, a touch late so the notes join up
+ * (legato); a held key keeps its damper up until it is let go.
+ */
 function piano(ac: AudioContext, dest: AudioNode, n: Note, held: boolean, wow?: AudioNode): Voice {
-  const f = hz(n.midi), partials = [[1, 1, 1], [2, 0.28, 0.55], [3, 0.08, 0.3], [4, 0.03, 0.18]]
-  const len = held ? 6 : n.len
-  const e = envelope(ac, dest, partials.length * 2, 0.25)
+  const f = hz(n.midi), ring = ringOf(n.midi), partials = [[1, 1, 1], [2, 0.28, 0.6], [3, 0.08, 0.35], [4, 0.03, 0.2]]
+  const e = envelope(ac, dest, partials.length * 2, 0.3)
   e.env.gain.value = 1
+  const fade = n.t + ring // the fundamental's natural end
   partials.forEach(([r, a, life]) => {
-    const g = ac.createGain(), end = n.t + len * life
+    const g = ac.createGain(), end = n.t + ring * life
     g.gain.setValueAtTime(0, n.t)
-    g.gain.linearRampToValueAtTime(a * n.vel * 0.5, n.t + 0.018)
+    // a touch softer than the old clipped notes: these ring on, so they carry more
+    g.gain.linearRampToValueAtTime(a * n.vel * 0.4, n.t + 0.018)
     g.gain.exponentialRampToValueAtTime(0.0001, end)
     g.connect(e.env)
     for (const cents of [-3.5, 3.5]) {
@@ -60,6 +69,7 @@ function piano(ac: AudioContext, dest: AudioNode, n: Note, held: boolean, wow?: 
       o.onended = () => { if (wow) wow.disconnect(o.detune); g.disconnect(); e.ended() }
     }
   })
+  if (!held) { const damp = n.t + n.len + 0.12; if (damp < fade) e.release(damp) }
   return e
 }
 
