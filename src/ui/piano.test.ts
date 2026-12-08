@@ -12,7 +12,8 @@ describe('piano', () => {
     onended: (() => void) | null = null
     connect(n: unknown) { if (n instanceof FakeParam) links.add(n); return n }
     disconnect(n?: unknown) { if (n) links.delete(n) }
-    start(t = 0) { if (current && t < current.currentTime) late++; starts.push(this) } stop() {} }
+    startAt = 0; stoppedAt = Infinity
+    start(t = 0) { if (current && t < current.currentTime) late++; this.startAt = t; starts.push(this) } stop(t = 0) { this.stoppedAt = Math.min(this.stoppedAt, t) } }
   const ended = () => starts.forEach((n) => n.onended?.())
   const attached = () => [...links].length
   let oscillators = 0
@@ -68,6 +69,18 @@ describe('piano', () => {
     expect(heard).toEqual([HYMNS[2].id])
     expect(piano.hymn().id).toBe(HYMNS[2].id)
     expect(localStorage.getItem('pf.record')).toBe(HYMNS[2].id)
+  })
+
+  it('changing the record takes back the old one\'s booked notes, so the two never play over each other', () => {
+    sound.set(true)
+    piano.select(HYMNS[0].id)
+    piano.start()
+    for (let s = 0; s < 10; s += 0.25) { ac().currentTime = s; vi.advanceTimersByTime(250) }
+    const old = starts.filter((n) => n.startAt > 10.05) // booked ahead of the clock, not yet sounding
+    expect(old.length).toBeGreaterThan(0)
+    piano.select(HYMNS[3].id)
+    // silenced at once by the envelope, and every source stopped within the damper's release
+    expect(old.every((n) => n.stoppedAt < 10.5)).toBe(true)
   })
 
   it('schedules notes on start and stops cleanly', () => {

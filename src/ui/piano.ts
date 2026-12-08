@@ -1,6 +1,6 @@
 'use client'
 import { HYMNS, arrangeVerse, type Hymn } from './hymns'
-import { play, type InstrumentId } from './instruments'
+import { play, type InstrumentId, type Voice } from './instruments'
 import { audio, existingAudio, musicOut } from './sound'
 
 const ctxNow = () => existingAudio()?.currentTime ?? null
@@ -46,6 +46,8 @@ const bandListeners = new Set<() => void>()
 let queue: (NoteEvent & { t: number })[] = []
 let verseEnd = 0
 const noteListeners = new Set<(melody: boolean) => void>()
+/** notes already handed to the audio clock (up to LOOKAHEAD ahead), so a record change can take them back */
+let booked: { t: number; end: number; v: Voice; cue: ReturnType<typeof setTimeout> }[] = []
 const hymnListeners = new Set<(h: Hymn) => void>()
 
 export const piano = {
@@ -59,7 +61,13 @@ export const piano = {
     try { localStorage.setItem(RECORD_KEY, id) } catch {}
     track = i; played = 0; queue = []
     nowPlaying = HYMNS[i]
-    if (ctxNow() !== null) verseEnd = ctxNow()! + 0.35
+    const now = ctxNow()
+    if (now !== null) {
+      // the old record stops cleanly: notes booked but not yet sounded are taken back, ringing ones are damped
+      for (const b of booked) { clearTimeout(b.cue); b.v.release(b.t > now ? now : now + 0.04) }
+      booked = []
+      verseEnd = now + 0.35
+    }
     hymnListeners.forEach((l) => l(nowPlaying))
   },
   /** the instrument the record plays on */
@@ -109,11 +117,13 @@ export const piano = {
         // the same record, verse after verse, until someone changes it in the Song School
         played = (played + 1) % VERSES
       }
+      if (booked.length > 64) booked = booked.filter((b) => b.end > now)
       while (queue.length && queue[0].t < now + LOOKAHEAD) {
         const e = queue.shift()!
-        play(band, ac, g, { midi: e.midi, vel: e.vel, t: e.t, len: e.len }, false, depth)
+        const v = play(band, ac, g, { midi: e.midi, vel: e.vel, t: e.t, len: e.len }, false, depth)
         const melody = !!e.melody, wait = Math.max(0, (e.t - now) * 1000)
-        setTimeout(() => noteListeners.forEach((l) => l(melody)), wait)
+        const cue = setTimeout(() => noteListeners.forEach((l) => l(melody)), wait)
+        booked.push({ t: e.t, end: e.t + e.len + 1, v, cue })
       }
     }
     tick(); timer = setInterval(tick, 250)
@@ -121,6 +131,8 @@ export const piano = {
   stop() {
     if (!timer) return
     clearInterval(timer); timer = undefined
+    for (const b of booked) clearTimeout(b.cue)
+    booked = []
     const g = bus!, ac = audio(), t = ac.currentTime, stopping = parts
     g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 1.5)
     setTimeout(() => { stopping.forEach((p) => p.stop()); g.disconnect() }, 1800)
