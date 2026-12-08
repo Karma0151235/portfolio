@@ -58,11 +58,14 @@ function strike(ac: AudioContext, dest: AudioNode, wow: AudioNode, n: NoteEvent,
     g.gain.linearRampToValueAtTime(a * n.vel * 0.5, t + 0.018)
     g.gain.exponentialRampToValueAtTime(0.0001, end)
     g.connect(dest)
+    let ringing = 2
     for (const cents of [-3.5, 3.5]) {
       const o = ac.createOscillator()
       o.type = 'sine'; o.frequency.value = f * r; o.detune.value = cents + (r - 1) * 2
       wow.connect(o.detune)
       o.connect(g); o.start(t); o.stop(end + 0.1)
+      // let finished notes go: the shared wobble would otherwise hold every note ever played
+      o.onended = () => { wow.disconnect(o.detune); if (--ringing === 0) g.disconnect() }
     }
   })
 }
@@ -77,6 +80,8 @@ function noise(ac: AudioContext, seconds: number, decay = 0) {
 }
 
 const LEVEL = 0.09
+/** how far ahead the scheduler books notes, seconds */
+const LOOKAHEAD = 1.5
 let bus: GainNode | null = null
 let parts: AudioScheduledSourceNode[] = []
 let timer: ReturnType<typeof setInterval> | undefined
@@ -103,7 +108,11 @@ export const piano = {
     parts = [lfo, hiss]
     bus = g
     nextBar = now + 0.4
-    const tick = () => { while (nextBar < ac.currentTime + 1.5) { composeBar(bar, state).forEach((n) => strike(ac, g, depth, n, nextBar)); nextBar += BAR; bar++ } }
+    const tick = () => {
+      // after a stall (a busy main thread, a throttled timer) pick up from now: missed bars are skipped, never crammed in late
+      if (nextBar < ac.currentTime) nextBar = ac.currentTime + 0.1
+      while (nextBar < ac.currentTime + LOOKAHEAD) { composeBar(bar, state).forEach((n) => strike(ac, g, depth, n, nextBar)); nextBar += BAR; bar++ }
+    }
     tick(); timer = setInterval(tick, 250)
   },
   stop() {
