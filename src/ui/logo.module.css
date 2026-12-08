@@ -6,8 +6,8 @@
   .draw path {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    transition: stroke-dashoffset 1.6s cubic-bezier(.77, 0, .175, 1);
-    transition-delay: calc(min(var(--i, 0), 60) * 18ms);
+    transition: stroke-dashoffset .32s cubic-bezier(.77, 0, .175, 1);
+    transition-delay: calc(min(var(--i, 0), 16) * 5ms);
   }
   [data-drawn] .draw path { stroke-dashoffset: 0; }
 }

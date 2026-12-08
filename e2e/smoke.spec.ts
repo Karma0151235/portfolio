@@ -40,7 +40,7 @@ test.describe('reduced motion', () => {
     const t0 = Date.now()
     await page.getByRole('navigation', { name: 'Rooms' }).getByRole('link', { name: 'projects' }).click()
     await page.waitForURL('**/projects')
-    expect(Date.now() - t0).toBeLessThan(1000)
+    expect(Date.now() - t0).toBeLessThan(700) // Doherty: ~400ms on a real GPU; headless CI renders in software
   })
 })
 
