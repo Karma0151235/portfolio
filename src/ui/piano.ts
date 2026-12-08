@@ -2,90 +2,116 @@
 import { audio } from './sound'
 
 /**
- * Background piano, composed live: a slow four-chord loop in C major with a sparse pentatonic melody wandering
- * over it, so it never repeats exactly, shares a key with the interaction notes, and has no recording to license.
+ * Background piano, composed live in the manner of calm game-ambient piano: slow, spacious, wide rolled
+ * chords, and a short phrase that returns with small changes before giving way to a new one. A warm,
+ * slightly detuned voice with a slow tape wobble and a breath of hiss. Original material, generated as
+ * it plays: nothing recorded, nothing quoted, nothing to license; it shares the click notes' key.
  */
 
-export type NoteEvent = { midi: number; at: number; vel: number; len: number }
+export type NoteEvent = { midi: number; at: number; vel: number; len: number; melody?: boolean }
+export type Phrase = { steps: number[]; slots: number[] }
+export type ComposerState = { phrase: Phrase | null; plays: number }
 
-/** seconds per bar: slow, about 75 bpm in 2 */
-export const BAR = 6.4
-/** Cmaj7 · Am7 · Fmaj7 · G6, voiced low and open */
-export const CHORDS = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 64]]
-/** C major pentatonic, C4 to G5: the same scale the click notes use */
-export const MELODY = [60, 62, 64, 67, 69, 72, 74, 76, 79]
+/** seconds per bar: slow and spacious */
+export const BAR = 8
+/** Fmaj9 · Em7 · Dm9 · Cmaj9, spread wide, low to high */
+export const CHORDS = [[41, 48, 57, 64, 67], [40, 47, 55, 62], [38, 45, 53, 60, 64], [36, 43, 52, 59, 62]]
+/** C major pentatonic, C4 to E6: the scale the click notes use */
+export const MELODY = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 88]
+/** gap between the notes of a rolled chord */
+const ROLL = 0.24
 
-/** One bar of notes, offsets in seconds from the bar's start. `walk` carries the melody between bars. */
-export function composeBar(bar: number, walk: { i: number }, rand: () => number = Math.random): NoteEvent[] {
-  const ch = CHORDS[bar % CHORDS.length]
-  const out: NoteEvent[] = [
-    { midi: ch[0], at: 0, vel: 0.5, len: BAR * 1.3 },
-    { midi: ch[1], at: 0.09, vel: 0.34, len: BAR * 1.1 },
-    { midi: ch[2], at: BAR / 2, vel: 0.24, len: BAR * 0.9 },
-  ]
-  if (rand() < 0.5) out.push({ midi: ch[3], at: BAR / 2 + 0.12, vel: 0.18, len: BAR * 0.8 })
-  // melody: rests now and then, otherwise one to three notes on eighth-note slots
-  const count = rand() < 0.2 ? 0 : 1 + Math.floor(rand() * 3)
+function newPhrase(rand: () => number): Phrase {
+  const n = 3 + Math.floor(rand() * 2)
   const slots = new Set<number>()
-  while (slots.size < count) slots.add(Math.floor(rand() * 8))
-  for (const s of [...slots].sort((a, b) => a - b)) {
-    walk.i = Math.max(0, Math.min(MELODY.length - 1, walk.i + Math.round(rand() * 4 - 2)))
-    out.push({ midi: MELODY[walk.i], at: (s * BAR) / 8, vel: 0.26 + rand() * 0.14, len: 3.6 })
-  }
+  while (slots.size < n) slots.add(Math.floor(rand() * 7))
+  let i = 4 + Math.floor(rand() * 4)
+  const steps = [...slots].map(() => (i = Math.max(0, Math.min(MELODY.length - 1, i + Math.round(rand() * 4 - 2)))))
+  return { steps, slots: [...slots].sort((a, b) => a - b) }
+}
+
+/** One bar, offsets in seconds from its start. A phrase plays a few times, varied, then a new one takes over. */
+export function composeBar(bar: number, state: ComposerState, rand: () => number = Math.random): NoteEvent[] {
+  const ch = CHORDS[bar % CHORDS.length]
+  const out: NoteEvent[] = ch.map((midi, k) => ({ midi, at: k * ROLL, vel: 0.42 - k * 0.05, len: BAR * 1.4 }))
+  if (bar % CHORDS.length === 0 && (!state.phrase || state.plays >= 2 + Math.floor(rand() * 2))) { state.phrase = newPhrase(rand); state.plays = 0 }
+  const p = state.phrase!
+  // space: the phrase rests some bars, but never the bar it is introduced
+  if (state.plays > 0 && rand() < 0.35) return out
+  state.plays++
+  p.slots.forEach((slot, k) => {
+    let step = p.steps[k]
+    if (k === p.steps.length - 1 && rand() < 0.4) step = Math.max(0, Math.min(MELODY.length - 1, step + (rand() < 0.5 ? -1 : 1)))
+    out.push({ midi: MELODY[step], at: (slot * BAR) / 8 + rand() * 0.06, vel: 0.22 + rand() * 0.1, len: 5.5, melody: true })
+  })
   return out
 }
 
 const hz = (m: number) => 440 * 2 ** ((m - 69) / 12)
 
-/** a soft felt-piano voice: a few partials, the upper ones dying first */
-function strike(ac: AudioContext, dest: AudioNode, n: NoteEvent, t0: number) {
+/** a warm, slightly out-of-tune piano: paired detuned partials, upper ones dying first, all riding the tape wobble */
+function strike(ac: AudioContext, dest: AudioNode, wow: AudioNode, n: NoteEvent, t0: number) {
   const t = t0 + n.at, f = hz(n.midi)
-  ;[[1, 1, 1], [2, 0.32, 0.6], [3, 0.1, 0.35], [4, 0.04, 0.2]].forEach(([r, a, life]) => {
-    const o = ac.createOscillator(), g = ac.createGain()
-    o.type = 'sine'; o.frequency.value = f * r; o.detune.value = (r - 1) * 1.5
+  ;[[1, 1, 1], [2, 0.28, 0.55], [3, 0.08, 0.3], [4, 0.03, 0.18]].forEach(([r, a, life]) => {
+    const g = ac.createGain(), end = t + n.len * life
     g.gain.setValueAtTime(0, t)
-    g.gain.linearRampToValueAtTime(a * n.vel, t + 0.012)
-    g.gain.exponentialRampToValueAtTime(0.0001, t + n.len * life)
-    o.connect(g).connect(dest); o.start(t); o.stop(t + n.len * life + 0.1)
+    g.gain.linearRampToValueAtTime(a * n.vel * 0.5, t + 0.018)
+    g.gain.exponentialRampToValueAtTime(0.0001, end)
+    g.connect(dest)
+    for (const cents of [-3.5, 3.5]) {
+      const o = ac.createOscillator()
+      o.type = 'sine'; o.frequency.value = f * r; o.detune.value = cents + (r - 1) * 2
+      wow.connect(o.detune)
+      o.connect(g); o.start(t); o.stop(end + 0.1)
+    }
   })
 }
 
-function hall(ac: AudioContext, seconds: number) {
+function noise(ac: AudioContext, seconds: number, decay = 0) {
   const len = Math.floor(ac.sampleRate * seconds), buf = ac.createBuffer(2, len, ac.sampleRate)
   for (let c = 0; c < 2; c++) {
     const d = buf.getChannelData(c)
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5)
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (decay ? Math.pow(1 - i / len, decay) : 1)
   }
   return buf
 }
 
-const LEVEL = 0.07
+const LEVEL = 0.09
 let bus: GainNode | null = null
+let parts: AudioScheduledSourceNode[] = []
 let timer: ReturnType<typeof setInterval> | undefined
 let nextBar = 0, bar = 0
-const walk = { i: 4 }
+const state: ComposerState = { phrase: null, plays: 0 }
 
 export const piano = {
   playing: () => !!timer,
   start() {
     if (timer || typeof AudioContext === 'undefined') return
-    const ac = audio()
-    const g = ac.createGain(), tone = ac.createBiquadFilter(), verb = ac.createConvolver(), wet = ac.createGain()
-    tone.type = 'lowpass'; tone.frequency.value = 2400
-    verb.buffer = hall(ac, 4.5); wet.gain.value = 0.55
-    g.connect(tone); tone.connect(ac.destination); tone.connect(verb).connect(wet).connect(ac.destination)
-    g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(LEVEL, ac.currentTime + 4)
+    const ac = audio(), now = ac.currentTime
+    const g = ac.createGain(), warm = ac.createBiquadFilter(), verb = ac.createConvolver(), wet = ac.createGain()
+    warm.type = 'lowpass'; warm.frequency.value = 1700; warm.Q.value = 0.4
+    verb.buffer = noise(ac, 6, 2.2); wet.gain.value = 0.85
+    g.connect(warm); warm.connect(ac.destination); warm.connect(verb).connect(wet).connect(ac.destination)
+    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(LEVEL, now + 5)
+    // tape wobble: a slow, shallow pitch drift shared by every note
+    const lfo = ac.createOscillator(), depth = ac.createGain()
+    lfo.frequency.value = 0.27; depth.gain.value = 5; lfo.connect(depth); lfo.start(now)
+    // a breath of hiss
+    const hiss = ac.createBufferSource(), hp = ac.createBiquadFilter(), hg = ac.createGain()
+    hiss.buffer = noise(ac, 2); hiss.loop = true; hp.type = 'bandpass'; hp.frequency.value = 5000; hp.Q.value = 0.3; hg.gain.value = 0.03
+    hiss.connect(hp).connect(hg).connect(g); hiss.start(now)
+    parts = [lfo, hiss]
     bus = g
-    nextBar = ac.currentTime + 0.3
-    const tick = () => { while (nextBar < ac.currentTime + 1.5) { composeBar(bar, walk).forEach((n) => strike(ac, g, n, nextBar)); nextBar += BAR; bar++ } }
+    nextBar = now + 0.4
+    const tick = () => { while (nextBar < ac.currentTime + 1.5) { composeBar(bar, state).forEach((n) => strike(ac, g, depth, n, nextBar)); nextBar += BAR; bar++ } }
     tick(); timer = setInterval(tick, 250)
   },
   stop() {
     if (!timer) return
     clearInterval(timer); timer = undefined
-    const g = bus!, ac = audio(), t = ac.currentTime
-    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 1.2)
-    setTimeout(() => g.disconnect(), 1500)
-    bus = null
+    const g = bus!, ac = audio(), t = ac.currentTime, stopping = parts
+    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 1.5)
+    setTimeout(() => { stopping.forEach((p) => p.stop()); g.disconnect() }, 1800)
+    bus = null; parts = []
   },
 }
