@@ -21,16 +21,21 @@
 .play:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) { .play:hover { background: rgba(31, 63, 191, .06); } }
 
-/* the hairpin: a crescendo wedge with the dynamics under it */
-.hairpin { border-top: 1px solid var(--line); padding-top: 14px; }
-.pin { display: block; width: min(420px, 100%); height: auto; cursor: ew-resize; touch-action: none; overflow: visible; }
-.pin:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-.pinFaint { fill: none; stroke: var(--line); stroke-width: 1.5; }
-.pinInk { fill: rgba(31, 63, 191, .06); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; transition: d .18s var(--ease-ui); }
-.pinMark { stroke: var(--red); stroke-width: 1.5; transition: x1 .18s var(--ease-ui), x2 .18s var(--ease-ui); }
-.dyn { font: italic 700 15px Georgia, 'Times New Roman', serif; fill: var(--mute); opacity: .55; transition: opacity .15s, fill .15s; }
-.dyn:first-of-type { font: 11px var(--mono); font-style: normal; }
-.dynOn { fill: var(--ink); opacity: 1; }
+/* the swell box: shutters in front of a flat of pipes */
+.swell { border-top: 1px solid var(--line); padding-top: 16px; }
+.box { display: block; width: min(420px, 100%); height: auto; cursor: ns-resize; touch-action: none; user-select: none; }
+.box:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.frame { fill: #fff; stroke: var(--ink); stroke-width: 1.2; }
+.pipe { fill: #fff; stroke: rgba(31, 63, 191, .55); stroke-width: 1; transition: fill .38s var(--ease-ui); }
+.pipe.lit { fill: rgba(31, 63, 191, .28); transition: fill .05s; }
+.mouth { stroke: rgba(31, 63, 191, .55); stroke-width: 1; }
+.slat {
+  fill: #FAFAF7; stroke: rgba(31, 63, 191, .6); stroke-width: .8;
+  transform-box: fill-box; transform-origin: center; transition: transform .22s var(--ease-ui);
+}
+.pivot { fill: var(--ink); }
+.swellRead { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font: 11px var(--mono); color: var(--ink); width: min(420px, 100%); }
+.hint { color: var(--mute); }
 
 .crate { min-width: 0; }
 .sleeves { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 18px 14px; }
@@ -50,7 +55,9 @@
 .sTitle { font: 500 14px/1.25 var(--sans); letter-spacing: -.015em; }
 .sMeta { font: 10px var(--mono); color: var(--mute); }
 .playing .sMeta { color: var(--red); }
-.credits { margin-top: 36px; font: 12px/1.6 var(--sans); color: var(--mute); }
+.how { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); }
+.how p { margin-top: 10px; font: 300 15px/1.6 var(--sans); color: var(--text); max-width: 60ch; }
+.credits { margin-top: 24px; font: 12px/1.6 var(--sans); color: var(--mute); }
 .credits a { color: inherit; }
 
 @media (max-width: 860px) {
@@ -59,5 +66,5 @@
   .sleeves { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .art, .pinInk, .pinMark { transition: none; }
+  .art, .slat, .pipe { transition: none; }
 }

@@ -6,7 +6,7 @@ vi.mock('next/image', () => ({ default: ({ alt }: { alt: string }) => <span role
 
 import { HYMNS } from '@/ui/hymns'
 import { piano } from '@/ui/piano'
-import { DYNAMICS, dynamic, sound } from '@/ui/sound'
+import { sound, swell } from '@/ui/sound'
 import { SLEEVES } from './sleeves'
 import { SongSchool } from './SongSchool'
 
@@ -32,23 +32,35 @@ describe('Song School', () => {
     expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1)
   })
 
-  it('sets how loud with the hairpin: arrows move a dynamic, Home is tacet', () => {
+  it('sets how loud with the swell box: arrows open and close the shutters, Home shuts it', () => {
     render(<SongSchool />)
-    const pin = screen.getByRole('slider', { name: 'Music volume' })
-    expect(pin).toHaveAttribute('aria-valuetext', 'silent')
-    fireEvent.keyDown(pin, { key: 'ArrowRight' })
+    const box = screen.getByRole('slider', { name: /music volume/i })
+    expect(box).toHaveAttribute('aria-valuetext', 'shut, silent')
+    fireEvent.keyDown(box, { key: 'ArrowUp' })
     expect(sound.enabled()).toBe(true)
-    expect(pin).toHaveAttribute('aria-valuetext', DYNAMICS[dynamic.level()].name)
-    fireEvent.keyDown(pin, { key: 'End' })
-    expect(pin).toHaveAttribute('aria-valuetext', 'forte')
-    fireEvent.keyDown(pin, { key: 'ArrowLeft' })
-    expect(pin).toHaveAttribute('aria-valuetext', 'mezzo-forte')
-    fireEvent.keyDown(pin, { key: 'Home' })
+    fireEvent.keyDown(box, { key: 'End' })
+    expect(box).toHaveAttribute('aria-valuetext', 'shutters 100% open')
+    fireEvent.keyDown(box, { key: 'PageDown' })
+    expect(box).toHaveAttribute('aria-valuetext', 'shutters 75% open')
+    fireEvent.keyDown(box, { key: 'Home' })
     expect(sound.enabled()).toBe(false)
-    expect(pin).toHaveAttribute('aria-valuetext', 'silent')
-    // the level is kept for when the sound comes back
+    expect(box).toHaveAttribute('aria-valuetext', 'shut, silent')
+    // where it was left is kept for when the sound comes back
     act(() => sound.set(true))
-    expect(pin).toHaveAttribute('aria-valuetext', 'mezzo-forte')
+    expect(swell.level()).toBe(0.75)
+    expect(box).toHaveAttribute('aria-valuetext', 'shutters 75% open')
+  })
+
+  it('a click opens a shut box to where it was left; dragging up opens it further', () => {
+    render(<SongSchool />)
+    const box = screen.getByRole('slider', { name: /music volume/i })
+    fireEvent.pointerDown(box, { clientX: 100, clientY: 100, pointerId: 1 })
+    fireEvent.pointerUp(box, { pointerId: 1 })
+    expect(box).toHaveAttribute('aria-valuetext', 'shutters 70% open')
+    fireEvent.pointerDown(box, { clientX: 100, clientY: 100, pointerId: 1 })
+    fireEvent.pointerMove(box, { clientX: 100, clientY: 76, pointerId: 1 })
+    fireEvent.pointerUp(box, { pointerId: 1 })
+    expect(box).toHaveAttribute('aria-valuetext', 'shutters 90% open')
   })
 
   it('drops and lifts the needle', () => {

@@ -17,49 +17,50 @@ export function output(ac: AudioContext): AudioNode {
   return (master = lim)
 }
 /**
- * How loud the music is, as a score would mark it. Index 0 is tacet (sound off); the rest scale the piano.
- * mf is the level the piano was designed at.
+ * How loud the music is, the way a cathedral organ does it: a swell box. The pipes sit behind shutters;
+ * opening them lets the sound out, louder and brighter together. 0 is shut (sound off), 1 wide open;
+ * the piano was designed at 0.7.
  */
-export const DYNAMICS = [
-  { mark: 'tacet', name: 'silent', gain: 0 },
-  { mark: 'pp', name: 'pianissimo', gain: 0.3 },
-  { mark: 'p', name: 'piano', gain: 0.5 },
-  { mark: 'mp', name: 'mezzo-piano', gain: 0.72 },
-  { mark: 'mf', name: 'mezzo-forte', gain: 1 },
-  { mark: 'f', name: 'forte', gain: 1.4 },
-] as const
-const DYN_KEY = 'pf.dyn'
-const DEFAULT_DYN = 4
+const SWELL_KEY = 'pf.swell'
+const DEFAULT_SWELL = 0.7
 let musicGain: GainNode | null = null
-/** the music's own volume, between the piano and the shared limiter */
+let musicTone: BiquadFilterNode | null = null
+const gainAt = (v: number) => (v <= 0.7 ? Math.pow(v / 0.7, 1.6) : 1 + ((v - 0.7) / 0.3) * 0.4)
+const cutoffAt = (v: number) => 600 * Math.pow(20, v) // muffled when nearly shut, open and bright at the top
+/** the music's own path: through the shutters (a low-pass) and its level, then the shared limiter */
 export function musicOut(ac: AudioContext): AudioNode {
-  if (musicGain) return musicGain
-  musicGain = ac.createGain()
-  musicGain.gain.value = DYNAMICS[dynamic.level()].gain
-  musicGain.connect(output(ac))
-  return musicGain
+  if (musicTone) return musicTone
+  const v = swell.level()
+  musicTone = ac.createBiquadFilter(); musicTone.type = 'lowpass'; musicTone.Q.value = 0.5; musicTone.frequency.value = cutoffAt(v)
+  musicGain = ac.createGain(); musicGain.gain.value = gainAt(v)
+  musicTone.connect(musicGain).connect(output(ac))
+  return musicTone
 }
-const dynListeners = new Set<(i: number) => void>()
-export const dynamic = {
-  /** the level the visitor set (1–5), kept even while the sound is off */
+const swellListeners = new Set<(v: number) => void>()
+export const swell = {
+  /** how far open the visitor left the shutters (kept while the sound is off) */
   level(): number {
-    try { const n = Number(localStorage.getItem(DYN_KEY)); return n >= 1 && n < DYNAMICS.length ? n : DEFAULT_DYN } catch { return DEFAULT_DYN }
+    try { const n = Number(localStorage.getItem(SWELL_KEY) ?? NaN); return n > 0 && n <= 1 ? n : DEFAULT_SWELL } catch { return DEFAULT_SWELL }
   },
-  /** what the control shows: tacet while the sound is off, else the level */
-  shown(): number { return sound.enabled() ? dynamic.level() : 0 },
-  /** set from a gesture: 0 switches the sound off; anything else sets the level and switches it on */
-  set(i: number) {
-    i = Math.max(0, Math.min(DYNAMICS.length - 1, Math.round(i)))
-    if (i === 0) { sound.set(false); dynListeners.forEach((l) => l(0)); return }
-    try { localStorage.setItem(DYN_KEY, String(i)) } catch {}
-    if (musicGain) musicGain.gain.setTargetAtTime(DYNAMICS[i].gain, musicGain.context.currentTime, 0.08)
+  /** what the box shows: shut while the sound is off */
+  shown(): number { return sound.enabled() ? swell.level() : 0 },
+  /** set from a gesture: shutting it switches the sound off, opening it switches it on */
+  set(v: number) {
+    v = Math.max(0, Math.min(1, v))
+    if (v < 0.04) { if (sound.enabled()) sound.set(false); swellListeners.forEach((l) => l(0)); return }
+    try { localStorage.setItem(SWELL_KEY, v.toFixed(3)) } catch {}
+    if (musicGain && musicTone) {
+      const t = musicGain.context.currentTime
+      musicGain.gain.setTargetAtTime(gainAt(v), t, 0.06)
+      musicTone.frequency.setTargetAtTime(cutoffAt(v), t, 0.06)
+    }
     if (!sound.enabled()) sound.set(true)
-    dynListeners.forEach((l) => l(i))
+    swellListeners.forEach((l) => l(v))
   },
-  subscribe(l: (i: number) => void) {
-    dynListeners.add(l)
-    const off = sound.subscribe(() => l(dynamic.shown()))
-    return () => { dynListeners.delete(l); off() }
+  subscribe(l: (v: number) => void) {
+    swellListeners.add(l)
+    const off = sound.subscribe(() => l(swell.shown()))
+    return () => { swellListeners.delete(l); off() }
   },
 }
 
