@@ -56,17 +56,18 @@ describe('piano', () => {
     expect(longestGap).toBeLessThan(12)
   })
 
-  it('plays the record put on at once, a few verses, then the next in the crate', () => {
+  it('plays the record put on at once and keeps playing it, remembered for next time', () => {
     sound.set(true)
     piano.start()
     vi.advanceTimersByTime(250)
-    piano.select(HYMNS[2].id)
     const heard: string[] = []
     const off = piano.onHymn((h) => heard.push(h.id))
-    for (let s = 0; s < 1800 && heard.length < 2; s += 0.25) { ac().currentTime = s; vi.advanceTimersByTime(250) }
+    piano.select(HYMNS[2].id)
+    for (let s = 0; s < 1800; s += 0.25) { ac().currentTime = s; vi.advanceTimersByTime(250) }
     off()
-    expect(piano.hymn().id === HYMNS[3].id || heard.includes(HYMNS[3].id)).toBe(true)
-    expect(heard[0]).toBe(HYMNS[2].id)
+    expect(heard).toEqual([HYMNS[2].id])
+    expect(piano.hymn().id).toBe(HYMNS[2].id)
+    expect(localStorage.getItem('pf.record')).toBe(HYMNS[2].id)
   })
 
   it('schedules notes on start and stops cleanly', () => {

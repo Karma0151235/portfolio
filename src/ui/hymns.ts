@@ -27,6 +27,14 @@ export type Hymn = {
   span: number
   pickup?: number
   colour: string
+  /**
+   * how the accompaniment moves, so each song keeps its own character on the one quiet piano:
+   * air: rolled chords, verses varied (the default) · chorale: held block chords, as a choir would sing
+   * lullaby: chords rocked out one note per beat · dance: a bass note, then light chords on the other beats
+   */
+  style?: 'air' | 'chorale' | 'lullaby' | 'dance'
+  /** one beat, in whole notes (a quarter by default; a dotted quarter for 6/8 and 9/8) */
+  beat?: number
 }
 
 export const HYMNS: Hymn[] = [
@@ -49,7 +57,7 @@ export const HYMNS: Hymn[] = [
     from: "c'",
     lily: `d2 d4 a'8 a4. a4 e4. f8 e4 d2. \\breathe r4 a' c d2 c4 a b g a2 d4 \\breathe
       d2 d4 c2 a4 a g f e2. \\breathe d2 a'4 g2 f4 e d c d2.`,
-    tonic: 2, minor: true, scale: [0, 2, 3, 5, 7, 9, 10], whole: 2.1, span: 0.75, colour: '#7a8a5a',
+    tonic: 2, minor: true, scale: [0, 2, 3, 5, 7, 9, 10], whole: 2.1, span: 0.75, colour: '#7a8a5a', style: 'lullaby',
   },
   {
     id: 'veni-emmanuel',
@@ -62,7 +70,7 @@ export const HYMNS: Hymn[] = [
       g2 a b b b a c b a g1. \\breathe
       d'2 d1 r2 b2 b1 r2 \\breathe
       b2 a c b a g a b g e g a fis e d e1.`,
-    tonic: 4, minor: true, whole: 1.6, span: 1, colour: '#5b3a8c',
+    tonic: 4, minor: true, whole: 1.6, span: 1, colour: '#5b3a8c', style: 'chorale',
   },
   {
     id: 'stille-nacht',
@@ -72,7 +80,7 @@ export const HYMNS: Hymn[] = [
     lily: `g8. a16 g8 e4. \\breathe g8. a16 g8 e4. \\breathe d'4 d8 b4. \\breathe c4 c8 g4. \\breathe
       a4 a8 c8. b16 a8 g8. a16 g8 e4. \\breathe a4 a8 c8. b16 a8 g8. a16 g8 e4. \\breathe
       d'4 d8 f8. d16 b8 c4. e4 r8 \\breathe c8. g16 e8 g8. f16 d8 c4.~ c4 r8`,
-    tonic: 0, minor: false, whole: 2.53, span: 0.375, colour: '#c9a227',
+    tonic: 0, minor: false, whole: 2.53, span: 0.375, colour: '#c9a227', style: 'lullaby', beat: 0.375,
   },
   {
     id: 'kings-of-orient',
@@ -83,7 +91,7 @@ export const HYMNS: Hymn[] = [
       g4 g8 a4 a8 b4 b8 d c b a b a g4 fis8 e4 r8 \\breathe
       fis4\\fermata a8 [[ g4 g8 g4 d8 g4 e8 g4 r8 ]]x2 \\breathe
       g4 g8 a4 b8 c4 b8 a4 b8 \\breathe g4 g8 g4 d8 g4 e8 g4.`,
-    tonic: 4, minor: true, whole: 2.67, span: 0.375, colour: '#c9a227',
+    tonic: 4, minor: true, whole: 2.67, span: 0.375, colour: '#c9a227', style: 'chorale',
   },
   {
     id: 'rockingham',
@@ -92,7 +100,7 @@ export const HYMNS: Hymn[] = [
     from: "c'",
     lily: `d2 fis g e d1 fis2 a1 b2 a1 \\breathe a2 d1 cis2 b1 a2 a g fis fis e \\breathe
       e a1 b2 cis1 a2 d fis, gis a1 \\breathe d,2 g1 fis2 e1 d2 d4 e fis2 e d1`,
-    tonic: 2, minor: false, whole: 1.5, span: 0.5, colour: '#5b3a8c',
+    tonic: 2, minor: false, whole: 1.5, span: 0.5, colour: '#5b3a8c', style: 'chorale',
   },
   {
     id: 'passion-chorale',
@@ -102,7 +110,7 @@ export const HYMNS: Hymn[] = [
     lily: `[[ a4 d c bes a g2 a4\\fermata e' f f e8 d e4 d2.\\fermata ]]x2
       f4 e8 d c4 d e f2 f4\\fermata c d c bes8 a bes4 a2.\\fermata
       f'4 e8 f g4 f e d2 e4\\fermata a, bes a g c a2.\\fermata`,
-    tonic: 2, minor: true, whole: 3.2, span: 0.5, pickup: 0.25, colour: '#8e1b1b',
+    tonic: 2, minor: true, whole: 3.2, span: 0.5, pickup: 0.25, colour: '#8e1b1b', style: 'chorale',
   },
   {
     id: 'lasst-uns-erfreuen',
@@ -112,7 +120,7 @@ export const HYMNS: Hymn[] = [
     lily: `c4 c8 d e c e f g2 c,4 c8 d e c e f g2 \\breathe c8 b a4 g c8 b a4 g\\fermata
       c c8 g g f e f g2 c4 c8 g g f e f g2 \\breathe f8 e d4 c f8 e d4 c \\breathe
       c'8 b a4 g c8 b a4 g f8 e d2. c2`,
-    tonic: 0, minor: false, whole: 2.4, span: 0.75, pickup: 0.25, colour: '#c9a227',
+    tonic: 0, minor: false, whole: 2.4, span: 0.75, pickup: 0.25, colour: '#c9a227', style: 'chorale',
   },
   {
     id: 'nun-bitten',
@@ -121,7 +129,7 @@ export const HYMNS: Hymn[] = [
     from: "c'",
     lily: `f1 g2 g f1 d2 c d e f1 \\breathe a2 c d c a f d e f1 \\breathe
       a2 a a g a1 f2 f g g a1 f \\breathe g2 g a1 f d g f2 e d1 c \\breathe d4. d8 e2 f\\breve`,
-    tonic: 5, minor: false, whole: 1.5, span: 1, colour: '#c0392b',
+    tonic: 5, minor: false, whole: 1.5, span: 1, colour: '#c0392b', style: 'chorale',
   },
   {
     id: 'lobe-den-herren',
@@ -130,7 +138,7 @@ export const HYMNS: Hymn[] = [
     from: "c''",
     lily: `[[ g4 g d' b4. a8 g4 fis e d e fis g a2. g2.\\fermata ]]x2
       d'4 d d e2.\\fermata b4. c8 d4 d4. c8 b4 a2.\\fermata d,4 e fis g a b a2. g2.\\fermata`,
-    tonic: 7, minor: false, whole: 2.2, span: 0.75, colour: '#2e7d4f',
+    tonic: 7, minor: false, whole: 2.2, span: 0.75, colour: '#2e7d4f', style: 'lullaby',
   },
   {
     id: 'nicaea',
@@ -139,10 +147,92 @@ export const HYMNS: Hymn[] = [
     from: "c'",
     lily: `d2 d fis fis a1 a b1 b2 b a1 fis \\breathe a2. a4 a2 a d1 cis2 a e a b2. a4 a\\breve \\breathe
       d,2 d fis fis a1 a b2. b4 b2 b a1 a \\breathe d1 a2 a b1 fis g2 e e2. d4 d\\breve`,
-    tonic: 2, minor: false, whole: 1.6, span: 1, colour: '#c9a227',
+    tonic: 2, minor: false, whole: 1.6, span: 1, colour: '#c9a227', style: 'chorale',
+  },
+  {
+    id: 'ode-to-joy',
+    title: 'Ode to Joy',
+    source: 'Wikipedia, "Ode to Joy", Beethoven\'s theme (Symphony No. 9, 1824) as engraved there',
+    from: "c'",
+    lily: `b'4 b c d d c b a g g a b b4. a8 a2 \\breathe b4 b c d d c b a g g a b a4. g8 g2 \\breathe
+      a4 a b g a b8 c b4 g a b8 c b4 a g a d, b'~ b b c d d c b a g g a b a4. g8 g2`,
+    tonic: 7, minor: false, whole: 2.2, span: 0.5, colour: '#3d6fa8',
+  },
+  {
+    id: 'auld-lang-syne',
+    title: 'Auld Lang Syne',
+    source: 'Wikipedia, "Auld Lang Syne", traditional Scots melody as engraved there',
+    from: "c'",
+    lily: `c4 f4. f8 f4 a4 g4. f8 g4 a4 f4. f8 a4 c4 d2. \\breathe d4 c4. a8 a4 f4 g4. f8 g4 a4 f4. d8 d4 c4 f2. \\breathe
+      d'4 c4. a8 a4 f4 g4. f8 g4 d'4 c4. a8 a4 c4 d2. \\breathe d4 c4. a8 a4 f4 g4. f8 g4 a4 f4. d8 d4 c4 f2.`,
+    tonic: 5, minor: false, whole: 2.6, span: 0.5, pickup: 0.25, colour: '#7a4b2a', style: 'air',
+  },
+  {
+    id: 'wiegenlied',
+    title: 'Wiegenlied',
+    source: 'Wikipedia, "Wiegenlied (Brahms)", melody as engraved there (Brahms, 1868)',
+    from: "g'",
+    lily: `g8 g bes4. g8 g4 bes r g8 bes es4 d4. c8 c4 bes \\breathe f8 g aes4 f f8 g aes4 r f8 aes d c bes4 d es r \\breathe
+      es,8 es es'2 c8 aes bes2 g8 es aes4 bes c bes2 \\breathe es,8 es es'2 c8 aes bes2 g8 es aes4 g f es2`,
+    tonic: 3, minor: false, whole: 2.6, span: 0.75, pickup: 0.25, colour: '#8a7fb5', style: 'lullaby',
+  },
+  {
+    id: 'skye-boat-song',
+    title: 'Skye Boat Song',
+    source: 'Wikipedia, "Skye Boat Song", melody as engraved there (Scottish air, 1884)',
+    from: "c'",
+    lily: `d8. e16 d8 g4 g16 g a8. b16 a8 d4. b8. a16 b8 e,4 e8 d4. r4. \\breathe
+      d8. e16 d8 g4 g8 a8. b16 a8 d4. b8. a16 b8 e,4 e8 g2. \\breathe
+      b8 g b b4. a8 e a a4. g8 e g g4 g8 e2. \\breathe b'8 g b b4. a8 e a a4. g8 e g g4 g8 e4. d4.`,
+    tonic: 7, minor: false, whole: 3.0, span: 0.75, colour: '#4a7a8c', style: 'lullaby', beat: 0.375,
+  },
+  {
+    id: 'korobeiniki',
+    title: 'Korobeiniki',
+    source: 'Wikipedia, "Korobeiniki", Russian folk melody as engraved there (1861)',
+    from: "a'",
+    lily: `e4. gis8 b4 gis8 e8 a4. c8 e4 d8 c8 b4. c8 d4 e4 c4 a4 a2 \\breathe
+      [[ f'4. g8 a4 g8 f8 e4. f8 e4 d8 c8 b4. c8 d4 e4 c4 a4 a2 ]]x2`,
+    tonic: 9, minor: true, whole: 2.0, span: 0.5, colour: '#b5462f', style: 'dance',
+  },
+  {
+    id: 'bring-a-torch',
+    title: 'Bring a Torch',
+    source: 'Wikipedia, "Bring a Torch, Jeanette, Isabella", soprano as engraved there (Provençal, 17th century)',
+    from: "c''",
+    lily: `d4 g,8 g fis g a b c b4 a8 d4 g,8 g fis g a b a g4 r8 \\breathe
+      d'4 d8 d c b b a g g4 fis8 e fis g d4 d8 c'4 c8 b4 a8 g4 r8 a4 r8 \\breathe
+      b c b a4 d8 b4 a8 g4 r8 a4 r8 b c b a4 d8 g,4.~ g8 r4`,
+    tonic: 7, minor: false, whole: 2.4, span: 0.375, colour: '#c47a2c', style: 'dance', beat: 0.125,
+  },
+  {
+    id: 'in-dulci-jubilo',
+    title: 'In dulci jubilo',
+    source: 'Wikipedia, "In dulci jubilo", soprano of Bach\'s setting (BWV 368) as engraved there',
+    from: "c'",
+    lily: `f4 [[ f2 f4 a2 bes4 c2 d4 c2. ]]x2 \\breathe [[ c2 d4 c2 bes4 a4. bes8 a g f2 f4 g2 g4 a2 g4 f2 g4 a2. ]]x2 \\breathe
+      d,2 d4 e2 e4 f8 e f g a bes c2. a2 a4 g2 g4 f2.~ f2`,
+    tonic: 5, minor: false, whole: 2.3, span: 0.75, pickup: 0.25, colour: '#c9a227', style: 'chorale',
+  },
+  {
+    id: 'new-britain',
+    title: 'Amazing Grace',
+    source: 'Wikipedia, "Amazing Grace", tune New Britain (1829) as engraved there',
+    from: "c'",
+    lily: `d4 g2 b8 g b2 a4 g2 e4 d2 d4 g2 b8 g b2 a4 d2 \\breathe b4 d4. b8 d b g2 d4 e4. g8 g e d2 d4 g2 b8 g b2 a4 g2.`,
+    tonic: 7, minor: false, whole: 2.5, span: 0.75, pickup: 0.25, colour: '#5b6d8c', style: 'chorale',
+  },
+  {
+    id: 'antioch',
+    title: 'Joy to the World',
+    source: 'Wikipedia, "Joy to the World", soprano as engraved there (Mason, 1839)',
+    from: "c''",
+    lily: `d4 cis8. b16 a4. g8 fis4 e d4. \\breathe a'8 b4. b8 cis4. cis8 d2~ d4. \\breathe
+      [[ d8 d cis b a a8. g16 fis8 ]]x2 fis8 fis fis fis fis16 g a4. g16 fis e8 e e e16 fis g4. \\breathe
+      fis16 e fis8 d'4 b8 a8. g16 fis8 g fis4 e d2`,
+    tonic: 2, minor: false, whole: 2.2, span: 0.5, colour: '#c0392b', style: 'air',
   },
 ]
-
 /* ---------- LilyPond, the small part of it these scores use ---------- */
 
 const STEP: Record<string, number> = { c: 0, d: 1, e: 2, f: 3, g: 4, a: 5, b: 6 }
@@ -263,6 +353,8 @@ export function arrangeVerse(h: Hymn, verse: number, rand: () => number = Math.r
   const notes = parseLily(h.lily, h.from)
   const chords = harmonise(h, notes)
   const { at, total } = clock(h, notes)
+  const style = h.style ?? 'air'
+  if (style !== 'air') return patterned(h, notes, chords, at, total, rand)
   const lift = verse % 3 === 2 ? 12 : 0
   const events: Event[] = []
   for (const n of notes) {
@@ -289,4 +381,45 @@ export function arrangeVerse(h: Hymn, verse: number, rand: () => number = Math.r
   const tail = total + 0.4
   ;[up(h.tonic, 36), up(h.tonic + 7, 43), up(h.minor ? h.tonic + 3 : h.tonic + 4, 52)].forEach((m, k) => events.push({ midi: m, t: tail + k * 0.08, vel: 0.2 - k * 0.03, len: 3.5 }))
   return { events: events.sort((a, b) => a.t - b.t), length: tail + 2.6 }
+}
+
+/** chorale, lullaby and dance: the tune as written over an accompaniment that moves the way the song does */
+function patterned(h: Hymn, notes: Note[], chords: Chord[], at: (w: number) => number, total: number, rand: () => number) {
+  const style = h.style!, beat = h.beat ?? 0.25
+  const events: Event[] = []
+  const detached = style === 'dance' ? 0.7 : 1
+  for (const n of notes) {
+    if (n.midi === null) continue
+    const len = Math.max(0.25, n.dur * h.whole * detached * (n.breath ? 1.3 : 1) + (style === 'dance' ? 0.04 : 0.15))
+    events.push({ midi: n.midi, t: at(n.at) + (rand() - 0.5) * 0.015, vel: 0.46 + rand() * 0.04, len, melody: true })
+  }
+  chords.forEach((c, i) => {
+    const t0 = at(c.at), end = chords[i + 1]?.at ?? c.at + h.span
+    const melodyHere = notes.find((n) => n.midi !== null && n.at <= c.at + 1e-6 && n.at + n.dur > c.at)?.midi ?? 64
+    const bass = up(c.root, 36), ceil = melodyHere - 2
+    const upper = [up(c.fifth, bass + 1), up(c.third, bass + 12), up(c.root, bass + 19)].filter((m) => m < ceil)
+    if (style === 'chorale') {
+      // all together, held to the next change: a quiet choir under the tune
+      ;[bass, ...upper].forEach((m, k) => events.push({ midi: m, t: t0, vel: 0.2 - k * 0.02, len: at(end) - t0 + 0.25 }))
+      return
+    }
+    // the beats inside this chord
+    const beats: number[] = []
+    for (let b = c.at; b < end - 1e-6; b += beat) beats.push(b)
+    beats.forEach((b, k) => {
+      const t = at(b)
+      if (k === 0) { events.push({ midi: bass, t, vel: 0.24, len: style === 'dance' ? beat * h.whole * 0.9 : at(end) - t + 0.4 }); return }
+      if (style === 'lullaby') {
+        // rocking: one chord note a beat, up and back
+        const m = upper[(k - 1) % Math.max(1, upper.length)]
+        if (m !== undefined) events.push({ midi: m, t, vel: 0.15, len: at(end) - t + 0.3 })
+      } else {
+        // dance: a light, short chord on the off-beats
+        upper.slice(0, 2).forEach((m, j) => events.push({ midi: m, t: t + j * 0.01, vel: 0.13, len: beat * h.whole * 0.55 }))
+      }
+    })
+  })
+  const tail = total + 0.4
+  ;[up(h.tonic, 36), up(h.tonic + 7, 43), up(h.minor ? h.tonic + 3 : h.tonic + 4, 52)].forEach((m, k) => events.push({ midi: m, t: tail + k * (style === 'chorale' ? 0 : 0.08), vel: 0.2 - k * 0.03, len: 3 }))
+  return { events: events.sort((a, b) => a.t - b.t), length: tail + 2.4 }
 }

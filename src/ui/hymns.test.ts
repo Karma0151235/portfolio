@@ -24,6 +24,15 @@ describe('every tune opens as it should', () => {
     'londonderry-air': 'D4 Eb4 F4 G4 F4 G4 C5 Bb4 G4 F4 Eb4 C4', // Oh Danny boy, the pipes, the pipes are calling
     'scarborough-fair': 'D4 D4 A4 A4 A4 E4 F4 E4 D4', // Are you going to Scarborough Fair
     'veni-emmanuel': 'E4 G4 B4 B4 B4 A4 C5 B4', // O come, O come, Emmanuel
+    'ode-to-joy': 'B4 B4 C5 D5 D5 C5 B4 A4 G4 G4 A4 B4 B4 A4 A4',
+    'auld-lang-syne': 'C4 F4 F4 F4 A4 G4 F4 G4 A4 F4 F4 A4 C5 D5', // Should auld acquaintance be forgot
+    'wiegenlied': 'G4 G4 Bb4 G4 G4 Bb4 G4 Bb4 Eb5 D5 C5 C5 Bb4', // Lullaby, and good night
+    'skye-boat-song': 'D4 E4 D4 G4 G4 G4 A4 B4 A4 D5', // Speed, bonnie boat, like a bird on the wing
+    'korobeiniki': 'E4 Ab4 B4 Ab4 E4 A4 C5 E5 D5 C5',
+    'bring-a-torch': 'D5 G4 G4 F#4 G4 A4 B4 C5 B4 A4', // Bring a torch, Jeanette, Isabella
+    'in-dulci-jubilo': 'F4 F4 F4 A4 Bb4 C5 D5 C5 F4 F4 A4 Bb4 C5 D5 C5',
+    'new-britain': 'D4 G4 B4 G4 B4 A4 G4 E4 D4', // Amazing grace, how sweet the sound
+    'antioch': 'D5 C#5 B4 A4 G4 F#4 E4 D4 A4 B4 B4 C#5 C#5 D5', // Joy to the world, the Lord is come
     'stille-nacht': 'G4 A4 G4 E4 G4 A4 G4 E4 D5 D5 B4', // Silent night, holy night, all is calm
     'kings-of-orient': 'B4 A4 G4 E4 F#4 G4 F#4 E4', // We three kings of Orient are
     'rockingham': 'D4 F#4 G4 E4 D4 F#4 A4 B4 A4', // When I survey the wondrous cross

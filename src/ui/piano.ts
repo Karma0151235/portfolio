@@ -54,8 +54,11 @@ let bus: GainNode | null = null
 let parts: AudioScheduledSourceNode[] = []
 let timer: ReturnType<typeof setInterval> | undefined
 /** the record on the platter, and how many of its verses have been booked */
-let track = 0, played = 0
-let nowPlaying: Hymn = HYMNS[0]
+const RECORD_KEY = 'pf.record'
+/** the record left on the platter last visit, or the first (a folk air) */
+const saved = () => { try { return Math.max(0, HYMNS.findIndex((h) => h.id === localStorage.getItem(RECORD_KEY))) } catch { return 0 } }
+let track = typeof window === 'undefined' ? 0 : saved(), played = 0
+let nowPlaying: Hymn = HYMNS[track]
 /** the booked-but-unplayed events of the verse in hand, absolute times */
 let queue: (NoteEvent & { t: number })[] = []
 let verseEnd = 0
@@ -66,10 +69,11 @@ export const piano = {
   playing: () => !!timer,
   /** the hymn now playing (or next to play) */
   hymn: () => nowPlaying,
-  /** put a record on: it starts at once (what was ringing dies away under it), then the crate carries on from there */
+  /** put a record on: it starts at once (what was ringing dies away under it) and stays on, remembered between visits */
   select(id: string) {
     const i = HYMNS.findIndex((h) => h.id === id)
     if (i < 0) return
+    try { localStorage.setItem(RECORD_KEY, id) } catch {}
     track = i; played = 0; queue = []
     nowPlaying = HYMNS[i]
     if (ctxNow() !== null) verseEnd = ctxNow()! + 0.35
@@ -109,9 +113,9 @@ export const piano = {
         const t0 = verseEnd
         queue = events.map((e) => ({ midi: e.midi, at: 0, vel: e.vel, len: e.len, melody: e.melody, t: t0 + e.t }))
         verseEnd = t0 + length
-        if (h !== nowPlaying || played === 0) { nowPlaying = h; hymnListeners.forEach((l) => l(h)) }
-        // a few verses, then the next record in the crate, round and round
-        if (++played >= VERSES) { played = 0; track = (track + 1) % HYMNS.length }
+        if (h !== nowPlaying) { nowPlaying = h; hymnListeners.forEach((l) => l(h)) }
+        // the same record, verse after verse, until someone changes it in the Song School
+        played = (played + 1) % VERSES
       }
       while (queue.length && queue[0].t < now + LOOKAHEAD) {
         const e = queue.shift()!

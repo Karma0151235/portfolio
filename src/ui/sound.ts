@@ -17,7 +17,7 @@ export function output(ac: AudioContext): AudioNode {
   return (master = lim)
 }
 /** how loud the click notes are, relative to their design levels */
-const NOTE_GAIN = 2.8
+const NOTE_GAIN = 2.2
 /** the shared context if a gesture has created it yet, without creating one */
 export const existingAudio = () => ctx
 /**
