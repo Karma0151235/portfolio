@@ -8,6 +8,7 @@ import { SoundToggle } from '@/ui/SoundToggle'
 import { useReducedMotion } from '@/ui/useReducedMotion'
 import { PlanFallback } from './PlanFallback'
 import { ROOMS, type RoomId } from './plan'
+import { klTime, skyAt, type Sky } from './sky'
 import styles from './home.module.css'
 
 const Model = dynamic(() => import('./Model'), { ssr: false })
@@ -22,12 +23,25 @@ function readFrom(): RoomId | null {
   return fromCache
 }
 
+/** the sky over Kuala Lumpur, recomputed each half minute; ?sky=21:30 previews another time of day */
+let preview: string | null | undefined
+let skyCache: { key: string; sky: Sky } | null = null
+function skyNow(): Sky {
+  if (preview === undefined) preview = new URLSearchParams(window.location.search).get('sky')
+  const d = (preview && klTime(preview)) || new Date()
+  const key = d.toISOString().slice(0, 16)
+  if (skyCache?.key !== key) skyCache = { key, sky: skyAt(d) }
+  return skyCache.sky
+}
+const everyHalfMinute = (cb: () => void) => { const t = setInterval(cb, 30_000); return () => clearInterval(t) }
+
 export function Home() {
   const reduced = useReducedMotion()
   const glOk = useSyncExternalStore(subscribeNever, webGLSnapshot, webGLServerSnapshot)
   const [failed, setFailed] = useState(false)
   const gl = failed ? false : glOk
   const from = useSyncExternalStore(subscribeNever, readFrom, () => null)
+  const sky = useSyncExternalStore(everyHalfMinute, skyNow, () => null)
   const [flying, setFlying] = useState(false)
   const enter = useRef<((id: RoomId) => boolean) | null>(null)
 
@@ -42,8 +56,8 @@ export function Home() {
   }
 
   return (
-    <main id="main" className={`${styles.home} ${flying ? styles.flying : ''}`}>
-      {gl === true && <Model reduced={reduced} from={from} onFlying={setFlying} bindEnter={(fn) => { enter.current = fn }} onFail={() => { enter.current = null; setFailed(true) }} />}
+    <main id="main" className={`${styles.home} ${flying ? styles.flying : ''}`} data-sky={!sky ? 'day' : sky.night ? 'night' : sky.warm > 0.35 ? 'golden' : 'day'}>
+      {gl === true && <Model reduced={reduced} sky={sky} from={from} onFlying={setFlying} bindEnter={(fn) => { enter.current = fn }} onFail={() => { enter.current = null; setFailed(true) }} />}
       {gl === false && <div className={styles.fallbackWrap}><PlanFallback /></div>}
       <div className={styles.copy}>
         <div className="eyebrow">{site.name} · Kuala Lumpur</div>
@@ -56,7 +70,12 @@ export function Home() {
         ))}
       </nav>
       <div className={styles.corner}><SoundToggle /></div>
-      {gl && <div className={styles.cap}>MODEL 1:500 · CARD &amp; INK<br />drag to turn · click a room to enter · ⌘K</div>}
+      {gl && (
+        <div className={styles.cap}>
+          {sky ? <>{sky.night ? 'NIGHT' : 'SUN'} OVER KUALA LUMPUR · {sky.clock}{sky.night ? ' · BLUEPRINT' : ''}<br /></> : null}
+          MODEL 1:500 · CARD &amp; INK<br />drag to turn · click a room to enter · ⌘K
+        </div>
+      )}
     </main>
   )
 }

@@ -2,13 +2,14 @@
 import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  CylinderGeometry, DirectionalLight, EdgesGeometry, ExtrudeGeometry, Group, HemisphereLight, LineBasicMaterial, LineSegments,
+  Color, CylinderGeometry, DirectionalLight, EdgesGeometry, ExtrudeGeometry, Group, HemisphereLight, LineBasicMaterial, LineSegments,
   Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, OrthographicCamera, PCFSoftShadowMap, PlaneGeometry, Raycaster, Scene,
   ShadowMaterial, ShapeGeometry, Vector2, Vector3, WebGLRenderer, type BufferGeometry,
 } from 'three'
 import { INK } from '@/styles/tokens'
 import { sound } from '@/ui/sound'
 import { CONTEXT_WALLS, columns, outlineShape, ROOMS, roomBBox, roomCenter, W, type Room, type RoomId } from './plan'
+import type { Sky } from './sky'
 import { useRoomFlight } from './useRoomFlight'
 import styles from './home.module.css'
 
@@ -26,6 +27,8 @@ const flat = (g: BufferGeometry) => { g.rotateX(-Math.PI / 2); return g }
 
 type Props = {
   reduced: boolean
+  /** the sun over Kuala Lumpur, now (null before the page knows the time: plain daylight) */
+  sky: Sky | null
   /** room we just came back from: start inside it and climb out */
   from: RoomId | null
   onFlying(on: boolean): void
@@ -35,7 +38,20 @@ type Props = {
   onFail(): void
 }
 
-export default function Model({ reduced, from, onFlying, bindEnter, onFail }: Props) {
+/** the light for a sky: the sun's direction in the plan's frame (east +x, north -z), colours and levels */
+const MOON = { alt: 0.8, az: 3.7 }
+const C = {
+  card: new Color(0xfdfdfe), cardNight: new Color(0x2b4698),
+  ink: new Color(INK), inkNight: new Color(0xe2e9ff),
+  sun: new Color(0xffffff), gold: new Color(0xffbd7a), moon: new Color(0x9fb4ff),
+  sky: new Color(0xffffff), skyNight: new Color(0xc4d0ff), ground: new Color(0xdfe4f2), groundNight: new Color(0x1d3277),
+}
+const dirOf = (alt: number, az: number, out: Vector3) => out.set(Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt))
+const DEFAULT_DIR = new Vector3(-60, 120, 70).normalize()
+
+export default function Model({ reduced, sky, from, onFlying, bindEnter, onFail }: Props) {
+  const skyRef = useRef(sky)
+  useEffect(() => { skyRef.current = sky }, [sky])
   const host = useRef<HTMLDivElement>(null)
   const floorEl = useRef<HTMLDivElement>(null)
   const labels = useRef<(HTMLDivElement | null)[]>([])
@@ -52,20 +68,47 @@ export default function Model({ reduced, from, onFlying, bindEnter, onFail }: Pr
 
     const scene = new Scene()
     const cam = new OrthographicCamera(-1, 1, 1, -1, -500, 1000)
-    scene.add(new HemisphereLight(0xffffff, 0xdfe4f2, 2.2))
+    const hemi = new HemisphereLight(0xffffff, 0xdfe4f2, 2.2); scene.add(hemi)
     const sun = new DirectionalLight(0xffffff, 1.6); sun.position.set(-60, 120, 70); sun.castShadow = true
     Object.assign(sun.shadow.camera, { left: -90, right: 90, top: 90, bottom: -90, near: 1, far: 400 })
-    sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; sun.shadow.bias = -0.0005; scene.add(sun)
-    const ground = new Mesh(new PlaneGeometry(400, 400), new ShadowMaterial({ opacity: 0.07 }))
+    sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; sun.shadow.bias = -0.0005
+    const shade = new ShadowMaterial({ opacity: 0.07 })
+    const ground = new Mesh(new PlaneGeometry(400, 400), shade)
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground)
 
     const pivot = new Group(); scene.add(pivot)
+    // the sun belongs to the building's site, so it turns with the model: its shadows fall where they really would
+    pivot.add(sun, sun.target)
     const narrow = () => el.clientWidth < 760
     const modelX = () => (narrow() ? 0 : 28)
     pivot.position.x = modelX()
 
     const cardMat = new MeshLambertMaterial({ color: 0xfdfdfe })
-    const lineMat = (o: number) => new LineBasicMaterial({ color: INK, transparent: true, opacity: o })
+    const inks: LineBasicMaterial[] = []
+    const lineMat = (o: number) => { const m = new LineBasicMaterial({ color: INK, transparent: true, opacity: o }); inks.push(m); return m }
+    // the light now, eased towards the sky's (snapped on the first frame)
+    const light = { day: 1, warm: 0, dir: DEFAULT_DIR.clone(), ready: false }
+    const want = new Vector3(), moonDir = dirOf(MOON.alt, MOON.az, new Vector3()), tint = new Color()
+    const relight = () => {
+      const s = skyRef.current
+      const day = s ? s.day : 1, warm = s ? s.warm : 0
+      if (s) {
+        // a sun low on the horizon would throw shadows off the page: hold it at least ~17 degrees up
+        dirOf(Math.max(s.alt, 0.3), s.az, want).lerp(moonDir, 1 - day).normalize()
+      } else want.copy(DEFAULT_DIR)
+      const k = light.ready && !reduced ? 0.03 : 1
+      light.ready = true
+      light.day += (day - light.day) * k; light.warm += (warm - light.warm) * k; light.dir.lerp(want, k).normalize()
+      const d = light.day
+      sun.position.copy(light.dir).multiplyScalar(160)
+      sun.intensity = 0.75 + 0.85 * d
+      sun.color.copy(C.moon).lerp(tint.copy(C.sun).lerp(C.gold, light.warm), d)
+      hemi.intensity = 1.25 + 0.95 * d
+      hemi.color.copy(C.skyNight).lerp(C.sky, d); hemi.groundColor.copy(C.groundNight).lerp(C.ground, d)
+      cardMat.color.copy(C.cardNight).lerp(C.card, d)
+      tint.copy(C.inkNight).lerp(C.ink, d); for (const m of inks) m.color.copy(tint)
+      shade.opacity = 0.07 + 0.1 * (1 - d)
+    }
 
     // context: aisles, cloister, columns
     const ctx = new Group(); pivot.add(ctx)
@@ -253,7 +296,7 @@ export default function Model({ reduced, from, onFlying, bindEnter, onFail }: Pr
         lbl.style.transform = `translate(${((tmp.x + 1) / 2) * el.clientWidth}px, ${((1 - tmp.y) / 2) * el.clientHeight}px) translate(-50%, -100%)`
         lbl.style.opacity = String(mode === 'intro' ? 0 : L.r.hidden ? Math.max(0, Math.min(1, L.hov.x)) : 0.9)
       })
-      placeCam(); renderer.render(scene, cam)
+      relight(); placeCam(); renderer.render(scene, cam)
     }
     loop()
 

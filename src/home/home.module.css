@@ -1,4 +1,4 @@
-.home { position: fixed; inset: 0; background: var(--paper-home); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.home { position: fixed; inset: 0; background: var(--paper-home); color: var(--text); transition: background-color 2.4s var(--ease-ui), color 2.4s var(--ease-ui); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
 .gl { position: absolute; inset: 0; cursor: grab; }
 .gl canvas { display: block; }
 .grabbing { cursor: grabbing; }
@@ -30,3 +30,16 @@
 .fbHidden text { opacity: .4; }
 
 @media (max-width: 640px) { .cap { display: none; } .copy h1 { font-size: 32px; } }
+
+/* the sky over Kuala Lumpur: warm paper at golden hour, a blueprint at night */
+.home[data-sky='golden'] { --paper-home: #F8F2EA; }
+.home[data-sky='night'] {
+  --paper-home: #17307A; --text: #F3F6FF; --mute: #B9C5EC; --ink: #DDE5FF; --line: rgba(221, 229, 255, .2);
+  /* a blueprint's grid, faint */
+  background-image: linear-gradient(rgba(221, 229, 255, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(221, 229, 255, .05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.home[data-sky='night'] .nav a:hover { background: rgba(221, 229, 255, .1); }
+.home[data-sky='night'] .cap { opacity: .8; }
+.home[data-sky='night'] .fbRoom path, .home[data-sky='night'] .fbRoom rect, .home[data-sky='night'] .fbRoom circle { fill: #2B4698; }
+@media (prefers-reduced-motion: reduce) { .home { transition: none; } }
