@@ -1,6 +1,6 @@
 .room { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; margin-top: 48px; align-items: start; }
 .stage { position: sticky; top: 72px; display: grid; gap: 18px; }
-.deck { width: 100%; aspect-ratio: 4 / 3; touch-action: manipulation; }
+.deck { width: 100%; aspect-ratio: 4 / 3; touch-action: pan-y; }
 .deck canvas { display: block; }
 
 /* no WebGL: a flat record, still turning with the music */
@@ -21,21 +21,15 @@
 .play:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) { .play:hover { background: rgba(31, 63, 191, .06); } }
 
-/* the swell box: shutters in front of a flat of pipes */
-.swell { border-top: 1px solid var(--line); padding-top: 16px; }
-.box { display: block; width: min(420px, 100%); height: auto; cursor: ns-resize; touch-action: none; user-select: none; }
-.box:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-.frame { fill: #fff; stroke: var(--ink); stroke-width: 1.2; }
-.pipe { fill: #fff; stroke: rgba(31, 63, 191, .55); stroke-width: 1; transition: fill .38s var(--ease-ui); }
-.pipe.lit { fill: rgba(31, 63, 191, .28); transition: fill .05s; }
-.mouth { stroke: rgba(31, 63, 191, .55); stroke-width: 1; }
-.slat {
-  fill: #FAFAF7; stroke: rgba(31, 63, 191, .6); stroke-width: .8;
-  transform-box: fill-box; transform-origin: center; transition: transform .22s var(--ease-ui);
+/* the lid's reading under the deck: also the keyboard control */
+.lid {
+  display: grid; grid-template-columns: 64px auto 1fr; align-items: center; gap: 12px; margin-top: -8px;
+  font: 11px var(--mono); color: var(--ink); border-radius: 4px; padding: 4px 0;
 }
-.pivot { fill: var(--ink); }
-.swellRead { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font: 11px var(--mono); color: var(--ink); width: min(420px, 100%); }
-.hint { color: var(--mute); }
+.lid:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.lidBar { display: block; height: 2px; background: var(--line); overflow: hidden; }
+.lidBar span { display: block; height: 100%; background: var(--ink); transform-origin: left; transition: transform .2s var(--ease-ui); }
+.hint { color: var(--mute); text-align: right; }
 
 .crate { min-width: 0; }
 .sleeves { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 18px 14px; }
@@ -66,5 +60,5 @@
   .sleeves { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .art, .slat, .pipe { transition: none; }
+  .art, .lidBar span { transition: none; }
 }

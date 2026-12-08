@@ -6,7 +6,7 @@ vi.mock('next/image', () => ({ default: ({ alt }: { alt: string }) => <span role
 
 import { HYMNS } from '@/ui/hymns'
 import { piano } from '@/ui/piano'
-import { sound, swell } from '@/ui/sound'
+import { lid, sound } from '@/ui/sound'
 import { SLEEVES } from './sleeves'
 import { SongSchool } from './SongSchool'
 
@@ -32,35 +32,23 @@ describe('Song School', () => {
     expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1)
   })
 
-  it('sets how loud with the swell box: arrows open and close the shutters, Home shuts it', () => {
+  it('sets how loud with the lid: arrows lift and lower it, Home closes it', () => {
     render(<SongSchool />)
-    const box = screen.getByRole('slider', { name: /music volume/i })
-    expect(box).toHaveAttribute('aria-valuetext', 'shut, silent')
-    fireEvent.keyDown(box, { key: 'ArrowUp' })
+    const ctl = screen.getByRole('slider', { name: /music volume/i })
+    expect(ctl).toHaveAttribute('aria-valuetext', 'lid closed, silent')
+    fireEvent.keyDown(ctl, { key: 'ArrowUp' })
     expect(sound.enabled()).toBe(true)
-    fireEvent.keyDown(box, { key: 'End' })
-    expect(box).toHaveAttribute('aria-valuetext', 'shutters 100% open')
-    fireEvent.keyDown(box, { key: 'PageDown' })
-    expect(box).toHaveAttribute('aria-valuetext', 'shutters 75% open')
-    fireEvent.keyDown(box, { key: 'Home' })
+    fireEvent.keyDown(ctl, { key: 'End' })
+    expect(ctl).toHaveAttribute('aria-valuetext', 'lid 100% open')
+    fireEvent.keyDown(ctl, { key: 'PageDown' })
+    expect(ctl).toHaveAttribute('aria-valuetext', 'lid 75% open')
+    fireEvent.keyDown(ctl, { key: 'Home' })
     expect(sound.enabled()).toBe(false)
-    expect(box).toHaveAttribute('aria-valuetext', 'shut, silent')
+    expect(ctl).toHaveAttribute('aria-valuetext', 'lid closed, silent')
     // where it was left is kept for when the sound comes back
     act(() => sound.set(true))
-    expect(swell.level()).toBe(0.75)
-    expect(box).toHaveAttribute('aria-valuetext', 'shutters 75% open')
-  })
-
-  it('a click opens a shut box to where it was left; dragging up opens it further', () => {
-    render(<SongSchool />)
-    const box = screen.getByRole('slider', { name: /music volume/i })
-    fireEvent.pointerDown(box, { clientX: 100, clientY: 100, pointerId: 1 })
-    fireEvent.pointerUp(box, { pointerId: 1 })
-    expect(box).toHaveAttribute('aria-valuetext', 'shutters 70% open')
-    fireEvent.pointerDown(box, { clientX: 100, clientY: 100, pointerId: 1 })
-    fireEvent.pointerMove(box, { clientX: 100, clientY: 76, pointerId: 1 })
-    fireEvent.pointerUp(box, { pointerId: 1 })
-    expect(box).toHaveAttribute('aria-valuetext', 'shutters 90% open')
+    expect(lid.level()).toBe(0.75)
+    expect(ctl).toHaveAttribute('aria-valuetext', 'lid 75% open')
   })
 
   it('drops and lifts the needle', () => {

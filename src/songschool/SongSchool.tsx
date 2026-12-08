@@ -5,7 +5,7 @@ import { useCallback, useState, useSyncExternalStore } from 'react'
 import { HYMNS, type Hymn } from '@/ui/hymns'
 import { piano } from '@/ui/piano'
 import { sound, unlockAudio } from '@/ui/sound'
-import { Swell } from './Swell'
+import { LidReadout } from './LidReadout'
 import { SLEEVES } from './sleeves'
 import styles from './songschool.module.css'
 
@@ -39,6 +39,7 @@ export function SongSchool() {
         {flat
           ? <div className={styles.flat} aria-hidden="true">{sleeve && <Image src={sleeve.img} alt="" className={styles.flatLabel} sizes="140px" />}</div>
           : <Turntable reduced={reduced} labels={LABELS} onFail={onFail} />}
+        <LidReadout />
         <div className={styles.now} aria-live="polite">
           <span className="eyebrow">{on ? 'on the platter' : 'on the platter · stopped'}</span>
           <span className={styles.nowTitle}>{now.title}</span>
@@ -46,7 +47,6 @@ export function SongSchool() {
             {on ? 'lift the needle' : 'drop the needle'}
           </button>
         </div>
-        <Swell />
       </section>
 
       <section className={styles.crate} aria-label="Records">

@@ -17,50 +17,50 @@ export function output(ac: AudioContext): AudioNode {
   return (master = lim)
 }
 /**
- * How loud the music is, the way a cathedral organ does it: a swell box. The pipes sit behind shutters;
- * opening them lets the sound out, louder and brighter together. 0 is shut (sound off), 1 wide open;
+ * How loud the music is, the way a record player does it: its dust cover. Closed, the record is muffled; lift
+ * the lid and the sound comes out, louder and brighter together. 0 is closed (sound off), 1 wide open;
  * the piano was designed at 0.7.
  */
-const SWELL_KEY = 'pf.swell'
-const DEFAULT_SWELL = 0.7
+const LID_KEY = 'pf.lid'
+const DEFAULT_LID = 0.7
 let musicGain: GainNode | null = null
 let musicTone: BiquadFilterNode | null = null
 const gainAt = (v: number) => (v <= 0.7 ? Math.pow(v / 0.7, 1.6) : 1 + ((v - 0.7) / 0.3) * 0.4)
-const cutoffAt = (v: number) => 600 * Math.pow(20, v) // muffled when nearly shut, open and bright at the top
-/** the music's own path: through the shutters (a low-pass) and its level, then the shared limiter */
+const cutoffAt = (v: number) => 600 * Math.pow(20, v) // muffled when nearly closed, open and bright at the top
+/** the music's own path: under the lid (a low-pass) and its level, then the shared limiter */
 export function musicOut(ac: AudioContext): AudioNode {
   if (musicTone) return musicTone
-  const v = swell.level()
+  const v = lid.level()
   musicTone = ac.createBiquadFilter(); musicTone.type = 'lowpass'; musicTone.Q.value = 0.5; musicTone.frequency.value = cutoffAt(v)
   musicGain = ac.createGain(); musicGain.gain.value = gainAt(v)
   musicTone.connect(musicGain).connect(output(ac))
   return musicTone
 }
-const swellListeners = new Set<(v: number) => void>()
-export const swell = {
-  /** how far open the visitor left the shutters (kept while the sound is off) */
+const lidListeners = new Set<(v: number) => void>()
+export const lid = {
+  /** how far open the visitor left the lid (kept while the sound is off) */
   level(): number {
-    try { const n = Number(localStorage.getItem(SWELL_KEY) ?? NaN); return n > 0 && n <= 1 ? n : DEFAULT_SWELL } catch { return DEFAULT_SWELL }
+    try { const n = Number(localStorage.getItem(LID_KEY) ?? NaN); return n > 0 && n <= 1 ? n : DEFAULT_LID } catch { return DEFAULT_LID }
   },
-  /** what the box shows: shut while the sound is off */
-  shown(): number { return sound.enabled() ? swell.level() : 0 },
-  /** set from a gesture: shutting it switches the sound off, opening it switches it on */
+  /** where the lid stands: closed while the sound is off */
+  shown(): number { return sound.enabled() ? lid.level() : 0 },
+  /** set from a gesture: closing it switches the sound off, opening it switches it on */
   set(v: number) {
     v = Math.max(0, Math.min(1, v))
-    if (v < 0.04) { if (sound.enabled()) sound.set(false); swellListeners.forEach((l) => l(0)); return }
-    try { localStorage.setItem(SWELL_KEY, v.toFixed(3)) } catch {}
+    if (v < 0.04) { if (sound.enabled()) sound.set(false); lidListeners.forEach((l) => l(0)); return }
+    try { localStorage.setItem(LID_KEY, v.toFixed(3)) } catch {}
     if (musicGain && musicTone) {
       const t = musicGain.context.currentTime
       musicGain.gain.setTargetAtTime(gainAt(v), t, 0.06)
       musicTone.frequency.setTargetAtTime(cutoffAt(v), t, 0.06)
     }
     if (!sound.enabled()) sound.set(true)
-    swellListeners.forEach((l) => l(v))
+    lidListeners.forEach((l) => l(v))
   },
   subscribe(l: (v: number) => void) {
-    swellListeners.add(l)
-    const off = sound.subscribe(() => l(swell.shown()))
-    return () => { swellListeners.delete(l); off() }
+    lidListeners.add(l)
+    const off = sound.subscribe(() => l(lid.shown()))
+    return () => { lidListeners.delete(l); off() }
   },
 }
 

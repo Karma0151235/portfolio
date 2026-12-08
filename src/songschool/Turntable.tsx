@@ -7,7 +7,7 @@ import {
 } from 'three'
 import { INK } from '@/styles/tokens'
 import { piano } from '@/ui/piano'
-import { sound } from '@/ui/sound'
+import { lid, sound } from '@/ui/sound'
 import styles from './songschool.module.css'
 
 /** a ring of n points in the xz plane */
@@ -24,8 +24,9 @@ const ARM_REST = -0.05, ARM_PLAY = 0.42
 
 /**
  * The Song School's turntable, as a white card model: plinth, platter, the record now playing (its label
- * in the hymn's colour), and a tonearm that swings onto the record while sound is on. Each melody note sends
- * a ring out across the deck, so it is plain where the music comes from. Clicking the deck starts or stops it.
+ * is its sleeve picture), a tonearm that swings onto the record while sound is on, and a clear dust cover that is
+ * the volume: drag it open and the music comes out louder and brighter, close it and it stops. Each melody note
+ * sends a ring out across the deck, so it is plain where the music comes from.
  */
 export default function Turntable({ reduced, labels, onFail }: { reduced: boolean; labels: Record<string, string>; onFail(): void }) {
   const host = useRef<HTMLDivElement>(null)
@@ -65,6 +66,15 @@ export default function Turntable({ reduced, labels, onFail }: { reduced: boolea
     const rod = solid(new BoxGeometry(0.8, 0.8, 19), card, 0.8); rod.position.set(0, 0, 9.5); arm.add(rod)
     const shell = solid(new BoxGeometry(2.4, 0.9, 3.4), card, 0.9); shell.position.set(-0.6, -0.4, 19.6); shell.rotation.y = 0.35; arm.add(shell)
     const weight = solid(new CylinderGeometry(1.6, 1.6, 2.4, 20), card, 0.6); weight.rotation.x = Math.PI / 2; weight.position.set(0, 0, -2.6); arm.add(weight)
+    // the dust cover, hinged at the back: the volume. Clear acrylic, so the record shows through it
+    const LID = { w: 45, h: 9, d: 33 }
+    const lidG = new BoxGeometry(LID.w, LID.h, LID.d); lidG.translate(0, LID.h / 2, LID.d / 2)
+    const lidMesh = new Mesh(lidG, new MeshLambertMaterial({ color: 0xeef1fb, transparent: true, opacity: 0.16, depthWrite: false }))
+    const hinge = new Group(); hinge.position.set(0, 4, -LID.d / 2); deck.add(hinge)
+    hinge.add(lidMesh, new LineSegments(new EdgesGeometry(lidG), line(0.75)))
+    // a little tab on the front edge, the place to lift it by
+    const tab = solid(new BoxGeometry(6, 1.2, 1.2), card, 0.9); tab.position.set(0, 0.6, LID.d + 0.6); hinge.add(tab)
+    let lidA = lid.shown()
     // a speaker grille along the front edge, the music's way out
     for (let i = 0; i < 6; i++) {
       const slot = new LineSegments(new EdgesGeometry(new BoxGeometry(5, 0.01, 0.6)), line(0.35))
@@ -111,19 +121,37 @@ export default function Turntable({ reduced, labels, onFail }: { reduced: boolea
 
     // camera: a fixed axonometric view, gently breathing
     const resize = () => {
-      const w = el.clientWidth, h = el.clientHeight, a = w / h, f = Math.max(46, 74 / Math.min(a, 1.4))
+      const w = el.clientWidth, h = el.clientHeight, a = w / h, f = Math.max(52, 82 / Math.min(a, 1.4))
       renderer.setSize(w, h)
       cam.left = (-f * a) / 2; cam.right = (f * a) / 2; cam.top = f / 2; cam.bottom = -f / 2; cam.updateProjectionMatrix()
     }
     const ro = new ResizeObserver(resize); ro.observe(el); resize()
 
-    // input: the deck is the play/stop button
+    // input: lift the lid by dragging it (up or right opens); a click on a closed lid opens it to where it was left
     const ray = new Raycaster(), ndc = new Vector2(-9, -9)
-    const pick = () => ray.intersectObject(deck, true).length > 0
-    const setNdc = (e: PointerEvent) => { const r = el.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1) }
-    const onMove = (e: PointerEvent) => { setNdc(e); ray.setFromCamera(ndc, cam); el.style.cursor = pick() ? 'pointer' : '' }
-    const onClick = (e: PointerEvent) => { setNdc(e); ray.setFromCamera(ndc, cam); if (pick()) sound.set(!sound.enabled()) }
-    el.addEventListener('pointermove', onMove); el.addEventListener('click', onClick as EventListener)
+    const onLid = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
+      ray.setFromCamera(ndc, cam)
+      return ray.intersectObjects([lidMesh, tab], true).length > 0
+    }
+    let drag: { x: number; y: number; v: number; moved: boolean } | null = null
+    const onDown = (e: PointerEvent) => {
+      if (!onLid(e)) return
+      el.setPointerCapture?.(e.pointerId)
+      drag = { x: e.clientX, y: e.clientY, v: lid.shown(), moved: false }
+    }
+    const onMove = (e: PointerEvent) => {
+      if (!drag) { el.style.cursor = onLid(e) ? 'grab' : ''; return }
+      const dy = drag.y - e.clientY, dx = e.clientX - drag.x
+      if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true
+      if (drag.moved) { el.style.cursor = 'grabbing'; lid.set(drag.v + dy / 140 + dx / 220) }
+    }
+    const onUp = () => {
+      if (drag && !drag.moved && lid.shown() === 0) lid.set(lid.level())
+      drag = null; el.style.cursor = ''
+    }
+    el.addEventListener('pointerdown', onDown); el.addEventListener('pointermove', onMove)
+    el.addEventListener('pointerup', onUp); el.addEventListener('pointercancel', onUp)
 
     let raf = 0, spin = 0, last = performance.now(), armA = ARM_REST
     const lerp = (a: number, b: number, k: number) => a + (b - a) * k
@@ -137,6 +165,8 @@ export default function Turntable({ reduced, labels, onFail }: { reduced: boolea
       const turn = spin * Math.PI * 2 * dt
       platter.rotation.y -= turn; record.rotation.y -= turn
       armA = lerp(armA, playing && !arriving ? ARM_PLAY : ARM_REST, reduced ? 1 : 0.08)
+      lidA = lerp(lidA, lid.shown(), reduced ? 1 : 0.18)
+      hinge.rotation.x = -lidA * 1.35 // closed flat; wide open is about 77 degrees
       arm.rotation.y = -armA
       // record change: the old one lifts and slides away, the new one arcs in from the crate
       const T = 620
@@ -158,14 +188,15 @@ export default function Turntable({ reduced, labels, onFail }: { reduced: boolea
       }
       const R = 160, elev = 0.62, az = -0.55 + (reduced ? 0 : Math.sin(now / 9000) * 0.05)
       cam.position.set(Math.sin(az) * Math.cos(elev) * R, Math.sin(elev) * R, Math.cos(az) * Math.cos(elev) * R)
-      cam.lookAt(0, 3, 0)
+      cam.lookAt(0, 10, -5) // aimed above the deck, so the lid has room to open in frame
       renderer.render(scene, cam)
     }
     loop()
 
     return () => {
       cancelAnimationFrame(raf); ro.disconnect(); offNote(); offHymn()
-      el.removeEventListener('pointermove', onMove); el.removeEventListener('click', onClick as EventListener)
+      el.removeEventListener('pointerdown', onDown); el.removeEventListener('pointermove', onMove)
+      el.removeEventListener('pointerup', onUp); el.removeEventListener('pointercancel', onUp)
       scene.traverse((o: Object3D) => { (o as Mesh).geometry?.dispose?.() })
       renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove()
     }
