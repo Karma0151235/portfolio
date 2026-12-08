@@ -107,7 +107,7 @@ export default function Model({ reduced, sky, from, onFlying, bindEnter, onFail 
       hemi.color.copy(C.skyNight).lerp(C.sky, d); hemi.groundColor.copy(C.groundNight).lerp(C.ground, d)
       cardMat.color.copy(C.cardNight).lerp(C.card, d)
       tint.copy(C.inkNight).lerp(C.ink, d); for (const m of inks) m.color.copy(tint)
-      shade.opacity = 0.07 + 0.03 * (1 - d)
+      shade.opacity = 0.14 - 0.04 * (1 - d) // crisp by day, softer by moonlight
     }
 
     // context: aisles, cloister, columns
