@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Inter, JetBrains_Mono } from 'next/font/google'
+import { Ambient } from '@/ui/Ambient'
 import { CommandPalette } from '@/ui/CommandPalette'
 import './globals.css'
 
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="skip">Skip to content</a>
         {children}
         <CommandPalette />
+        <Ambient />
       </body>
     </html>
   )

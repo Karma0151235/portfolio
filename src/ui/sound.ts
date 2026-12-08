@@ -5,6 +5,8 @@ type Size = 'small' | 'medium' | 'large'
 const DECAY: Record<Size, number> = { small: 0.6, medium: 1.6, large: 3.2 }
 
 let ctx: AudioContext | null = null
+/** the one AudioContext the site shares (click notes and the background piano) */
+export const audio = () => (ctx ??= new AudioContext())
 let last = -Infinity
 const verbs = new Map<number, AudioBuffer>()
 export const NOTE_THROTTLE_MS = 120
@@ -12,8 +14,7 @@ export const NOTE_THROTTLE_MS = 120
 const SCALE = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25]
 
 function tone(base: number, decay: number, level: number, len = 1.2) {
-  ctx ??= new AudioContext()
-  const ac = ctx, t = ac.currentTime
+  const ac = audio(), t = ac.currentTime
   const out = ac.createGain(); out.gain.value = level
   const verb = ac.createConvolver()
   if (!verbs.has(decay)) verbs.set(decay, impulse(ac, decay))
@@ -45,7 +46,7 @@ export const sound = {
   set(on: boolean) {
     try { localStorage.setItem(KEY, on ? '1' : '0') } catch {}
     listeners.forEach((l) => l(on))
-    if (on && typeof AudioContext !== 'undefined') { ctx ??= new AudioContext(); void ctx.resume() }
+    if (on && typeof AudioContext !== 'undefined') void audio().resume()
   },
   subscribe(l: (on: boolean) => void) { listeners.add(l); return () => { listeners.delete(l) } },
   /** A soft tone with reverb sized to the room you entered. */
