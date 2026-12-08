@@ -11,7 +11,7 @@ export default function RepositoryRoom() {
     <>
       <TopBar room="Repository" />
       <main id="main" className={styles.main}>
-        <RoomHeader index="∗ · the chapter house" title="Repository" lede="You found the quiet room. The essays and the rest of the work live here: less polished, more honest." />
+        <RoomHeader index="the chapter house" title="Repository" lede="You found the quiet room. The essays and the rest of the work live here: less polished, more honest." />
         <Shelf />
       </main>
     </>

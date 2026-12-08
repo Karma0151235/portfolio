@@ -11,7 +11,7 @@ export default function SongSchoolRoom() {
     <>
       <TopBar room="Song School" />
       <main id="main" className={styles.main}>
-        <RoomHeader index="06 · the song school" title="Song School"
+        <RoomHeader index="the song school" title="Song School"
           lede="Where a cathedral's choir learns its music. The music you hear on every page plays from this turntable: pick a record from the crate and an instrument to play it on, and it stays on, verse after verse, until you change it." />
         <SongSchool />
       </main>

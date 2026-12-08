@@ -17,7 +17,7 @@ export default function ResumePage() {
     <>
       <TopBar room="Résumé" />
       <main id="main" className={room.main}>
-        <RoomHeader index="04a · the west door" title="Résumé" lede="Everything on one sheet. Turn it over to see how it is set." />
+        <RoomHeader index="the west door" title="Résumé" lede="Everything on one sheet. Turn it over to see how it is set." />
         <ResumeSheet blocks={blocks} pdf={site.resume ?? '/stephen-tee-resume.pdf'} />
       </main>
     </>

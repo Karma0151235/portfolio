@@ -273,7 +273,7 @@ export default function Model({ reduced, from, onFlying, bindEnter, onFail }: Pr
       <div ref={host} className={styles.gl} aria-hidden="true" />
       {ROOMS.map((r, i) => (
         <div key={r.id} ref={(n) => { labels.current[i] = n }} className={styles.lbl} aria-hidden="true">
-          {r.index}<b>{r.label.toUpperCase()}</b>
+          <b>{r.label.toUpperCase()}</b>
         </div>
       ))}
       <div ref={floorEl} className={styles.floor} aria-hidden="true" />

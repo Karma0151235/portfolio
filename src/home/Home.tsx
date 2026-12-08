@@ -51,7 +51,7 @@ export function Home() {
         <p>Strategy, product and AI.</p>
       </div>
       <nav className={styles.nav} aria-label="Rooms">
-        {ROOMS.filter((r) => !r.hidden).sort((a, b) => a.index.localeCompare(b.index)).map((r) => (
+        {ROOMS.filter((r) => !r.hidden && !r.aside).sort((a, b) => a.index.localeCompare(b.index)).map((r) => (
           <Link key={r.id} href={r.href} onClick={go(r.id)}>{r.label.toLowerCase()}</Link>
         ))}
       </nav>

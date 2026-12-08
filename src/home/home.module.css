@@ -14,7 +14,7 @@
 .corner { position: absolute; right: 18px; top: 16px; z-index: 3; display: flex; gap: 8px; transition: opacity .35s; }
 .cap { position: absolute; right: 22px; bottom: 18px; z-index: 3; font: 10.5px/1.6 var(--mono); color: var(--ink); opacity: .65; text-align: right; pointer-events: none; transition: opacity .35s; }
 .lbl { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; font: 10.5px/1.25 var(--mono); color: var(--ink); text-align: center; white-space: nowrap; will-change: transform; }
-.lbl b { display: block; font-weight: 400; opacity: .6; }
+.lbl b { display: block; font-weight: 400; }
 .flying .copy { opacity: 0; transform: translateY(-6px); }
 .flying .nav, .flying .cap, .flying .lbl, .flying .corner { opacity: 0 !important; }
 .flying .nav { pointer-events: none; }

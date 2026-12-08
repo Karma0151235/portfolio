@@ -20,7 +20,7 @@ export default function TracingFloor() {
       <TopBar room="Tracing Floor" />
       <main id="main" className={story.main}>
         <header className={story.head}>
-          <div className="eyebrow">Room 07 · the tracing floor</div>
+          <div className="eyebrow">the tracing floor</div>
           <h1 className={story.title}>Tracing Floor</h1>
           <p className={story.org}>Where a cathedral&apos;s masons drew its plans at full size, on the floor. These are this site&apos;s.</p>
           <p className={story.lede}>{tracing.lede.text} <span className="red">{tracing.lede.highlight}</span></p>

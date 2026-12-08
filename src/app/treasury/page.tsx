@@ -15,7 +15,7 @@ export default function TreasuryRoom() {
     <>
       <TopBar room="Treasury" />
       <main id="main" className={styles.main}>
-        <RoomHeader index="05 · the treasury" title="Treasury" lede="Where a cathedral keeps what it was given. Six placings and selections, each with the people who ran it. Open a bay for what happened there." />
+        <RoomHeader index="the treasury" title="Treasury" lede="Where a cathedral keeps what it was given. Six placings and selections, each with the people who ran it. Open a bay for what happened there." />
         <AwardPlan awards={recognition}
           bayMarks={Object.fromEntries(recognition.map((a) => [a.slug, a.logos.map((l) => <Logo key={l} id={l} />)]))}
           panelMarks={Object.fromEntries(recognition.map((a) => [a.slug, a.logos.map((l) => <Logo key={l} id={l} draw="scroll" />)]))}

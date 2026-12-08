@@ -8,6 +8,8 @@ export type Room = {
   /** octagon: [cx, cy, radius] */
   oct?: [number, number, number]
   apse?: boolean; hidden?: boolean
+  /** on the plan, but left out of the list of rooms under it: the side rooms you find by looking */
+  aside?: boolean
   /** reverb size for the entry tone */
   tone: 0 | 1 | 2
 }
@@ -19,9 +21,9 @@ export const ROOMS: Room[] = [
   { id: 'education', label: 'Education', index: '03', href: '/education', rect: [62, 22, 18, 32], h: 11, apse: true, tone: 1 },
   { id: 'treasury', label: 'Treasury', index: '05', href: '/treasury', rect: [62, 54, 12, 11], h: 7, tone: 1 },
   // north of the nave, off the aisle: where the choir rehearses, and where the site's music comes from
-  { id: 'songschool', label: 'Song School', index: '06', href: '/song-school', rect: [24, 4, 16, 12], h: 8, tone: 1 },
+  { id: 'songschool', label: 'Song School', index: '06', href: '/song-school', rect: [24, 4, 16, 12], h: 8, tone: 1, aside: true },
   // beside the Song School: where the masons drew the building's plans at full size, and where this site's are laid out
-  { id: 'tracingfloor', label: 'Tracing Floor', index: '07', href: '/tracing-floor', rect: [10, 6, 14, 10], h: 7, tone: 1 },
+  { id: 'tracingfloor', label: 'Tracing Floor', index: '07', href: '/tracing-floor', rect: [10, 6, 14, 10], h: 7, tone: 1, aside: true },
   { id: 'repository', label: 'Repository', index: '∗', href: '/repository', oct: [33, 71, 5.2], h: 7, hidden: true, tone: 0 },
 ]
 
