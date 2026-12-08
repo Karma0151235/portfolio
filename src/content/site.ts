@@ -1,4 +1,6 @@
 export const site = {
+  /** where the site lives: metadata, sitemap and robots all build links from this */
+  url: 'https://stephen-tee.vercel.app',
   name: 'Stephen Tee',
   headline: 'From the business case to the build.',
   sub: 'Strategy, product and AI · Kuala Lumpur',

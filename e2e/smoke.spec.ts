@@ -147,3 +147,14 @@ test('the résumé turns to its source and fits a phone', async ({ page }) => {
   expect(pdf.headers()['content-type']).toContain('pdf')
   expect(errors).toEqual([])
 })
+
+test('the sitemap lists every room and story, and each one loads; robots points to it', async ({ request }) => {
+  const xml = await (await request.get('/sitemap.xml')).text()
+  const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname)
+  expect(urls).toEqual(expect.arrayContaining(['/', '/song-school', '/resume', '/treasury']))
+  expect(urls.some((u) => u.startsWith('/projects/'))).toBe(true)
+  expect(urls).not.toContain('/repository')
+  for (const u of urls) expect((await request.get(u)).status(), u).toBe(200)
+  const robots = await (await request.get('/robots.txt')).text()
+  expect(robots).toContain('Sitemap: https://stephen-tee.vercel.app/sitemap.xml')
+})
