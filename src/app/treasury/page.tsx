@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import { recognition } from '@/content'
 import { RoomHeader } from '@/rooms/RoomHeader'
 import { AwardPlan } from '@/treasury/AwardPlan'
+import { AWARD_PHOTOS } from '@/treasury/photos'
 import { TopBar } from '@/ui/TopBar'
 import { Logo } from '@/ui/Logo'
 import styles from '@/rooms/room.module.css'
@@ -16,7 +18,9 @@ export default function TreasuryRoom() {
         <RoomHeader index="05 · the treasury" title="Treasury" lede="Where a cathedral keeps what it was given. Six placings and selections, each with the people who ran it. Open a bay for what happened there." />
         <AwardPlan awards={recognition}
           bayMarks={Object.fromEntries(recognition.map((a) => [a.slug, a.logos.map((l) => <Logo key={l} id={l} />)]))}
-          panelMarks={Object.fromEntries(recognition.map((a) => [a.slug, a.logos.map((l) => <Logo key={l} id={l} draw="scroll" />)]))} />
+          panelMarks={Object.fromEntries(recognition.map((a) => [a.slug, a.logos.map((l) => <Logo key={l} id={l} draw="scroll" />)]))}
+          photos={Object.fromEntries(Object.entries(AWARD_PHOTOS).map(([slug, p]) => [slug,
+            <Image key={slug} src={p.src} alt={p.alt} placeholder="blur" sizes="(max-width: 760px) 92vw, 46vw" />]))} />
       </main>
     </>
   )

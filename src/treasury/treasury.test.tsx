@@ -36,6 +36,22 @@ describe('AwardPlan', () => {
   })
 })
 
+describe('AwardPlan photos', () => {
+  it('shows the photo from the day in its panel, with the logos kept small beside the text', () => {
+    render(<AwardPlan {...props} photos={{ hacklab: <img alt="On stage at HackLab" /> }} />)
+    act(() => { fireEvent.click(screen.getByRole('button', { name: /HackLab/ })) })
+    const panel = screen.getByRole('dialog', { name: /HackLab/ })
+    expect(within(panel).getByRole('img', { name: 'On stage at HackLab' })).toBeInTheDocument()
+    for (const n of ['AmBank', 'Huawei', 'Microsoft']) expect(within(panel).getByRole('img', { name: n })).toBeInTheDocument()
+  })
+
+  it('keeps the large logos for awards without a photo', () => {
+    render(<AwardPlan {...props} photos={{}} />)
+    act(() => { fireEvent.click(screen.getByRole('button', { name: /Sea/ })) })
+    expect(within(screen.getByRole('dialog')).queryByRole('figure')).toBeNull()
+  })
+})
+
 describe('AwardPlan escape', () => {
   it('closes on Escape even before focus has moved into the panel', () => {
     render(<AwardPlan {...props} />)

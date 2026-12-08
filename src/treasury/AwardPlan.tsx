@@ -15,7 +15,7 @@ const COLS = 3
 type Marks = Record<string, ReactNode[]>
 
 /** Logos arrive pre-rendered from the server (`bayMarks` small, `panelMarks` drawn in), so no path data ships to the browser. */
-export function AwardPlan({ awards, bayMarks, panelMarks }: { awards: Award[]; bayMarks: Marks; panelMarks: Marks }) {
+export function AwardPlan({ awards, bayMarks, panelMarks, photos = {} }: { awards: Award[]; bayMarks: Marks; panelMarks: Marks; photos?: Record<string, ReactNode> }) {
   const [open, setOpen] = useState<string | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -101,10 +101,19 @@ export function AwardPlan({ awards, bayMarks, panelMarks }: { awards: Award[]; b
                   <p className={styles.pNum}>{current.detail}</p>
                   <p className={styles.blurb}>{current.blurb}</p>
                   {current.story && <Link href={current.story} className={styles.story}>Read the story →</Link>}
+                  {photos[current.slug] && (
+                    <div className={styles.pLogosSmall}>
+                      {panelMarks[current.slug]?.map((m, k) => <span key={k} className={styles.pLogoSmall}>{m}</span>)}
+                    </div>
+                  )}
                 </div>
-                <div className={styles.pLogos}>
-                  {panelMarks[current.slug]?.map((m, k) => <span key={k} className={styles.pLogo}>{m}</span>)}
-                </div>
+                {photos[current.slug] ? (
+                  <figure className={styles.photo}>{photos[current.slug]}</figure>
+                ) : (
+                  <div className={styles.pLogos}>
+                    {panelMarks[current.slug]?.map((m, k) => <span key={k} className={styles.pLogo}>{m}</span>)}
+                  </div>
+                )}
               </div>
             </div>
           </ViewTransition>
