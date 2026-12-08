@@ -20,7 +20,8 @@ const TONE = ['small', 'medium', 'large'] as const
 
 type Spring = { x: number; v: number; t: number; k: number; d: number }
 const spring = (x = 0, k = 0.14, d = 0.7): Spring => ({ x, v: 0, t: x, k, d })
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+/** ease-out: moving on the first frame after a click, then a soft landing */
+const ease = (t: number) => 1 - Math.pow(1 - t, 4)
 const flat = (g: BufferGeometry) => { g.rotateX(-Math.PI / 2); return g }
 
 type Props = {
@@ -165,14 +166,14 @@ export default function Model({ reduced, from, onFlying, bindEnter, onFail }: Pr
       sound.roomTone(TONE[L.r.tone])
       router.prefetch(L.r.href)
       const c0 = roomCenter(L.r)
-      for (const o of live) if (o !== L) later(() => { o.sp.t = 0 }, roomCenter(o.r).distanceTo(c0) * 1.2)
+      for (const o of live) if (o !== L) later(() => { o.sp.t = 0 }, roomCenter(o.r).distanceTo(c0) * 2)
       later(() => { ctxSp.t = 0 }, 30)
       L.hov.t = 0.35
-      void tween(framed(L), 220).then((done) => {
+      void tween(framed(L), 420).then((done) => {
         if (!done) return
         floor.style.transition = 'none'; floor.style.visibility = 'visible'; floor.style.clipPath = floorRect(L)
         void floor.offsetHeight
-        floor.style.transition = 'clip-path .16s var(--ease-page)'; floor.style.clipPath = 'inset(0px round 0px)'
+        floor.style.transition = 'clip-path .26s var(--ease-page)'; floor.style.clipPath = 'inset(0px round 0px)'
         router.push(L.r.href) // render the room under the wipe, so it lands as the wipe ends
       })
       return true
@@ -181,7 +182,7 @@ export default function Model({ reduced, from, onFlying, bindEnter, onFail }: Pr
 
     // intro, or climbing out of the room we came from
     const flown = () => flight.room.current !== null
-    const rebuild = () => { if (flown()) return; ctxSp.t = 1; live.forEach((o, i) => later(() => { o.sp.t = 1 }, 30 + i * 25)) }
+    const rebuild = () => { if (flown()) return; ctxSp.t = 1; live.forEach((o, i) => later(() => { o.sp.t = 1 }, 40 + i * 45)) }
     const back = from ? live.find((x) => x.r.id === from) : undefined
     if (reduced) {
       Object.assign(view, REST); ctxSp.x = ctxSp.t = 1; live.forEach((o) => { o.sp.x = o.sp.t = 1 }); mode = 'model'
@@ -190,12 +191,12 @@ export default function Model({ reduced, from, onFlying, bindEnter, onFail }: Pr
       placeCam()
       floor.style.visibility = 'visible'; floor.style.clipPath = 'inset(0px round 0px)'
       requestAnimationFrame(() => {
-        floor.style.transition = 'clip-path .2s var(--ease-page)'; floor.style.clipPath = floorRect(back)
-        later(() => { floor.style.visibility = 'hidden'; rebuild() }, 200)
-        later(() => { if (!flown()) void tween({ ...REST, zoom: 1, tx: 0, tz: 0 }, 300).then((done) => { if (done && !flown()) { mode = 'model'; onFlying(false) } }) }, 100)
+        floor.style.transition = 'clip-path .3s var(--ease-page)'; floor.style.clipPath = floorRect(back)
+        later(() => { floor.style.visibility = 'hidden'; rebuild() }, 300)
+        later(() => { if (!flown()) void tween({ ...REST, zoom: 1, tx: 0, tz: 0 }, 600).then((done) => { if (done && !flown()) { mode = 'model'; onFlying(false) } }) }, 150)
       })
     } else {
-      later(() => { if (flown()) return; rebuild(); void tween(REST, 380).then((done) => { if (done && !flown()) mode = 'model' }) }, 20)
+      later(() => { if (flown()) return; rebuild(); void tween(REST, 800).then((done) => { if (done && !flown()) mode = 'model' }) }, 20)
     }
 
     // input

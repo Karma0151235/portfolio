@@ -47,7 +47,7 @@ button { font: inherit; color: inherit; }
 }
 
 /* bay → story header morph (React ViewTransition, share="morph") */
-::view-transition-group(.morph) { animation-duration: 300ms; animation-timing-function: var(--ease-page); }
+::view-transition-group(.morph) { animation-duration: 420ms; animation-timing-function: var(--ease-page); }
 ::view-transition-image-pair(.morph) { animation-name: via-blur; }
 @keyframes via-blur { 35% { filter: blur(2px); } }
 ::view-transition-old(root) { animation-duration: 160ms; }

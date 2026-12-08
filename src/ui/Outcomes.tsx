@@ -23,7 +23,7 @@ function Value({ o, animate }: { o: Outcome; animate: boolean }) {
       io.disconnect()
       const t0 = performance.now(), from = o.from ?? 0, to = o.value as number
       const step = () => {
-        const k = Math.min(1, (performance.now() - t0) / 400), eased = 1 - Math.pow(1 - k, 3)
+        const k = Math.min(1, (performance.now() - t0) / 700), eased = 1 - Math.pow(1 - k, 3)
         setShown(Math.round(from + (to - from) * eased))
         if (k < 1) raf = requestAnimationFrame(step)
       }
