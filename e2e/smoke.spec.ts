@@ -218,3 +218,12 @@ test('the verger answers from the site, cites it, and admits what it does not kn
   await page.keyboard.press('Escape')
   await expect(answer).toHaveCount(0)
 })
+
+test('film mode says where the bell is, for the tour capture; normal visits do not', async ({ page }) => {
+  await page.goto('/?me&film')
+  const host = page.locator('main canvas').locator('..')
+  await expect(host).toHaveAttribute('data-bell', /^\d+,\d+$/)
+  await page.goto('/?me')
+  await expect(page.locator('main canvas')).toBeVisible()
+  await expect(page.locator('[data-bell]')).toHaveCount(0)
+})

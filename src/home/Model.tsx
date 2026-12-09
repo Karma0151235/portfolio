@@ -186,6 +186,8 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
     // the bell-cote by the west door: tap the bell to ring it
     const cote = belfry(cardMat, lineMat); ctx.add(cote.group)
     const swing = new Pendulum(reduced)
+    // ?film: the tour capture is told where the bell stands on screen, so its cursor can ring it
+    const film = new URLSearchParams(window.location.search).has('film'), bellAt = new Vector3()
 
     // rooms
     type Live = { r: Room; g: Group; sp: Spring; hov: Spring; edges: LineSegments; floor: Mesh }
@@ -411,6 +413,11 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
         view.elev += (elevT - view.elev) * 0.12
       }
       pivot.rotation.y = view.rot
+      if (film) {
+        bellAt.set(0, 6.5, 0); cote.group.updateWorldMatrix(true, false); cote.group.localToWorld(bellAt); bellAt.project(cam)
+        const r = el.getBoundingClientRect()
+        el.dataset.bell = `${Math.round(r.left + (bellAt.x + 1) / 2 * r.width)},${Math.round(r.top + (1 - bellAt.y) / 2 * r.height)}`
+      }
       if (mode === 'model' && !dragging && !down && !touch) pick()
       el.classList.toggle(styles.hovering, (!!hover || bellHover) && !dragging && mode === 'model')
       el.classList.toggle(styles.grab, !!figHover && !dragging && mode === 'model')
