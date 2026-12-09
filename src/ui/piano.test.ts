@@ -83,6 +83,22 @@ describe('piano', () => {
     expect(old.every((n) => n.stoppedAt < 10.5)).toBe(true)
   })
 
+  it('changing the instrument damps the old one and moves its booked notes to the new one, so the two never play over each other', () => {
+    sound.set(true)
+    piano.setBand('piano')
+    piano.start()
+    for (let s = 0; s < 10; s += 0.25) { ac().currentTime = s; vi.advanceTimersByTime(250) }
+    const old = starts.filter((n) => n.startAt > 0 && n.stoppedAt > 10.5) // every note's sources (not the record's shared hiss and wobble)
+    const ahead = starts.filter((n) => n.startAt > 10.05).length
+    expect(ahead).toBeGreaterThan(0)
+    const before = starts.length
+    piano.setBand('organ')
+    // every old source, ringing or booked, is stopped within the damper's release
+    expect(old.filter((n) => n.stoppedAt > 10.6)).toHaveLength(0)
+    // and the booked notes are rebooked on the organ at once, so the tune doesn't skip
+    expect(starts.slice(before).filter((n) => n.startAt > 10.05).length).toBeGreaterThan(0)
+  })
+
   it('schedules notes on start and stops cleanly', () => {
     sound.set(true)
     piano.start()

@@ -47,7 +47,9 @@ let queue: (NoteEvent & { t: number })[] = []
 let verseEnd = 0
 const noteListeners = new Set<(melody: boolean) => void>()
 /** notes already handed to the audio clock (up to LOOKAHEAD ahead), so a record change can take them back */
-let booked: { t: number; end: number; v: Voice; cue: ReturnType<typeof setTimeout> }[] = []
+let booked: { t: number; end: number; midi: number; vel: number; len: number; v: Voice; cue: ReturnType<typeof setTimeout> }[] = []
+/** what booked notes are played through, so an instrument change can re-book them */
+let booking: { ac: AudioContext; g: GainNode; depth: AudioNode } | null = null
 const hymnListeners = new Set<(h: Hymn) => void>()
 
 export const piano = {
@@ -72,9 +74,21 @@ export const piano = {
   },
   /** the instrument the record plays on */
   band: () => band,
-  /** hand the record to another instrument: the next notes booked play on it */
+  /** hand the record to another instrument: the old one is damped, and the notes booked ahead move to the new one, so the two never play over each other */
   setBand(id: InstrumentId) {
+    if (id === band) return
     band = id
+    const now = ctxNow()
+    if (booking && now !== null) {
+      const { ac, g, depth } = booking
+      for (const b of booked) {
+        if (b.t > now) {
+          b.v.release(now)
+          b.v = play(band, ac, g, { midi: b.midi, vel: b.vel, t: b.t, len: b.len }, false, depth)
+        } else b.v.release(now + 0.04)
+      }
+      booked = booked.filter((b) => b.t > now)
+    }
     try { localStorage.setItem(BAND_KEY, id) } catch {}
     bandListeners.forEach((l) => l())
   },
@@ -100,6 +114,7 @@ export const piano = {
     hiss.connect(hp).connect(hg).connect(g); hiss.start(now)
     parts = [lfo, hiss]
     bus = g
+    booking = { ac, g, depth }
     queue = []; verseEnd = now + 0.4
     const tick = () => {
       const now = ac.currentTime
@@ -123,7 +138,7 @@ export const piano = {
         const v = play(band, ac, g, { midi: e.midi, vel: e.vel, t: e.t, len: e.len }, false, depth)
         const melody = !!e.melody, wait = Math.max(0, (e.t - now) * 1000)
         const cue = setTimeout(() => noteListeners.forEach((l) => l(melody)), wait)
-        booked.push({ t: e.t, end: e.t + e.len + 1, v, cue })
+        booked.push({ t: e.t, end: e.t + e.len + 1, midi: e.midi, vel: e.vel, len: e.len, v, cue })
       }
     }
     tick(); timer = setInterval(tick, 250)
@@ -132,7 +147,7 @@ export const piano = {
     if (!timer) return
     clearInterval(timer); timer = undefined
     for (const b of booked) clearTimeout(b.cue)
-    booked = []
+    booked = []; booking = null
     const g = bus!, ac = audio(), t = ac.currentTime, stopping = parts
     g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 1.5)
     setTimeout(() => { stopping.forEach((p) => p.stop()); g.disconnect() }, 1800)
