@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // the tour film is its own package
+    "video/**",
   ]),
 ]);
 
