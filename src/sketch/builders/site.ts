@@ -86,7 +86,7 @@ export const seesaw: Builder = (root, _p, rand) => {
   stand.add(cone(0.8, 1.5, rand, false, 3))
   const pivot = new Group(); pivot.position.set(2.2, 1.55, 0)
   const plank = sketchBox(7.4, 0.16, 0.6, { rand }); plank.position.y = -0.08; pivot.add(plank)
-  // music's end: a record; the clicks' end: a note head on its stem
+  // music's end: a record; the sound effects' end: a note head on its stem
   const disc = cyl(0.6, 0.08, rand, false, 18); disc.position.set(-3.2, 0.08, 0); pivot.add(disc)
   const head = sketchBox(0.4, 0.26, 0.3, { rand }); head.position.set(3.2, 0.08, 0); pivot.add(head)
   const stem = sketchBox(0.06, 0.9, 0.06, { rand }); stem.position.set(3.38, 0.2, 0); pivot.add(stem)
@@ -98,7 +98,7 @@ export const seesaw: Builder = (root, _p, rand) => {
     update(p, t) {
       sway(root, -0.35, t, 0.05); grow(p); rise(p)
       thumb.position.x = -1.2 + easeInOut(clamp((p - 0.1) / 0.2)) * 1.6
-      // tip towards clicks, then settle towards music: the low end is the louder
+      // tip towards the sound effects, then settle towards music: the low end is the louder
       const k = clamp((p - 0.55) / 0.45), tilt = Math.sin(k * Math.PI * 1.5) * 0.12 * (1 - k) + k * 0.16
       pivot.rotation.z = tilt
       ball.position.x = -3 * easeOut(k) + Math.sin(t * 0.8) * 0.05

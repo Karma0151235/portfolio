@@ -1,4 +1,4 @@
-import { clicks, fromBalance, levels, lid, musicOn, needle, sound, toBalance, NOTE_THROTTLE_MS } from './sound'
+import { sfx, fromBalance, levels, lid, musicOn, needle, sound, toBalance, NOTE_THROTTLE_MS } from './sound'
 
 class FakeNode { gain = { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} }; frequency = { value: 0 }; type = ''; buffer: unknown = null
   connect(n: unknown) { return n } start() {} stop() {} }
@@ -44,16 +44,21 @@ describe('click notes have their own level', () => {
 
   it('is quiet by default, and the slider scales it', () => {
     sound.set(true)
-    expect(clicks.level()).toBe(0.3)
+    expect(sfx.level()).toBe(0.3)
     const quiet = levelOfNextNote(0)
-    clicks.set(0.9)
+    sfx.set(0.9)
     const loud = levelOfNextNote(0)
     expect(loud / quiet).toBeCloseTo(3, 5)
   })
 
+  it('keeps the stored click level as the sfx level', () => {
+    localStorage.setItem('pf.clicks', '0.55')
+    expect(levels.sfx()).toBe(0.55)
+  })
+
   it('at zero, clicks make no sound at all (the music is untouched)', () => {
     sound.set(true)
-    clicks.set(0)
+    sfx.set(0)
     oscillators = 0
     later()
     sound.note(0, 'open')
@@ -67,18 +72,18 @@ describe('the balance: music and click notes, set apart', () => {
       const b = toBalance(m, c), back = fromBalance(b.master, b.tilt)
       expect(b.master).toBe(Math.max(m, c))
       expect(back.music).toBeCloseTo(m, 9)
-      expect(back.clicks).toBeCloseTo(c, 9)
+      expect(back.sfx).toBeCloseTo(c, 9)
     }
     expect(toBalance(0.7, 0.7).tilt).toBeCloseTo(0, 9) // level beam: both equal
-    expect(fromBalance(0.8, -1)).toEqual({ music: 0.8, clicks: 0 }) // tipped all the way: the high end is silent
+    expect(fromBalance(0.8, -1)).toEqual({ music: 0.8, sfx: 0 }) // tipped all the way: the high end is silent
   })
 
   it('the lid moves the music only, and closing it leaves the sound on', () => {
     sound.set(true)
-    clicks.set(0.4)
+    sfx.set(0.4)
     lid.set(0)
     expect(levels.music()).toBe(0)
-    expect(levels.clicks()).toBe(0.4)
+    expect(levels.sfx()).toBe(0.4)
     expect(sound.enabled()).toBe(true)
     expect(musicOn()).toBe(false)
     lid.reopen()

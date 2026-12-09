@@ -17,7 +17,7 @@ export function output(ac: AudioContext): AudioNode {
   return (master = lim)
 }
 /**
- * Two levels, each 0..1, kept apart: the music (the record) and the click notes. There is no stored master:
+ * Two levels, each 0..1, kept apart: the music (the record) and the sound effects (click notes, the bell). There is no stored master:
  * the master *is* the louder of the two, which is how the balance in the sound menu draws it (the pivot's
  * height), so every pair of levels can be reached. The on/off chip mutes everything, independently.
  */
@@ -58,11 +58,12 @@ export const levels = {
       return unit(localStorage.getItem(LID_KEY), DEFAULT_MUSIC) // carried over from when the lid was the only control
     } catch { return DEFAULT_MUSIC }
   },
-  clicks: () => read(CLICKS_KEY, DEFAULT_CLICKS),
+  /** every sound effect (click notes, the bell); stored under its old key so settings carry over */
+  sfx: () => read(CLICKS_KEY, DEFAULT_CLICKS),
   /** the louder of the two: the balance's pivot */
-  master: () => Math.max(levels.music(), levels.clicks()),
+  master: () => Math.max(levels.music(), levels.sfx()),
   /** set either or both (snapped to 5%); music changes reach the record at once */
-  set({ music, clicks }: { music?: number; clicks?: number }) {
+  set({ music, sfx }: { music?: number; sfx?: number }) {
     if (music !== undefined) {
       music = snap(music)
       write(MUSIC_KEY, music)
@@ -73,7 +74,7 @@ export const levels = {
         musicTone.frequency.setTargetAtTime(cutoffAt(music), t, 0.06)
       }
     }
-    if (clicks !== undefined) write(CLICKS_KEY, snap(clicks))
+    if (sfx !== undefined) write(CLICKS_KEY, snap(sfx))
     changed()
   },
   subscribe(l: () => void) {
@@ -85,16 +86,16 @@ export const levels = {
 
 /**
  * The balance's geometry from the two levels, and back. `tilt` runs -1..1: below 0 the music end is down
- * (music the louder), above 0 the clicks end; at full tilt the high end is silent.
+ * (music the louder), above 0 the sfx end; at full tilt the high end is silent.
  */
-export function toBalance(music: number, clicks: number) {
-  const master = Math.max(music, clicks)
+export function toBalance(music: number, sfx: number) {
+  const master = Math.max(music, sfx)
   if (master === 0) return { master, tilt: 0 }
-  return { master, tilt: music >= clicks ? -(1 - clicks / music) : 1 - music / clicks }
+  return { master, tilt: music >= sfx ? -(1 - sfx / music) : 1 - music / sfx }
 }
 export function fromBalance(master: number, tilt: number) {
   const t = Math.max(-1, Math.min(1, tilt))
-  return { music: master * (t <= 0 ? 1 : 1 - t), clicks: master * (t >= 0 ? 1 : 1 + t) }
+  return { music: master * (t <= 0 ? 1 : 1 - t), sfx: master * (t >= 0 ? 1 : 1 + t) }
 }
 
 /**
@@ -129,10 +130,10 @@ export const lid = {
   subscribe: (l: () => void) => levels.subscribe(l),
 }
 
-/** the click notes' level, under its own name (most of the site only cares about this one) */
-export const clicks = {
-  level: () => levels.clicks(),
-  set: (v: number) => levels.set({ clicks: v }),
+/** the sound effects' level (click notes and the bell), under its own name (most of the site only cares about this one) */
+export const sfx = {
+  level: () => levels.sfx(),
+  set: (v: number) => levels.set({ sfx: v }),
   subscribe: (l: () => void) => levels.subscribe(l),
 }
 
@@ -159,10 +160,10 @@ export const NOTE_THROTTLE_MS = 120
 const SCALE = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25]
 
 function tone(base: number, decay: number, level: number, len = 1.2) {
-  if (clicks.level() === 0) return
+  if (sfx.level() === 0) return
   const ac = audio(), t = ac.currentTime
   if (ac.state !== 'running') void ac.resume().catch(() => {}) // notes come from clicks, so this is a gesture
-  const out = ac.createGain(); out.gain.value = level * NOTE_GAIN * clicks.level()
+  const out = ac.createGain(); out.gain.value = level * NOTE_GAIN * sfx.level()
   const verb = ac.createConvolver()
   if (!verbs.has(decay)) verbs.set(decay, impulse(ac, decay))
   verb.buffer = verbs.get(decay)!

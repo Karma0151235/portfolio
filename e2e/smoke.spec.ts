@@ -168,11 +168,11 @@ test('the Song School hands the record to another instrument; the old Music Room
   await expect(page.getByRole('radio', { name: 'piano' })).toHaveAttribute('aria-checked', 'false')
 })
 
-test('the sound levels are a balance: music and clicks set apart, the pivot moves both', async ({ page }) => {
+test('the sound levels are a balance: music and sound effects set apart, the pivot moves both', async ({ page }) => {
   await page.goto('/education')
   await page.getByRole('button', { name: 'Sound levels' }).click()
   const music = page.getByRole('slider', { name: 'Music volume' })
-  const clicks = page.getByRole('slider', { name: 'Click note volume' })
+  const clicks = page.getByRole('slider', { name: 'Sound effects volume' })
   await expect(music).toHaveAttribute('aria-valuetext', '70%')
   await expect(clicks).toHaveAttribute('aria-valuetext', '30%')
   await music.focus(); await page.keyboard.press('Home')

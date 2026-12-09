@@ -5,7 +5,7 @@ import { piano } from './piano'
 import { fromBalance, levels, musicOn, needle, sound, toBalance, unlockAudio } from './sound'
 import styles from './chrome.module.css'
 
-/** drawing space: a beam on a pivot, music on the left end, click notes on the right */
+/** drawing space: a beam on a pivot, music on the left end, sound effects on the right */
 const W = 300, H = 168, CX = 150, BASE = 140, RISE = 70, HALF = 104, MAX_A = 0.32
 const pivotY = (master: number) => BASE - 12 - master * RISE
 const angleOf = (tilt: number) => -tilt * MAX_A // tilt < 0: music end down
@@ -18,13 +18,13 @@ const subscribeHymn = (cb: () => void) => piano.onHymn(cb)
 const reducedQuery = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 /**
- * The sound levels as a seesaw. Tilt the beam towards music or click notes; the low end is the louder, and at
+ * The sound levels as a seesaw. Tilt the beam towards music or sound effects; the low end is the louder, and at
  * full tilt the high end falls silent. Raise or lower the pivot for both together (the master). A ball rolls
  * to whichever end is down: decoration, never a level. Each end and the pivot is also a keyboard slider.
  */
 export function Balance({ onLeave }: { onLeave?: () => void }) {
   const music = useSyncExternalStore(levels.subscribe, levels.music, () => 0.7)
-  const click = useSyncExternalStore(levels.subscribe, levels.clicks, () => 0.3)
+  const click = useSyncExternalStore(levels.subscribe, levels.sfx, () => 0.3)
   const playing = useSyncExternalStore(levels.subscribe, musicOn, () => false)
   const on = useSyncExternalStore(levels.subscribe, sound.enabled, () => false)
   const record = useSyncExternalStore(subscribeHymn, piano.hymn, () => piano.hymn())
@@ -61,7 +61,7 @@ export function Balance({ onLeave }: { onLeave?: () => void }) {
   }, [])
 
   /** any change from here is a wish to hear it: switch the sound on (the chip still mutes everything) */
-  const apply = (next: { music?: number; clicks?: number }) => {
+  const apply = (next: { music?: number; sfx?: number }) => {
     if (!sound.enabled()) { unlockAudio(); sound.set(true) }
     if ((next.music ?? 0) > 0 && !needle.down()) needle.set(true)
     levels.set(next)
@@ -70,8 +70,8 @@ export function Balance({ onLeave }: { onLeave?: () => void }) {
     const r = svg.current!.getBoundingClientRect()
     return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H] as const
   }
-  const drag = useRef<'music' | 'clicks' | 'master' | null>(null)
-  const down = (part: 'music' | 'clicks' | 'master') => (e: PointerEvent) => {
+  const drag = useRef<'music' | 'sfx' | 'master' | null>(null)
+  const down = (part: 'music' | 'sfx' | 'master') => (e: PointerEvent) => {
     e.preventDefault()
     svg.current?.setPointerCapture?.(e.pointerId)
     drag.current = part
@@ -79,10 +79,10 @@ export function Balance({ onLeave }: { onLeave?: () => void }) {
   const move = (e: PointerEvent) => {
     const part = drag.current
     if (!part) return
-    const [x, y] = at(e), cur = toBalance(levels.music(), levels.clicks())
+    const [x, y] = at(e), cur = toBalance(levels.music(), levels.sfx())
     if (part === 'master') {
       const m = Math.max(0, Math.min(1, (BASE - 12 - y) / RISE))
-      apply(cur.master > 0 ? fromBalance(m, cur.tilt) : { music: m, clicks: m })
+      apply(cur.master > 0 ? fromBalance(m, cur.tilt) : { music: m, sfx: m })
       return
     }
     // the end follows the pointer around the pivot
@@ -92,21 +92,21 @@ export function Balance({ onLeave }: { onLeave?: () => void }) {
     apply(fromBalance(base, -ang / MAX_A))
   }
   const up = () => {
-    if (drag.current === 'clicks' || drag.current === 'master') sound.note(3, 'open')
+    if (drag.current === 'sfx' || drag.current === 'master') sound.note(3, 'open')
     drag.current = null
   }
 
-  const keys = (part: 'music' | 'clicks' | 'master') => (e: KeyboardEvent) => {
+  const keys = (part: 'music' | 'sfx' | 'master') => (e: KeyboardEvent) => {
     const step = ({ ArrowUp: 0.05, ArrowRight: 0.05, ArrowDown: -0.05, ArrowLeft: -0.05, PageUp: 0.25, PageDown: -0.25 } as Record<string, number>)[e.key]
-    const cur = part === 'music' ? levels.music() : part === 'clicks' ? levels.clicks() : levels.master()
+    const cur = part === 'music' ? levels.music() : part === 'sfx' ? levels.sfx() : levels.master()
     const next = e.key === 'Home' ? 0 : e.key === 'End' ? 1 : step === undefined ? undefined : cur + step
     if (next === undefined) return
     e.preventDefault()
-    if (part === 'master') { const b = toBalance(levels.music(), levels.clicks()); apply(b.master > 0 ? fromBalance(next, b.tilt) : { music: next, clicks: next }) }
+    if (part === 'master') { const b = toBalance(levels.music(), levels.sfx()); apply(b.master > 0 ? fromBalance(next, b.tilt) : { music: next, sfx: next }) }
     else apply({ [part]: next })
     if (part !== 'music') sound.note(3, 'open')
   }
-  const slider = (part: 'music' | 'clicks' | 'master', label: string, v: number) => ({
+  const slider = (part: 'music' | 'sfx' | 'master', label: string, v: number) => ({
     role: 'slider', tabIndex: 0, 'aria-label': label, 'aria-valuemin': 0, 'aria-valuemax': 100,
     'aria-valuenow': Math.round(v * 100), 'aria-valuetext': v ? pct(v) : 'off',
     onKeyDown: keys(part), onPointerDown: down(part), className: styles.handle,
@@ -146,8 +146,8 @@ export function Balance({ onLeave }: { onLeave?: () => void }) {
           <ellipse rx={5.2} ry={3.6} transform="rotate(-22)" className={styles.notehead} />
           <line x1={4.8} y1={-1} x2={4.8} y2={-17} className={styles.ink} />
         </g>
-        <text x={rx} y={ry - 30} textAnchor="middle" className={styles.lvl}>clicks {click ? pct(click) : 'off'}</text>
-        <g {...slider('clicks', 'Click note volume', click)}>
+        <text x={rx} y={ry - 30} textAnchor="middle" className={styles.lvl}>sfx {click ? pct(click) : 'off'}</text>
+        <g {...slider('sfx', 'Sound effects volume', click)}>
           <rect x={rx - 24} y={ry - 44} width={48} height={56} />
         </g>
 

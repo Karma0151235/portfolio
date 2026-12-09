@@ -6,7 +6,7 @@ import styles from './chrome.module.css'
 
 /**
  * The sound chip on every page: the chip mutes and unmutes everything; the caret beside it opens the levels,
- * drawn as a balance (music on one end, click notes on the other, the pivot's height the master).
+ * drawn as a balance (music on one end, sound effects on the other, the pivot's height the master).
  */
 export function SoundToggle() {
   const on = useSyncExternalStore((cb) => sound.subscribe(cb), sound.enabled, () => false)

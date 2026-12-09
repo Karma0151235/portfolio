@@ -36,14 +36,14 @@ export const tracing: { lede: { text: string; highlight: string }; steps: [Step,
     },
     {
       heading: 'And a volume slider became a balance.',
-      body: 'Three sliders for master, music and clicks would be correct and forgettable. So the sound menu is a seesaw: the music on one end, the click notes on the other. **The low end is the louder**, and the height of the pivot is the master. Every mix is still ==one drag away==, and each end works from the keyboard.',
+      body: 'Three sliders for master, music and sound effects would be correct and forgettable. So the sound menu is a seesaw: the music on one end, the sound effects on the other. **The low end is the louder**, and the height of the pivot is the master. Every mix is still ==one drag away==, and each end works from the keyboard.',
       figure: {
         builder: 'seesaw', params: {}, caption: 'The levels, weighed against each other',
         labels: [
           { anchor: 'slider', value: 'A slider', caption: 'THE USUAL WAY', side: 'left', dy: 30 },
           { anchor: 'music', value: 'The balance', caption: 'TILT IT TO MIX', side: 'right', dy: -40, red: true },
         ],
-        brief: 'Claim: the volume slider became a seesaw with music and clicks on its ends. Drawing: a plain slider, then a beam on a pivot with a record on one end and a note on the other; a vermilion ball rolls to the low end.',
+        brief: 'Claim: the volume slider became a seesaw with music and sound effects on its ends. Drawing: a plain slider, then a beam on a pivot with a record on one end and a note on the other; a vermilion ball rolls to the low end.',
       },
     },
   ],

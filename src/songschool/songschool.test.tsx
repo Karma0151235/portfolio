@@ -6,7 +6,7 @@ vi.mock('next/image', () => ({ default: ({ alt }: { alt: string }) => <span role
 
 import { HYMNS } from '@/ui/hymns'
 import { piano } from '@/ui/piano'
-import { clicks, lid, musicOn, sound } from '@/ui/sound'
+import { sfx, lid, musicOn, sound } from '@/ui/sound'
 import { SLEEVES } from './sleeves'
 import { SongSchool } from './SongSchool'
 
@@ -46,7 +46,7 @@ describe('Song School', () => {
     expect(ctl).toHaveAttribute('aria-valuetext', 'lid closed, music silent')
     // closing the lid silences the music only: the sound stays on, the clicks keep their level
     expect(sound.enabled()).toBe(true)
-    expect(clicks.level()).toBe(0.3)
+    expect(sfx.level()).toBe(0.3)
     // dropping the needle opens the lid again to where it was left
     fireEvent.click(screen.getByRole('button', { name: 'drop the needle' }))
     expect(lid.level()).toBe(0.75)
