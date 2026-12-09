@@ -15,7 +15,7 @@ import { archedWalls } from './arches'
 import { FIGURE_H, Walker, figureMesh, setPose } from './figures'
 import { VisitorLabel } from './VisitorLabel'
 import { BELFRY_AT, Pendulum, belfry } from './belfry'
-import { siteCircle } from './site'
+import { siteCircle, siteReach } from './site'
 import { BellCard, type BellStatus } from '@/bell/BellCard'
 import { ringBell, sendNote } from '@/bell/client'
 import type { Joint, Ragdoll } from './ragdoll'
@@ -230,8 +230,9 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
       cam.position.set(view.tx + Math.sin(view.az) * Math.cos(e) * R, Math.sin(e) * R, view.tz + Math.cos(view.az) * Math.cos(e) * R)
       cam.lookAt(view.tx, 0, view.tz); cam.zoom = view.zoom; cam.updateProjectionMatrix()
     }
-    // the plan is ~100 units wide: in portrait, widen the frustum until the whole model fits across
-    const fit = () => Math.max(1, 118 / (FR * (el.clientWidth / el.clientHeight)))
+    // in portrait, widen the frustum until everything on the site, the bell included, fits across however the model turns
+    const ACROSS = 2 * siteReach() + 6
+    const fit = () => Math.max(1, ACROSS / (FR * (el.clientWidth / el.clientHeight)))
     const resize = () => {
       const w = el.clientWidth, h = el.clientHeight, a = w / h, f = FR * fit()
       renderer.setSize(w, h)

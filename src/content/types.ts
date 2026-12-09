@@ -74,6 +74,8 @@ export type Media = {
   video?: string
   post?: string
   repo?: string
+  /** the repo is private: shown as a tag, not a link visitors would find a 404 behind */
+  repoPrivate?: boolean
   /** evidence that real users used it, e.g. a feedback folder */
   proof?: string
 }
@@ -120,6 +122,8 @@ export type RepoItem = {
   year: string
   tags: string[]
   repo?: string
+  /** the repo is private: shown as a tag, not a link */
+  repoPrivate?: boolean
   link?: string
   /** iframe URL, loaded on click */
   embed?: string

@@ -119,6 +119,19 @@ test('old /work links redirect to /projects', async ({ page }) => {
   expect(new URL(page.url()).pathname).toBe('/projects')
 })
 
+test('on a phone, the room links sit on one line', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const tops = await page.getByRole('navigation', { name: 'Rooms' }).getByRole('link').evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().top)))
+  expect(tops.length).toBe(5)
+  expect(new Set(tops).size).toBe(1)
+})
+
+test('contact says what roles are wanted', async ({ page }) => {
+  await page.goto('/contact')
+  await expect(page.getByText(/strategy, consulting or product/i)).toBeVisible()
+})
+
 test('contact shows the email', async ({ page }) => {
   await page.goto('/contact')
   await expect(page.getByText('stephentee88@gmail.com')).toBeVisible()

@@ -20,7 +20,7 @@ export default function ContactRoom() {
     <>
       <TopBar room="Contact" />
       <main id="main" className={room.main}>
-        <RoomHeader index="the west door" title="Contact" lede="The quickest way in is a message on LinkedIn." />
+        <RoomHeader index="the west door" title="Contact" lede="I’m looking for roles in strategy, consulting or product. I’m always building something, though, so if you have a problem worth solving, get in touch. The quickest way in is a message on LinkedIn." />
         <ul className={styles.links}>
           {site.email && <li><span className={styles.k}>Email</span><CopyEmail email={site.email} /></li>}
           {LINKS.map(([k, href, v]) => (

@@ -17,6 +17,17 @@ describe('ProductViewer', () => {
     expect(container.querySelector('iframe')!.getAttribute('src')).toContain('youtube-nocookie.com/embed/ABiwPSwpz3g')
   })
 
+  it('marks a private repository instead of linking visitors to a 404', () => {
+    render(<ProductViewer title="Terang" media={{ live: 'https://terang4u.vercel.app', repo: 'https://github.com/x/y', repoPrivate: true }} />)
+    expect(screen.getByText('Private repository')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /repo/i })).toBeNull()
+  })
+
+  it('marks Terang and Minto private, and links the rest', () => {
+    const priv = work.filter((w) => w.media?.repoPrivate).map((w) => w.slug)
+    expect(priv).toEqual(['terang', 'minto'])
+  })
+
   it('switches tabs and links the repo out', () => {
     render(<ProductViewer title="X" media={{ live: 'https://a.app', video: 'id1', repo: 'https://github.com/x/y' }} />)
     fireEvent.click(screen.getByRole('tab', { name: 'Video' }))

@@ -36,7 +36,9 @@ export function ProductViewer({ media, title }: { media: Media; title: string })
         </div>
         <span className={`mono ${styles.host}`}>{tab ? host : ''}</span>
         {media.proof && <a className={styles.repo} href={media.proof} target="_blank" rel="noreferrer">Proof of use ↗</a>}
-        {media.repo && <a className={styles.repo} href={media.repo} target="_blank" rel="noreferrer">Repo ↗</a>}
+        {media.repo && (media.repoPrivate
+          ? <span className={styles.private}>Private repository</span>
+          : <a className={styles.repo} href={media.repo} target="_blank" rel="noreferrer">Repo ↗</a>)}
       </div>
       {tab && (
         <div className={styles.frame}>

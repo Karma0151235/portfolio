@@ -22,7 +22,7 @@ function Product({ p }: { p: RepoItem }) {
       <p className={styles.blurb}>{p.blurb}</p>
       <div className={styles.links}>
         {p.link && <a href={p.link} target="_blank" rel="noreferrer">Open ↗</a>}
-        {p.repo && <a href={p.repo} target="_blank" rel="noreferrer">Repo ↗</a>}
+        {p.repo && (p.repoPrivate ? <span className={styles.private}>Private repository</span> : <a href={p.repo} target="_blank" rel="noreferrer">Repo ↗</a>)}
       </div>
     </li>
   )
@@ -47,7 +47,7 @@ export function Shelf() {
       <section className={styles.shelf} aria-labelledby="products">
         <h2 id="products" className={styles.h}>Products</h2>
         <p className={styles.note}>Everything else I&apos;ve built: coursework, experiments, side projects.</p>
-        <ul className={styles.grid}>{repository.products.map((p) => <Product key={p.slug} p={p} />)}</ul>
+        <ul className={styles.grid} aria-label="Products">{repository.products.map((p) => <Product key={p.slug} p={p} />)}</ul>
       </section>
     </>
   )

@@ -1,4 +1,4 @@
-import { siteCircle } from './site'
+import { siteCircle, siteReach } from './site'
 import { CONTEXT_WALLS, ROOMS, outlineShape } from './plan'
 import { BELFRY_AT } from './belfry'
 
@@ -19,5 +19,13 @@ describe('the sun study ring', () => {
 
   it('stays about the size it was, so the sun arc still fits the frame', () => {
     expect(r).toBeLessThanOrEqual(62)
+  })
+})
+
+describe('framing the model on a narrow screen', () => {
+  it('reaches far enough from the turning centre to keep the bell in view as the model turns', () => {
+    const [bx, by] = BELFRY_AT
+    expect(siteReach()).toBeGreaterThanOrEqual(Math.hypot(bx - 50, by - 38) + 2)
+    expect(siteReach()).toBeLessThan(72) // and no further, or the building shrinks for nothing
   })
 })

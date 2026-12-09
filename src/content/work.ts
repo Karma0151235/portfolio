@@ -127,7 +127,7 @@ export const work: Story[] = [
     flow: { category: 'Public sector', outcome: 'Live & shipped' },
     status: 'live',
     logo: ['alibaba'],
-    media: { live: 'https://terang4u.vercel.app', repo: GH + 'terang-alibaba' },
+    media: { live: 'https://terang4u.vercel.app', repo: GH + 'terang-alibaba', repoPrivate: true },
     architecture: {
       caption: 'Terang, as built',
       nodes: [
@@ -187,7 +187,7 @@ export const work: Story[] = [
     flow: { category: 'Retail ops', outcome: 'Live & shipped' },
     status: 'live',
     logo: ['shopee'],
-    media: { live: 'https://minto-iota.vercel.app', repo: GH + 'minto_HACKERMEN' },
+    media: { live: 'https://minto-iota.vercel.app', repo: GH + 'minto_HACKERMEN', repoPrivate: true },
     architecture: {
       caption: 'Minto, as built',
       nodes: [
