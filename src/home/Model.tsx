@@ -11,6 +11,7 @@ import { sound } from '@/ui/sound'
 import { CONTEXT_WALLS, columns, outlineShape, ROOMS, roomBBox, roomCenter, W, type Room, type RoomId } from './plan'
 import type { Sky } from './sky'
 import { useRoomFlight } from './useRoomFlight'
+import { archedWalls } from './arches'
 import styles from './home.module.css'
 
 const FR = 120
@@ -152,7 +153,8 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
     const ctxSp = spring(0)
     for (const w of CONTEXT_WALLS) {
       const sh = outlineShape(w); sh.holes.push(outlineShape(w, 0.6))
-      const g = flat(new ExtrudeGeometry(sh, { depth: w.h, bevelEnabled: false }))
+      // where a route passes through, the wall has arched doorways in it
+      const g = archedWalls(w.rect, 0.6, w.h) ?? flat(new ExtrudeGeometry(sh, { depth: w.h, bevelEnabled: false }))
       const m = new Mesh(g, cardMat); m.castShadow = m.receiveShadow = true; ctx.add(m)
       ctx.add(new LineSegments(new EdgesGeometry(g, 30), lineMat(0.35)))
     }
@@ -170,7 +172,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
     const live: Live[] = ROOMS.map((r) => {
       const g = new Group(); pivot.add(g)
       const sh = outlineShape(r); sh.holes.push(outlineShape(r, 0.7))
-      const wg = flat(new ExtrudeGeometry(sh, { depth: r.h, bevelEnabled: false, curveSegments: 24 }))
+      const wg = (r.rect && archedWalls(r.rect, 0.7, r.h, r.apse)) || flat(new ExtrudeGeometry(sh, { depth: r.h, bevelEnabled: false, curveSegments: 24 }))
       const wall = new Mesh(wg, cardMat); wall.castShadow = wall.receiveShadow = true; g.add(wall)
       const edges = new LineSegments(new EdgesGeometry(wg, 30), lineMat(r.hidden ? 0.4 : 0.75)); g.add(edges)
       const floor = new Mesh(flat(new ShapeGeometry(outlineShape(r), 24)), new MeshBasicMaterial({ color: INK, transparent: true, opacity: 0.03 }))
