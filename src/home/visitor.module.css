@@ -1,0 +1,9 @@
+/* a callout over a figure: the verger's card, small, with a leader line down to the head */
+.callout { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .15s var(--ease-ui); will-change: transform; }
+.card { position: relative; background: #fff; border: 1px solid rgba(31, 63, 191, .22); border-radius: 10px; padding: 8px 11px 9px; box-shadow: 0 10px 28px rgba(14, 26, 51, .08); white-space: nowrap; animation: rise .2s var(--ease-ui); }
+.card::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 14px; background: rgba(31, 63, 191, .45); }
+.eyebrow { font: 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+.when { font: 500 13px/1.3 var(--sans); color: var(--text); margin-top: 5px; }
+.route { font: 300 12px/1.35 var(--sans); color: #26324d; margin-top: 2px; }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } .callout { transition: none; } }

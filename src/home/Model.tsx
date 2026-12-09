@@ -1,8 +1,8 @@
 'use client'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  BufferGeometry, Color, CylinderGeometry, DirectionalLight, EdgesGeometry, ExtrudeGeometry, Group, HemisphereLight, Line, LineBasicMaterial,
+  BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, EdgesGeometry, ExtrudeGeometry, Group, HemisphereLight, Line, LineBasicMaterial,
   LineDashedMaterial, LineLoop, LineSegments, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, OrthographicCamera, PCFSoftShadowMap,
   PlaneGeometry, Raycaster, Scene, ShadowMaterial, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three'
@@ -12,6 +12,9 @@ import { CONTEXT_WALLS, columns, outlineShape, ROOMS, roomBBox, roomCenter, W, t
 import type { Sky } from './sky'
 import { useRoomFlight } from './useRoomFlight'
 import { archedWalls } from './arches'
+import { FIGURE_H, Walker, figureMesh, pose, setPose } from './figures'
+import { VisitorLabel } from './VisitorLabel'
+import type { Visit } from '@/visits/visits'
 import styles from './home.module.css'
 
 const FR = 120
@@ -39,6 +42,8 @@ type Props = {
   bindEnter(fn: (id: RoomId) => boolean): void
   /** the renderer couldn't start: show the flat plan instead */
   onFail(): void
+  /** recent visits: each walks the plan as a figure, retracing its route */
+  visitors: Visit[]
 }
 
 /** the light for a sky: the sun's direction in the plan's frame (east +x, north -z), colours and levels */
@@ -60,7 +65,11 @@ const hourNow = (s: Sky) => {
   return (+m[1] % 12) + (m[3] === 'pm' ? 12 : 0) + +m[2] / 60
 }
 
-export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, onFail }: Props) {
+export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, onFail, visitors }: Props) {
+  const visitorsRef = useRef(visitors)
+  useEffect(() => { visitorsRef.current = visitors }, [visitors])
+  const labelEl = useRef<HTMLDivElement>(null)
+  const [label, setLabel] = useState<{ visit: Visit | null; now: number }>({ visit: null, now: 0 })
   const skyRef = useRef(sky)
   useEffect(() => { skyRef.current = sky }, [sky])
   const host = useRef<HTMLDivElement>(null)
@@ -184,6 +193,23 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
     })
     ctx.scale.y = 0.001
 
+    // visitors: scale figures re-walking real visits. An invisible box each is what the pointer finds.
+    type Fig = { w: Walker; g: Group; hit: Mesh; visit: Visit }
+    let figs: Fig[] = [], figsFor: Visit[] | null = null
+    const hitG = new BoxGeometry(1.8, FIGURE_H + 0.4, 1.8); hitG.translate(0, (FIGURE_H + 0.4) / 2, 0)
+    const hitM = new MeshBasicMaterial({ visible: false })
+    const syncFigs = () => {
+      if (visitorsRef.current === figsFor) return
+      figsFor = visitorsRef.current
+      for (const f of figs) pivot.remove(f.g, f.hit)
+      figs = figsFor.slice(0, 6).map((visit) => {
+        const f: Fig = { w: new Walker(visit, Math.random, { still: reduced }), g: figureMesh(), hit: new Mesh(hitG, hitM), visit }
+        f.hit.userData.fig = f; pivot.add(f.g, f.hit)
+        return f
+      })
+    }
+    let figHover: Fig | null = null, pinned: Fig | null = null, shownFig: Fig | null = null, lastT = performance.now()
+
     // camera
     const view = { elev: Math.PI / 2 - 0.001, az: 0, rot: 0, zoom: 1, tx: 0, tz: 0 }
     let rotVel = IDLE, elevT = REST.elev
@@ -282,12 +308,21 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
 
     // input
     const ray = new Raycaster(), ndc = new Vector2(-9, -9)
+    let touch = false
+    // a figure in front of a room is what the pointer is on: it wins over the room
+    const pick = () => {
+      ray.setFromCamera(ndc, cam)
+      const hit = ray.intersectObjects([...figs.filter((f) => f.g.visible).map((f) => f.hit), ...pickables], false)[0]?.object
+      figHover = (hit?.userData.fig as Fig | undefined) ?? null
+      hover = figHover ? null : ((hit?.userData.live as Live | undefined) ?? null)
+    }
     let hover: Live | null = null, down: { x: number; y: number; lx: number; ly: number } | null = null, dragging = false
     const setNdc = (e: PointerEvent) => { const r = el.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1) }
     const onDown = (e: PointerEvent) => {
       if (mode !== 'model') return
       setNdc(e); down = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY }; dragging = false
-      if (e.pointerType !== 'mouse') { ray.setFromCamera(ndc, cam); hover = (ray.intersectObjects(pickables, false)[0]?.object.userData.live as Live) ?? null }
+      touch = e.pointerType !== 'mouse'
+      if (touch) pick()
       el.setPointerCapture(e.pointerId)
     }
     const onMove = (e: PointerEvent) => {
@@ -304,6 +339,8 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
     const onUp = () => {
       el.classList.remove(styles.grabbing)
       if (down && !dragging && hover && mode === 'model') enter(hover.r.id)
+      // on touch there is no hover: a tap shows a figure's label, a tap elsewhere hides it
+      if (down && !dragging && touch) pinned = figHover && pinned !== figHover ? figHover : null
       down = null; dragging = false
       elevT = Math.min(TILT[1], Math.max(TILT[0], view.elev))
     }
@@ -322,8 +359,9 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
         view.elev += (elevT - view.elev) * 0.12
       }
       pivot.rotation.y = view.rot
-      if (mode === 'model' && !dragging && !down) { ray.setFromCamera(ndc, cam); hover = (ray.intersectObjects(pickables, false)[0]?.object.userData.live as Live) ?? null }
+      if (mode === 'model' && !dragging && !down && !touch) pick()
       el.classList.toggle(styles.hovering, !!hover && !dragging && mode === 'model')
+      el.classList.toggle(styles.grab, !!figHover && !dragging && mode === 'model')
       const springs = [ctxSp, ...live.flatMap((L) => [L.sp, L.hov])]
       for (const L of live) { if (mode === 'model') L.hov.t = L === hover || lit.current.includes(L.r.id) ? 1 : 0; (L.floor.material as MeshBasicMaterial).opacity = 0.03 + Math.max(0, L.hov.x) * 0.1 }
       for (const s of springs) { s.v += (s.t - s.x) * s.k; s.v *= s.d; s.x += s.v }
@@ -355,6 +393,30 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
       hourPos.forEach((v, h) => put(hourEls.current[h], s ? v : null, shown * (s && Math.abs(h - hourNow(s)) < 0.6 ? 0.25 : 0.85)))
       put(sunEl.current, up ? sunPos : null, shown)
       put(northEl.current, s ? north : null, shown * 0.8)
+      // the figures walk only while the model is at rest; they leave with it when a room is entered
+      const nowT = performance.now(), dt = Math.min(0.1, (nowT - lastT) / 1000); lastT = nowT
+      syncFigs()
+      const people = mode === 'model' ? Math.max(0, Math.min(1, ctxSp.x)) : 0
+      for (const f of figs) {
+        f.w.update(dt)
+        const [px, py] = f.w.position, a = f.w.alpha * people
+        f.g.position.set(px - 50, 0, py - 38); f.hit.position.copy(f.g.position)
+        f.g.rotation.y = view.az - view.rot // upright, turned to face the viewer
+        f.g.visible = a > 0.01
+        // the one under the pointer is inked in full, so it's clear whose label it is
+        if (f.g.visible) setPose(f.g, pose(f.w.phase, f.w.state === 'walking' ? 'walk' : 'stand'), FIGURE_H, a * (f === shownFig ? 1.6 : 1))
+      }
+      if (pinned && !pinned.g.visible) pinned = null
+      const show = mode === 'model' ? (figHover ?? pinned) : null
+      if (show !== shownFig) { shownFig = show; setLabel({ visit: show?.visit ?? null, now: Date.now() }) }
+      if (labelEl.current) {
+        if (show) {
+          const [px, py] = show.w.position
+          tmp.set(px - 50, FIGURE_H + 0.15, py - 38); pivot.localToWorld(tmp); tmp.project(cam)
+          labelEl.current.style.transform = `translate(${((tmp.x + 1) / 2) * el.clientWidth}px, ${((1 - tmp.y) / 2) * el.clientHeight}px) translate(-50%, calc(-100% - 14px))`
+        }
+        labelEl.current.style.opacity = show ? '1' : '0'
+      }
       renderer.render(scene, cam)
     }
     loop()
@@ -390,6 +452,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
         })}</svg>
       </div>
       <div ref={northEl} className={styles.north} aria-hidden="true">N</div>
+      <VisitorLabel ref={labelEl} visit={label.visit} now={label.now} />
       <div ref={floorEl} className={styles.floor} aria-hidden="true" />
     </>
   )

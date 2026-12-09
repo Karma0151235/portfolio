@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { Inter, JetBrains_Mono } from 'next/font/google'
 import { Ambient } from '@/ui/Ambient'
 import { CommandPalette } from '@/ui/CommandPalette'
+import { Recorder } from '@/visits/Recorder'
 import './globals.css'
 
 const sans = Inter({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--font-sans' })
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <CommandPalette />
         <Ambient />
+        <Recorder />
       </body>
     </html>
   )

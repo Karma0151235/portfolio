@@ -48,3 +48,4 @@
 .flying .hour, .flying .sunMark, .flying .north { opacity: 0 !important; }
 .flying .vergerWrap { opacity: 0; pointer-events: none; }
 .vergerWrap { transition: opacity .35s var(--ease-ui); }
+.grab { cursor: grab; }

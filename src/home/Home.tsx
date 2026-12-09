@@ -11,6 +11,7 @@ import { ROOMS, type RoomId } from './plan'
 import { klTime, skyAt, type Sky } from './sky'
 import { Verger } from '@/verger/Verger'
 import type { Entry } from '@/verger/search'
+import type { Visit } from '@/visits/visits'
 import styles from './home.module.css'
 
 const Model = dynamic(() => import('./Model'), { ssr: false })
@@ -45,6 +46,13 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
   const from = useSyncExternalStore(subscribeNever, readFrom, () => null)
   const sky = useSyncExternalStore(everyHalfMinute, skyNow, () => null)
   const [flying, setFlying] = useState(false)
+  // the latest visits, to walk the plan; none (or a failed fetch) just means an empty building
+  const [visitors, setVisitors] = useState<Visit[]>([])
+  useEffect(() => {
+    let live = true
+    fetch('/api/visits').then((r) => (r.ok ? r.json() : [])).then((v: unknown) => { if (live && Array.isArray(v)) setVisitors(v as Visit[]) }).catch(() => {})
+    return () => { live = false }
+  }, [])
   const enter = useRef<((id: RoomId) => boolean) | null>(null)
   const lit = useRef<RoomId[]>([])
 
@@ -60,7 +68,7 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
 
   return (
     <main id="main" className={`${styles.home} ${flying ? styles.flying : ''}`} data-sky={!sky ? 'day' : sky.night ? 'night' : sky.warm > 0.35 ? 'golden' : 'day'}>
-      {gl === true && <Model reduced={reduced} sky={sky} from={from} lit={lit} onFlying={setFlying} bindEnter={(fn) => { enter.current = fn }} onFail={() => { enter.current = null; setFailed(true) }} />}
+      {gl === true && <Model reduced={reduced} sky={sky} from={from} lit={lit} onFlying={setFlying} bindEnter={(fn) => { enter.current = fn }} onFail={() => { enter.current = null; setFailed(true) }} visitors={visitors} />}
       {gl === false && <div className={styles.fallbackWrap}><PlanFallback /></div>}
       <div className={styles.copy}>
         <div className="eyebrow">{site.name} · Kuala Lumpur</div>
