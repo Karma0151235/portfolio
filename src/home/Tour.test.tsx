@@ -1,0 +1,70 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { sound } from '@/ui/sound'
+import { TourLink } from './Tour'
+
+const reduced = (on: boolean) => {
+  window.matchMedia = ((q: string) => ({ matches: on && q.includes('reduce'), addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia
+}
+
+describe('the tour', () => {
+  beforeEach(() => reduced(false))
+
+  it('loads nothing until it is asked for', () => {
+    const { container } = render(<TourLink />)
+    expect(screen.getByRole('button', { name: /watch the one-minute tour/i })).toBeInTheDocument()
+    expect(container.ownerDocument.querySelector('video')).toBeNull()
+  })
+
+  it('opens a player for the film, which only downloads on play', async () => {
+    render(<TourLink />)
+    await userEvent.click(screen.getByRole('button', { name: /watch the one-minute tour/i }))
+    const dialog = screen.getByRole('dialog', { name: 'The tour' })
+    const video = dialog.querySelector('video')!
+    expect(video).toHaveAttribute('src', '/tour/tour.mp4')
+    expect(video).toHaveAttribute('poster', '/tour/poster.jpg')
+    expect(video).toHaveAttribute('preload', 'none')
+    expect(video).toHaveAttribute('controls')
+    expect(video).toHaveAttribute('autoplay')
+  })
+
+  it('credits the music', async () => {
+    render(<TourLink />)
+    await userEvent.click(screen.getByRole('button', { name: /watch the one-minute tour/i }))
+    expect(screen.getByRole('dialog')).toHaveTextContent('Baldachin')
+  })
+
+  it('closes on Escape and on Close, giving focus back to the link', async () => {
+    render(<TourLink />)
+    const open = screen.getByRole('button', { name: /watch the one-minute tour/i })
+    await userEvent.click(open)
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(open).toHaveFocus()
+    await userEvent.click(open)
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(open).toHaveFocus()
+  })
+
+  it('does not start the film by itself under reduced motion', async () => {
+    reduced(true)
+    render(<TourLink />)
+    await userEvent.click(screen.getByRole('button', { name: /watch the one-minute tour/i }))
+    expect(screen.getByRole('dialog').querySelector('video')).not.toHaveAttribute('autoplay')
+  })
+
+  it("quiets the site's own sound while the film plays, and brings it back after", async () => {
+    sound.set(true)
+    render(<TourLink />)
+    const open = screen.getByRole('button', { name: /watch the one-minute tour/i })
+    await userEvent.click(open)
+    expect(sound.enabled()).toBe(false)
+    await userEvent.keyboard('{Escape}')
+    expect(sound.enabled()).toBe(true)
+    sound.set(false)
+    await userEvent.click(open)
+    await userEvent.keyboard('{Escape}')
+    expect(sound.enabled()).toBe(false)
+  })
+})

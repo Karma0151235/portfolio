@@ -5,7 +5,7 @@
   "scripts": {
     "capture": "tsx capture/capture.ts",
     "studio": "remotion studio",
-    "render": "remotion render Tour out/tour.mp4 --crf=24 && remotion still Tour out/poster.jpg --frame=45 && cp out/tour.mp4 out/poster.jpg ../public/tour/",
+    "render": "remotion render Tour out/tour.mp4 --crf=28 && remotion still Tour out/poster.jpg --frame=200 && cp out/tour.mp4 out/poster.jpg ../public/tour/",
     "test": "vitest run"
   },
   "dependencies": {

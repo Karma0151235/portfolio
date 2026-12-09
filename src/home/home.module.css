@@ -43,6 +43,8 @@
 .set { display: inline-block; margin-top: 14px; pointer-events: auto; font: 12px var(--mono); color: var(--ink); text-decoration: none; border-bottom: 1px solid rgba(31, 63, 191, .35); padding-bottom: 2px; }
 .set:hover { border-bottom-color: var(--ink); }
 .flying .set { pointer-events: none; }
+.links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; margin-top: 14px; }
+.links .set { margin-top: 0; }
 /* the sun-path drawing over the model */
 .hour, .sunMark, .north { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; will-change: transform; color: var(--ink); }
 .hour i { display: block; width: 4px; height: 4px; border-radius: 50%; background: var(--paper-home, #f7f8fa); border: 1px solid var(--ink); }

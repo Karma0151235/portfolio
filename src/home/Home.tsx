@@ -1,5 +1,6 @@
 'use client'
 import { VisitorCount, useVisits } from '@/visits/counts'
+import { TourLink } from './Tour'
 import type { Visit } from '@/visits/visits'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
@@ -72,7 +73,10 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
         <div className="eyebrow">{site.name} · Kuala Lumpur</div>
         <h1>{site.headline}</h1>
         <p>I turn a business problem into a working product, and measure what it changed.</p>
-        <Link href="/drawings" className={styles.set}>download the drawing set →</Link>
+        <div className={styles.links}>
+          <TourLink />
+          <Link href="/drawings" className={styles.set}>download the drawing set →</Link>
+        </div>
       </div>
       {verger.length > 0 && (
         <div className={styles.vergerWrap}><Verger index={verger} onLight={(rooms) => { lit.current = rooms }} onGo={(href, e) => {

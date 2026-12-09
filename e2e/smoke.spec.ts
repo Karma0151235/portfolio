@@ -227,3 +227,26 @@ test('film mode says where the bell is, for the tour capture; normal visits do n
   await expect(page.locator('main canvas')).toBeVisible()
   await expect(page.locator('[data-bell]')).toHaveCount(0)
 })
+
+test('the one-minute tour opens from the plan, loads nothing until played, and closes', async ({ page, request }) => {
+  await page.goto('/?me')
+  await page.getByRole('button', { name: /watch the one-minute tour/i }).click()
+  const dialog = page.getByRole('dialog', { name: 'The tour' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.locator('video')).toHaveAttribute('preload', 'none')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  expect((await request.head('/tour/tour.mp4')).status()).toBe(200)
+  expect((await request.head('/tour/poster.jpg')).status()).toBe(200)
+})
+
+test('on a phone, the tour fits the screen and can be closed', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/?me')
+  await page.getByRole('button', { name: /watch the one-minute tour/i }).click()
+  const box = await page.getByRole('dialog', { name: 'The tour' }).boundingBox()
+  expect(box!.x).toBeGreaterThanOrEqual(0)
+  expect(box!.x + box!.width).toBeLessThanOrEqual(390)
+  await page.getByRole('button', { name: 'Close' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
