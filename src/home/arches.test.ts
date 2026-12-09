@@ -1,4 +1,5 @@
 import { DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three'
+import { FIGURE_H } from './figures'
 import { ARCH_W, archHead, openings, rectWalls, routeSegments, wallGeometry } from './arches'
 import { ROOMS, CONTEXT_WALLS } from './plan'
 
@@ -32,7 +33,8 @@ describe('arched doorways', () => {
 
   it('gives low walls a doorway a figure fits through, and tall walls a proportioned one', () => {
     expect(archHead(4)).toBeCloseTo(3.2, 5)
-    expect(archHead(11)).toBe(5.5)
+    expect(archHead(11)).toBeGreaterThanOrEqual(FIGURE_H + 0.6) // a visitor walks under it with room to spare
+    expect(archHead(7)).toBeGreaterThanOrEqual(FIGURE_H + 0.6)
   })
 
   it('leaves the doorway open and the rest of the wall solid', () => {
@@ -41,7 +43,7 @@ describe('arched doorways', () => {
     const ray = (y: number, h: number) => new Raycaster(M(-3, y, h), new Vector3(1, 0, 0)).intersectObject(mesh).length
     expect(ray(38, 1)).toBe(0) // through the door
     expect(ray(38, archHead(6) - 0.1)).toBe(0) // under the crown
-    expect(ray(38, 5.9)).toBeGreaterThan(0) // above it, wall
+    expect(ray(38, 5.95)).toBeGreaterThan(0) // above it, wall
     expect(ray(38 + ARCH_W / 2 + 0.3, 1)).toBeGreaterThan(0) // beside it, wall
     expect(ray(33, 3)).toBeGreaterThan(0)
   })

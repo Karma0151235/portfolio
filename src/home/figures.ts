@@ -79,9 +79,10 @@ export function setPose(g: Group, p: Pose, H: number, alpha: number) {
 
 /* ---------- the walk ---------- */
 
-export const FIGURE_H = 3.4
-const SPEED = 1.2 // plan units a second: a slow museum pace
-const STRIDE = 1.6 // ground covered by one full stride (two steps)
+export const FIGURE_H = 4.6
+const SCALE = FIGURE_H / 3.4 // pace and stride were set on a 3.4-unit figure; they grow with it so feet don't slide
+const SPEED = 1.2 * Math.sqrt(SCALE) // plan units a second: a slow museum pace (taller people walk faster, as √height)
+const STRIDE = 1.6 * SCALE // ground covered by one full stride (two steps)
 
 const BOXES = [...ROOMS.map(roomBBox), ...CONTEXT_WALLS.map((w) => w.rect)]
 const inside = ([x, y]: Pt) => BOXES.some(([a, b, w, h]) => x > a && x < a + w && y > b && y < b + h)

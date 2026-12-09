@@ -208,7 +208,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
     // visitors: scale figures re-walking real visits. An invisible box each is what the pointer finds.
     type Fig = { w: Walker; g: Group; hit: Mesh; visit: Visit }
     let figs: Fig[] = [], figsFor: Visit[] | null = null
-    const hitG = new BoxGeometry(1.8, FIGURE_H + 0.4, 1.8); hitG.translate(0, (FIGURE_H + 0.4) / 2, 0)
+    const hitG = new BoxGeometry(2.4, FIGURE_H + 0.4, 2.4); hitG.translate(0, (FIGURE_H + 0.4) / 2, 0)
     const hitM = new MeshBasicMaterial({ visible: false })
     const syncFigs = () => {
       if (visitorsRef.current === figsFor) return

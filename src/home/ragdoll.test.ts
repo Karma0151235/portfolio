@@ -32,8 +32,20 @@ describe('a figure picked up and dropped', () => {
     const r = Ragdoll.fromPose(pose(0.3, 'walk'), H)
     const before = r.lengths()
     let k = 0
-    run(r, 16, () => { k++; r.pin('handL', [Math.sin(k / 9) * 4, 3 + Math.cos(k / 7) * 2]) })
+    run(r, 16, () => { k++; r.pin('handL', [(Math.sin(k / 9) * 4 * H) / 3.4, ((3 + Math.cos(k / 7) * 2) * H) / 3.4]) })
     r.lengths().forEach((l, i) => expect(Math.abs(l - before[i]) / before[i]).toBeLessThan(0.05))
+  })
+
+  it('falls and swings the same at any size: a figure twice as tall moves like a scaled-up copy', () => {
+    const small = Ragdoll.fromPose(pose(0.3, 'walk'), 3), big = Ragdoll.fromPose(pose(0.3, 'walk'), 6)
+    let k = 0
+    for (let i = 0; i < 40; i++) {
+      k++
+      small.pin('handL', [Math.sin(k / 9) * 2, 4 + Math.cos(k / 7)]); big.pin('handL', [Math.sin(k / 9) * 4, 8 + Math.cos(k / 7) * 2])
+      small.step(1 / 60); big.step(1 / 60)
+    }
+    const a = small.joints().footR, b = big.joints().footR
+    expect(b[0] / 2).toBeCloseTo(a[0], 2); expect(b[1] / 2).toBeCloseTo(a[1], 2)
   })
 
   it('draws as the same figure: the same lines as a standing one', () => {

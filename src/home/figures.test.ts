@@ -1,9 +1,15 @@
-import { Walker, formatVisit, pose, routeLine } from './figures'
+import { FIGURE_H, Walker, formatVisit, pose, routeLine } from './figures'
 import { NODES, ROOM_NODE, route } from './walk'
 
 /** a repeatable random stream */
 const seeded = (s = 7) => () => { s = (s * 16807) % 2147483647; return s / 2147483647 }
 const near = (p: [number, number], q: readonly number[], r = 1.2) => Math.hypot(p[0] - q[0], p[1] - q[1]) < r
+
+describe('scale figures', () => {
+  it('are large: well over the height of a low aisle wall', () => {
+    expect(FIGURE_H).toBeGreaterThanOrEqual(4.5)
+  })
+})
 
 describe('a scale figure', () => {
   it('strides when walking and stands square when still', () => {
@@ -52,7 +58,8 @@ describe('a visitor walking their route', () => {
     while (w.state === 'outside') w.update(0.05)
     const p0 = [...w.position], ph0 = w.phase
     w.update(0.5)
-    expect(Math.hypot(w.position[0] - p0[0], w.position[1] - p0[1])).toBeCloseTo(0.6, 1)
+    // 1.2 units a second for a 3.4-unit figure; a taller one walks faster as the square root of its height, as people do
+    expect(Math.hypot(w.position[0] - p0[0], w.position[1] - p0[1])).toBeCloseTo(0.5 * 1.2 * Math.sqrt(FIGURE_H / 3.4), 1)
     expect(w.phase).not.toBe(ph0)
   })
 
@@ -125,10 +132,11 @@ describe('a visitor picked up and put down', () => {
     const at = [...w.position]
     const rag = w.grab()
     const j = rag.joints()
-    for (let i = 0; i < 40; i++) { rag.pin('head', [j.head[0] + 3 * Math.min(1, i / 20), j.head[1] + 1]); w.update(1 / 60, [0, 1]) }
+    const s = FIGURE_H / 3.4 // carried about a body's width, whatever the figures' size
+    for (let i = 0; i < 40; i++) { rag.pin('head', [j.head[0] + 3 * s * Math.min(1, i / 20), j.head[1] + s]); w.update(1 / 60, [0, 1]) }
     w.release()
     while ((w.state as string) !== 'returning') w.update(1 / 60, [0, 1])
-    expect(w.position[1] - at[1]).toBeGreaterThan(2) // moved along +y, the figure's "right" in the plan
+    expect(w.position[1] - at[1]).toBeGreaterThan(2 * s) // moved along +y, the figure's "right" in the plan
   })
 
   it('dropped outside the building, leaves, and comes back in through the west door', () => {

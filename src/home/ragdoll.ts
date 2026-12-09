@@ -13,7 +13,8 @@ const STICKS: [Joint, Joint][] = [
   ['neck', 'elbowL'], ['elbowL', 'handL'], ['neck', 'elbowR'], ['elbowR', 'handR'],
   ['hip', 'kneeL'], ['kneeL', 'footL'], ['hip', 'kneeR'], ['kneeR', 'footR'],
 ]
-const GRAVITY = 30, DAMPING = 0.98, ITERATIONS = 8, SUBSTEPS = 2
+/** gravity in figure-heights a second², so a figure of any size falls and swings the same way */
+const GRAVITY = 30 / 3.4, DAMPING = 0.98, ITERATIONS = 8, SUBSTEPS = 2
 
 const mid = (a: V, b: V): V => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
 const avg = (ps: V[]): V => ps.reduce<V>((s, p) => [s[0] + p[0] / ps.length, s[1] + p[1] / ps.length], [0, 0])
@@ -71,7 +72,7 @@ export class Ragdoll {
         if (this.pinned?.j === j) { q[0] = p[0]; q[1] = p[1]; p[0] = this.pinned.at[0]; p[1] = this.pinned.at[1]; continue }
         const vx = (p[0] - q[0]) * DAMPING, vy = (p[1] - q[1]) * DAMPING
         q[0] = p[0]; q[1] = p[1]
-        p[0] += vx; p[1] += vy - GRAVITY * h * h
+        p[0] += vx; p[1] += vy - GRAVITY * this.k * 140 * h * h
       }
       for (let it = 0; it < ITERATIONS; it++) {
         STICKS.forEach(([a, b], i) => {
