@@ -4,7 +4,7 @@ import { Figure } from '@/sketch/Figure'
 import { SketchStage } from '@/sketch/SketchStage'
 import { RichText } from '@/ui/RichText'
 import { NoteLink } from '@/ui/NoteLink'
-import { Outcomes } from '@/ui/Outcomes'
+import { VisitorOutcomes } from '@/visits/counts'
 import { TopBar } from '@/ui/TopBar'
 import story from '@/story/story.module.css'
 import styles from './tracing.module.css'
@@ -39,7 +39,7 @@ export default function TracingFloor() {
 
         <section className={story.outcome} aria-label="By the numbers">
           <div className="eyebrow red">By the numbers</div>
-          <Outcomes items={tracing.outcomes} />
+          <VisitorOutcomes items={tracing.outcomes} />
         </section>
 
         <section className={styles.built} aria-labelledby="tracing-built">

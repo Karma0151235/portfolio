@@ -15,6 +15,7 @@ import { archedWalls } from './arches'
 import { FIGURE_H, Walker, figureMesh, setPose } from './figures'
 import { VisitorLabel } from './VisitorLabel'
 import { BELFRY_AT, Pendulum, belfry } from './belfry'
+import { siteCircle } from './site'
 import { BellCard, type BellStatus } from '@/bell/BellCard'
 import { ringBell, sendNote } from '@/bell/client'
 import type { Joint, Ragdoll } from './ragdoll'
@@ -58,8 +59,9 @@ const C = {
 }
 const dirOf = (alt: number, az: number, out: Vector3) => out.set(Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt))
 const DEFAULT_DIR = new Vector3(-60, 120, 70).normalize()
-/** the sun-path drawing: the dome the sun's arc is drawn on, and the compass ring round the site */
-const DOME = 54
+/** the sun-path drawing: the dome the sun's arc is drawn on, and the compass ring round everything on the site */
+const SITE = siteCircle()
+const DOME = SITE.r
 const LABELLED = new Map([[6, '6 am'], [9, '9 am'], [12, 'noon'], [15, '3 pm'], [18, '6 pm']])
 
 /** the hour in Kuala Lumpur the sky was taken at, from its clock ('9:05 am' → 9.08) */
@@ -141,7 +143,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
 
     // the sun study, drawn: today's arc of the sun over the site, hour by hour, a compass ring with north marked, and a
     // ray from the sun to the building. It turns with the model, so the shadows always fall away from the drawn sun.
-    const study = new Group(); pivot.add(study)
+    const study = new Group(); study.position.set(SITE.x - 50, 0, SITE.y - 38); pivot.add(study)
     const arcMat = new LineDashedMaterial({ color: INK, transparent: true, opacity: 0.55, dashSize: 1.4, gapSize: 1 })
     const arc = new Line(new BufferGeometry(), arcMat); study.add(arc)
     const ringMat = lineMat(0.22)
@@ -154,7 +156,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
     }
     study.add(new LineSegments(new BufferGeometry().setFromPoints(ticks), lineMat(0.4)))
     const rayMat = new LineDashedMaterial({ color: INK, transparent: true, opacity: 0.35, dashSize: 0.8, gapSize: 1.2 })
-    const sunRay = new Line(new BufferGeometry().setFromPoints([new Vector3(), new Vector3()]), rayMat); study.add(sunRay)
+    const sunRay = new Line(new BufferGeometry().setFromPoints([new Vector3(), new Vector3(50 - SITE.x, 0, 38 - SITE.y)]), rayMat) // to the building's middle; study.add(sunRay)
     const sunPos = new Vector3(), hourPos: (Vector3 | null)[] = Array(24).fill(null)
     let drawnPath: Sky['path'] | null = null
     const drawPath = (path: Sky['path']) => {
@@ -435,7 +437,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
       const put = (node: HTMLElement | null, v: Vector3 | null, o: number) => {
         if (!node) return
         if (!v || o <= 0) { node.style.opacity = '0'; return }
-        tmp.copy(v); pivot.localToWorld(tmp); tmp.project(cam)
+        tmp.copy(v); study.localToWorld(tmp); tmp.project(cam) // the study's own frame
         node.style.transform = `translate(${((tmp.x + 1) / 2) * el.clientWidth}px, ${((1 - tmp.y) / 2) * el.clientHeight}px) translate(-50%, -50%)`
         node.style.opacity = String(o)
       }

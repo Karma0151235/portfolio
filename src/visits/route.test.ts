@@ -6,10 +6,10 @@ describe('/api/visits without a database (local, tests, preview without env)', (
   beforeEach(() => { vi.stubEnv('UPSTASH_REDIS_REST_URL', ''); vi.stubEnv('KV_REST_API_URL', '') })
   afterEach(() => vi.unstubAllEnvs())
 
-  it('lists no visits', async () => {
+  it('lists no visits and counts none', async () => {
     const res = await GET()
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual([])
+    expect(await res.json()).toEqual({ visits: [], total: 0, today: 0 })
   })
 
   it('takes a well-formed post and quietly does nothing', async () => {

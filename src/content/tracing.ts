@@ -1,4 +1,3 @@
-import { ROOMS } from '@/home/plan'
 import { HYMNS } from '@/ui/hymns'
 import { INSTRUMENTS } from '@/ui/instruments'
 import type { Outcome, Step } from './types'
@@ -51,7 +50,6 @@ export const tracing: { lede: { text: string; highlight: string }; steps: [Step,
     { value: 0, caption: 'audio files: every note is synthesised as it plays' },
     { value: HYMNS.length, caption: 'records, each read from a LilyPond score' },
     { value: INSTRUMENTS.length, caption: `instruments to play them on: ${INSTRUMENTS.map((i) => i.name.toLowerCase()).join(', ')}` },
-    { value: ROOMS.length, caption: 'rooms on the plan, this one included' },
   ],
   built: [
     ['Next.js and React', 'the pages, rendered ahead of time'],

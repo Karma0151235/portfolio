@@ -1,15 +1,15 @@
 import { redis } from '@/server/redis'
-import { recentVisits, recordVisit } from '@/visits/store'
+import { recordVisit, shownVisits, visitStats } from '@/visits/store'
 import { isBot, parseVisitPost } from '@/visits/visits'
 
-// the newest visits change with every visitor: never prerendered, briefly cached at the edge
+// the visits shown change with every visitor: never prerendered, briefly cached at the edge
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
   const kv = redis()
-  let visits: Awaited<ReturnType<typeof recentVisits>> = []
-  try { if (kv) visits = await recentVisits(kv) } catch { visits = [] }
-  return Response.json(visits, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } })
+  let body: { visits: Awaited<ReturnType<typeof shownVisits>>; total: number; today: number } = { visits: [], total: 0, today: 0 }
+  try { if (kv) { const [visits, stats] = await Promise.all([shownVisits(kv), visitStats(kv, Date.now())]); body = { visits, ...stats } } } catch { /* the plan draws no one */ }
+  return Response.json(body, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } })
 }
 
 export async function POST(req: Request) {

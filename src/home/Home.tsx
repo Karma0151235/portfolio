@@ -1,4 +1,6 @@
 'use client'
+import { VisitorCount, useVisits } from '@/visits/counts'
+import type { Visit } from '@/visits/visits'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -11,7 +13,6 @@ import { ROOMS, type RoomId } from './plan'
 import { klTime, skyAt, type Sky } from './sky'
 import { Verger } from '@/verger/Verger'
 import type { Entry } from '@/verger/search'
-import type { Visit } from '@/visits/visits'
 import styles from './home.module.css'
 
 const Model = dynamic(() => import('./Model'), { ssr: false })
@@ -38,6 +39,8 @@ function skyNow(): Sky {
 }
 const everyHalfMinute = (cb: () => void) => { const t = setInterval(cb, 30_000); return () => clearInterval(t) }
 
+const NO_VISITS: Visit[] = []
+
 export function Home({ verger = [] }: { verger?: Entry[] }) {
   const reduced = useReducedMotion()
   const glOk = useSyncExternalStore(subscribeNever, webGLSnapshot, webGLServerSnapshot)
@@ -46,13 +49,8 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
   const from = useSyncExternalStore(subscribeNever, readFrom, () => null)
   const sky = useSyncExternalStore(everyHalfMinute, skyNow, () => null)
   const [flying, setFlying] = useState(false)
-  // the latest visits, to walk the plan; none (or a failed fetch) just means an empty building
-  const [visitors, setVisitors] = useState<Visit[]>([])
-  useEffect(() => {
-    let live = true
-    fetch('/api/visits').then((r) => (r.ok ? r.json() : [])).then((v: unknown) => { if (live && Array.isArray(v)) setVisitors(v as Visit[]) }).catch(() => {})
-    return () => { live = false }
-  }, [])
+  // past visitors, to walk the plan; none (or a failed fetch) just means an empty building
+  const visitors = useVisits()?.visits ?? NO_VISITS
   const enter = useRef<((id: RoomId) => boolean) | null>(null)
   const lit = useRef<RoomId[]>([])
 
@@ -90,6 +88,7 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
       <div className={styles.corner}><SoundToggle /></div>
       {gl && (
         <div className={styles.cap}>
+          <VisitorCount />
           {sky ? <>{sky.night ? 'NIGHT' : 'SUN'} OVER KUALA LUMPUR · {sky.clock}<br /></> : null}
           MODEL 1:500 · CARD &amp; INK<br />drag to turn · click a room to enter · ⌘K
         </div>
