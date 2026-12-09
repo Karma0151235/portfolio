@@ -22,15 +22,25 @@ describe('the bell card', () => {
     const onNote = vi.fn(async () => 'sent' as const), onClose = vi.fn()
     render(<BellCard status="sent" onClose={onClose} onNote={onNote} />)
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-    const send = screen.getByRole('button', { name: 'send' })
+    const send = screen.getByRole('button', { name: 'Send note' })
     expect(send).toBeDisabled()
-    await user.type(screen.getByRole('textbox', { name: /note/i }), '  Free for a chat? a@b.co  ')
-    await user.click(send)
+    await user.type(screen.getByRole('textbox', { name: 'Add a note' }), '  Free for a chat? a@b.co  {Enter}')
     expect(onNote).toHaveBeenCalledWith('Free for a chat? a@b.co')
     expect(await screen.findByText('Sent.')).toBeInTheDocument()
     await act(async () => { vi.advanceTimersByTime(1700) })
     expect(onClose).toHaveBeenCalled()
     vi.useRealTimers()
+  })
+
+  it('puts the cursor in the note field with a mouse, but not on touch (no keyboard popping up)', () => {
+    const fine = (m: boolean) => vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('fine') && m, media: q, addEventListener() {}, removeEventListener() {} }))
+    fine(true)
+    const a = render(<BellCard status="sent" onClose={() => {}} onNote={async () => 'sent'} />)
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Add a note' }))
+    a.unmount(); fine(false)
+    render(<BellCard status="sent" onClose={() => {}} onNote={async () => 'sent'} />)
+    expect(document.activeElement).not.toBe(screen.getByRole('textbox', { name: 'Add a note' }))
+    vi.unstubAllGlobals()
   })
 
   it('closes with Escape or the ×', async () => {

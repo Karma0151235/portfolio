@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, type Ref } from 'react'
+import { useEffect, useRef, useState, type Ref } from 'react'
 import styles from './bell.module.css'
 
 export type BellStatus = 'sending' | 'sent' | 'limited' | 'unavailable'
@@ -14,11 +14,18 @@ const SAID: Record<BellStatus, string> = {
 
 /**
  * What the bell says when it's rung, in the verger's card style: whether the phone buzzed (only if it did),
- * and room for an optional note. Anchored by the bell on wide screens, a sheet at the bottom on narrow ones.
+ * and one line for an optional note, sent with Enter or the arrow. Beside the bell on wide screens, a sheet
+ * at the bottom on narrow ones.
  */
 export function BellCard({ status, onClose, onNote, ref }: { status: BellStatus | null; onClose(): void; onNote(note: string): Promise<NoteResult>; ref?: Ref<HTMLDivElement> }) {
   const [note, setNote] = useState('')
   const [noted, setNoted] = useState<NoteResult | 'sending' | null>(null)
+  const field = useRef<HTMLInputElement>(null)
+  // with a mouse, ready to type; on touch, no keyboard unless they ask for it
+  const open = !!status
+  useEffect(() => {
+    if (open && typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches) field.current?.focus({ preventScroll: true })
+  }, [open])
   useEffect(() => {
     if (!status) return
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
@@ -36,27 +43,31 @@ export function BellCard({ status, onClose, onNote, ref }: { status: BellStatus 
     setNoted('sending')
     setNoted(await onNote(text).catch(() => 'unavailable' as const))
   }
+  const failed = noted === 'limited' || noted === 'unavailable'
   return (
     <div ref={ref} className={styles.anchor}>
       {status && (
         <div className={styles.card} role="dialog" aria-label="The bell">
-          <div className={styles.who}>
-            <svg className={styles.mark} viewBox="-8 -8 16 16" aria-hidden="true"><path d="M-4.5 4 C-4.5 -1 -3 -5 0 -5 C3 -5 4.5 -1 4.5 4 Z M-6 4 H6 M0 4 V6" /></svg>
-            The bell
-            <button type="button" className={styles.x} aria-label="Close" onClick={onClose}>×</button>
+          <div className={styles.head}>
+            <span className={styles.who}>
+              <svg className={styles.mark} viewBox="-8 -8 16 16" aria-hidden="true"><path d="M-4.5 4 C-4.5 -1 -3 -5 0 -5 C3 -5 4.5 -1 4.5 4 Z M-6 4 H6 M0 4 V6" /></svg>
+              The bell
+            </span>
+            <button type="button" className={styles.x} aria-label="Close" onClick={onClose}>
+              <svg viewBox="-6 -6 12 12" aria-hidden="true"><path d="M-3.5 -3.5 L3.5 3.5 M3.5 -3.5 L-3.5 3.5" /></svg>
+            </button>
           </div>
           <p className={styles.said} aria-live="polite">{SAID[status]}</p>
           {noted === 'sent' ? <p className={styles.done}>Sent.</p> : (
             <form className={styles.note} onSubmit={(e) => { e.preventDefault(); void send() }}>
-              <textarea aria-label="Add a note" placeholder="Add a note, and your email if you'd like a reply" maxLength={500} rows={2}
-                value={note} onChange={(e) => setNote(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void send() } }} />
-              <div className={styles.row}>
-                <span className={styles.hint}>{noted === 'limited' || noted === 'unavailable' ? "Couldn't send that just now." : `${note.length}/500`}</span>
-                <button type="submit" disabled={!note.trim() || noted === 'sending'}>send</button>
-              </div>
+              <input ref={field} aria-label="Add a note" placeholder="Leave a note, or your email" maxLength={500} autoComplete="off"
+                value={note} onChange={(e) => setNote(e.target.value)} />
+              <button type="submit" aria-label="Send note" disabled={!note.trim() || noted === 'sending'}>
+                <svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="M-4 0 H4 M0.5 -3.5 L4 0 L0.5 3.5" /></svg>
+              </button>
             </form>
           )}
+          {failed && <p className={styles.hint}>Couldn&apos;t send that just now.</p>}
         </div>
       )}
     </div>

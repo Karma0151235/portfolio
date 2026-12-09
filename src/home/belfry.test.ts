@@ -1,5 +1,5 @@
 import { BELFRY_AT, Pendulum, belfry } from './belfry'
-import { MeshLambertMaterial, LineBasicMaterial } from 'three'
+import { Box3, LineBasicMaterial, type Material, type Mesh, MeshLambertMaterial, Vector3 } from 'three'
 import { NODES } from './walk'
 
 const deg = (r: number) => (r * 180) / Math.PI
@@ -24,10 +24,15 @@ describe('the bell swings', () => {
 
   it('hangs by the west door, clear of the way in', () => {
     const [x, y] = BELFRY_AT
-    expect(x).toBeLessThan(0) // outside the west wall
+    expect(x).toBeLessThan(-7) // well out from the west wall, standing on its own
     expect(Math.abs(y - NODES.out[1])).toBeGreaterThan(4) // not on the path to the door
     const b = belfry(new MeshLambertMaterial(), () => new LineBasicMaterial())
     expect(b.hits.length).toBeGreaterThan(0)
+    // easy to tap: an invisible target wider than the cote itself
+    const target = b.hits.find((h) => !(h as Mesh).material || ((h as Mesh).material as Material).visible === false)!
+    const box = new Box3().setFromObject(target), size = box.getSize(new Vector3())
+    expect(Math.min(size.x, size.z)).toBeGreaterThanOrEqual(4.5)
+    expect(size.y).toBeGreaterThanOrEqual(9)
     expect(b.bell.parent).toBeTruthy()
   })
 })

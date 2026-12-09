@@ -323,7 +323,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
     const ring = () => {
       swing.strike(); sound.bell()
       if (bellEl.current && el.clientWidth > 640) {
-        tmp.set(BELFRY_AT[0] - 50, 9, BELFRY_AT[1] - 38); pivot.localToWorld(tmp); tmp.project(cam)
+        tmp.set(BELFRY_AT[0] - 50, 11.5, BELFRY_AT[1] - 38); pivot.localToWorld(tmp); tmp.project(cam)
         const w = bellEl.current.offsetWidth || 320, x = Math.min(el.clientWidth - w / 2 - 16, Math.max(w / 2 + 16, ((tmp.x + 1) / 2) * el.clientWidth))
         bellEl.current.style.transform = `translate(${x}px, ${((1 - tmp.y) / 2) * el.clientHeight}px) translate(-50%, calc(-100% - 12px))`
       }

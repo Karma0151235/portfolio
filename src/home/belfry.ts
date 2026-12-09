@@ -1,13 +1,13 @@
-import { BoxGeometry, DoubleSide, EdgesGeometry, ExtrudeGeometry, Group, LatheGeometry, type LineBasicMaterial, LineSegments, Mesh, type MeshLambertMaterial, Object3D, Shape, Vector2 } from 'three'
+import { BoxGeometry, DoubleSide, MeshBasicMaterial, EdgesGeometry, ExtrudeGeometry, Group, LatheGeometry, type LineBasicMaterial, LineSegments, Mesh, type MeshLambertMaterial, Object3D, Shape, Vector2 } from 'three'
 
 /**
  * The bell-cote by the west door: two card piers, a beam and a small gable, with a bell hung between them,
  * drawn in the model's card and ink. Tapping it rings the bell (see Model).
  */
-/** plan units: just outside the west wall, north of the door, clear of the way in */
-export const BELFRY_AT: [number, number] = [-4.5, 31]
+/** plan units: out on the lawn west of the porch, north of the way in, standing on its own */
+export const BELFRY_AT: [number, number] = [-12, 29]
 
-const PIER_H = 6.5, SPAN = 1.5, BELL_TOP = 6.1
+const PIER_H = 8, SPAN = 2, BELL_TOP = 7.6
 
 export function belfry(card: MeshLambertMaterial, ink: (opacity: number) => LineBasicMaterial) {
   const g = new Group()
@@ -23,10 +23,13 @@ export function belfry(card: MeshLambertMaterial, ink: (opacity: number) => Line
   const gable = new Shape(); gable.moveTo(-SPAN - 0.4, 0); gable.lineTo(SPAN + 0.4, 0); gable.lineTo(0, 1.5); gable.closePath()
   const gg = new ExtrudeGeometry(gable, { depth: 0.6, bevelEnabled: false }); gg.translate(0, 0, -0.3); gg.rotateY(Math.PI / 2); gg.translate(0, PIER_H + 0.5, 0); add(gg)
   // the bell: a lathed profile, crown to lip, hung from the beam; it swings about the beam's line
-  const bell = new Group(); bell.position.set(0, BELL_TOP, 0); g.add(bell)
+  const bell = new Group(); bell.position.set(0, BELL_TOP, 0); bell.scale.setScalar(1.35); g.add(bell)
   const profile = [[0.001, 0], [0.32, 0], [0.52, -0.25], [0.58, -0.7], [0.62, -1.2], [0.8, -1.7], [1.02, -2.0], [1.1, -2.15]].map(([r, y]) => new Vector2(r, y))
   const shell = card.clone(); shell.side = DoubleSide
   add(new LatheGeometry(profile, 28), shell, bell)
+  // an invisible target around the whole cote, so a tap anywhere near it rings it
+  const target = new BoxGeometry(5, 10, 5); target.translate(0, 5, 0)
+  const t = new Mesh(target, new MeshBasicMaterial({ visible: false })); t.userData.bell = true; g.add(t); hits.push(t)
   return { group: g, bell, hits }
 }
 
