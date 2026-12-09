@@ -17,8 +17,9 @@ const SAID: Record<BellStatus, string> = {
  * and one line for an optional note, sent with Enter or the arrow. Beside the bell on wide screens, a sheet
  * at the bottom on narrow ones.
  */
-export function BellCard({ status, onClose, onNote, ref }: { status: BellStatus | null; onClose(): void; onNote(note: string): Promise<NoteResult>; ref?: Ref<HTMLDivElement> }) {
+export function BellCard({ status, onClose, onNote, ref }: { status: BellStatus | null; onClose(): void; onNote(note: string, book: boolean): Promise<NoteResult>; ref?: Ref<HTMLDivElement> }) {
   const [note, setNote] = useState('')
+  const [book, setBook] = useState(false)
   const [noted, setNoted] = useState<NoteResult | 'sending' | null>(null)
   const field = useRef<HTMLInputElement>(null)
   // with a mouse, ready to type; on touch, no keyboard unless they ask for it
@@ -41,7 +42,7 @@ export function BellCard({ status, onClose, onNote, ref }: { status: BellStatus 
     const text = note.trim()
     if (!text || noted === 'sending') return
     setNoted('sending')
-    setNoted(await onNote(text).catch(() => 'unavailable' as const))
+    setNoted(await onNote(text, book).catch(() => 'unavailable' as const))
   }
   const failed = noted === 'limited' || noted === 'unavailable'
   return (
@@ -65,6 +66,10 @@ export function BellCard({ status, onClose, onNote, ref }: { status: BellStatus 
               <button type="submit" aria-label="Send note" disabled={!note.trim() || noted === 'sending'}>
                 <svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="M-4 0 H4 M0.5 -3.5 L4 0 L0.5 3.5" /></svg>
               </button>
+              <label className={styles.book}>
+                <input type="checkbox" checked={book} onChange={(e) => setBook(e.target.checked)} />
+                Sign the visitors&apos; book <span>(public once Stephen approves; emails and links taken out)</span>
+              </label>
             </form>
           )}
           {failed && <p className={styles.hint}>Couldn&apos;t send that just now.</p>}

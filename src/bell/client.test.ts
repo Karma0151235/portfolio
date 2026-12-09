@@ -23,7 +23,7 @@ describe('ringing from the page', () => {
 
   it('sends a note', async () => {
     answer({ sent: true })
-    expect(await sendNote('hello')).toBe('sent')
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ kind: 'note', note: 'hello' })
+    expect(await sendNote('hello', true)).toBe('sent')
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ kind: 'note', note: 'hello', book: true })
   })
 })

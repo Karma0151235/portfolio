@@ -5,6 +5,7 @@ import { RoomHeader } from '@/rooms/RoomHeader'
 import { AwardPlan } from '@/treasury/AwardPlan'
 import { AWARD_PHOTOS } from '@/treasury/photos'
 import { TopBar } from '@/ui/TopBar'
+import { VisitorsBook } from '@/bell/VisitorsBook'
 import { Logo } from '@/ui/Logo'
 import styles from '@/rooms/room.module.css'
 
@@ -21,6 +22,7 @@ export default function TreasuryRoom() {
           panelMarks={Object.fromEntries(recognition.map((a) => [a.slug, a.logos.map((l) => <Logo key={l} id={l} draw="scroll" />)]))}
           photos={Object.fromEntries(Object.entries(AWARD_PHOTOS).map(([slug, p]) => [slug,
             <Image key={slug} src={p.src} alt={p.alt} placeholder="blur" sizes="(max-width: 760px) 92vw, 46vw" />]))} />
+        <VisitorsBook />
       </main>
     </>
   )

@@ -1,4 +1,4 @@
-import { handleBell, MAX_NOTE } from './bell'
+import { handleBell, MAX_NOTE, type Message } from './bell'
 import type { Kv } from '@/visits/visits'
 
 /** an in-memory Redis with expiry against a clock the test moves */
@@ -19,7 +19,7 @@ function fakeKv(clock: { now: number }): Kv {
 }
 
 describe('the bell', () => {
-  let clock: { now: number }, kv: Kv, sent: { title: string; body: string }[]
+  let clock: { now: number }, kv: Kv, sent: Message[]
   const env = (over: Partial<Parameters<typeof handleBell>[1]> = {}) => ({ kv, topic: 'pf-bell-test', visitor: 'v1', now: clock.now, send: async (m: { title: string; body: string }) => { sent.push(m); return true }, ...over })
   beforeEach(() => { clock = { now: Date.parse('2026-12-09T06:00:00Z') }; kv = fakeKv(clock); sent = [] })
 
@@ -67,5 +67,18 @@ describe('the bell', () => {
 
   it('says so when ntfy itself fails', async () => {
     expect((await handleBell({ kind: 'ring', page: 'home page' }, env({ send: async () => false }))).body).toEqual({ sent: false, reason: 'unavailable' })
+  })
+  it('offers a note for the visitors\' book only when the visitor ticked it, with an Approve button', async () => {
+    const offered: string[] = []
+    const offer = async (n: string) => { offered.push(n); return 'https://site.test/api/book/approve?id=abc&sig=1' }
+    await handleBell({ kind: 'note', note: 'Private hello' }, env({ offer }))
+    expect(offered).toEqual([])
+    expect(sent[0]).toEqual({ title: 'A note from the bell', body: 'Private hello' })
+    clock.now += 121_000
+    await handleBell({ kind: 'note', note: 'Lovely plan', book: true }, env({ offer, now: clock.now }))
+    expect(offered).toEqual(['Lovely plan'])
+    expect(sent[1].title).toBe('A note for the visitors\' book')
+    expect(sent[1].body).toContain('Lovely plan')
+    expect(sent[1].approve).toBe('https://site.test/api/book/approve?id=abc&sig=1')
   })
 })

@@ -19,4 +19,5 @@ export async function ringBell(): Promise<Result> {
   return r
 }
 
-export const sendNote = (note: string) => post({ kind: 'note', note })
+/** a note; `book`: the visitor would like it in the visitors' book (Stephen approves it first) */
+export const sendNote = (note: string, book = false) => post({ kind: 'note', note, book })
