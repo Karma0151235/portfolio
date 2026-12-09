@@ -179,6 +179,38 @@ function tone(base: number, decay: number, level: number, len = 1.2) {
 }
 const listeners = new Set<(on: boolean) => void>()
 
+/**
+ * A church bell, struck once: the partials of a tuned bell (hum an octave below the prime, a minor-third tierce,
+ * the quint, the nominal an octave above), each dying away at its own rate, the low ones longest; a short
+ * clapper strike on top; the large room's reverb behind it. `level` is the final gain.
+ */
+const BELL: [ratio: number, amp: number, decay: number][] = [
+  [0.5, 0.45, 9], [1, 0.5, 6.5], [1.2, 0.42, 5], [1.5, 0.2, 3.2], [2, 0.55, 4.2], [2.5, 0.14, 2.2], [3, 0.12, 1.6], [4.2, 0.07, 1],
+]
+export function bellVoice(ac: AudioContext, dest: AudioNode, level: number, prime = 220) {
+  const t = ac.currentTime
+  const out = ac.createGain(); out.gain.value = level
+  const verb = ac.createConvolver()
+  if (!verbs.has(3.2)) verbs.set(3.2, impulse(ac, 3.2))
+  verb.buffer = verbs.get(3.2)!
+  const wet = ac.createGain(); wet.gain.value = 0.8
+  out.connect(dest); out.connect(verb); verb.connect(wet).connect(dest)
+  BELL.forEach(([r, a, d], i) => {
+    // the hum gets a slightly detuned twin: the slow beating a real bell has
+    for (const cents of i === 0 ? [-3, 3] : [0]) {
+      const o = ac.createOscillator(), g = ac.createGain()
+      o.type = 'sine'; o.frequency.value = prime * r; o.detune.value = cents
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a * (i === 0 ? 0.6 : 1), t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + d)
+      o.connect(g).connect(out); o.start(t); o.stop(t + d + 0.1)
+    }
+  })
+  // the clapper: a short, bright knock
+  const knock = ac.createBufferSource(), bp = ac.createBiquadFilter(), kg = ac.createGain()
+  knock.buffer = impulse(ac, 0.06); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 1.2
+  kg.gain.setValueAtTime(0.5, t); kg.gain.exponentialRampToValueAtTime(0.0001, t + 0.08)
+  knock.connect(bp).connect(kg).connect(out); knock.start(t)
+}
+
 function impulse(ac: AudioContext, seconds: number) {
   const len = Math.floor(ac.sampleRate * seconds), buf = ac.createBuffer(2, len, ac.sampleRate)
   for (let c = 0; c < 2; c++) {
@@ -203,6 +235,13 @@ export const sound = {
     if (!sound.enabled() || typeof AudioContext === 'undefined') return
     last = Date.now()
     tone(size === 'large' ? 196 : size === 'medium' ? 262 : 392, DECAY[size], 0.25)
+  },
+  /** the bell at the west door, at the sfx level */
+  bell() {
+    if (!sound.enabled() || typeof AudioContext === 'undefined' || sfx.level() === 0) return
+    const ac = audio()
+    if (ac.state !== 'running') void ac.resume().catch(() => {}) // rung by a tap, so this is a gesture
+    bellVoice(ac, output(ac), 0.5 * NOTE_GAIN * sfx.level())
   },
   /**
    * A short note for an interaction. `i` picks a step of the pentatonic scale, so moving across items plays a melody;

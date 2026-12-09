@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, EdgesGeometry, ExtrudeGeometry, Group, HemisphereLight, Line, LineBasicMaterial,
@@ -14,6 +14,9 @@ import { useRoomFlight } from './useRoomFlight'
 import { archedWalls } from './arches'
 import { FIGURE_H, Walker, figureMesh, setPose } from './figures'
 import { VisitorLabel } from './VisitorLabel'
+import { BELFRY_AT, Pendulum, belfry } from './belfry'
+import { BellCard, type BellStatus } from '@/bell/BellCard'
+import { ringBell, sendNote } from '@/bell/client'
 import type { Joint, Ragdoll } from './ragdoll'
 import type { Visit } from '@/visits/visits'
 import styles from './home.module.css'
@@ -71,6 +74,9 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
   useEffect(() => { visitorsRef.current = visitors }, [visitors])
   const labelEl = useRef<HTMLDivElement>(null)
   const [label, setLabel] = useState<{ visit: Visit | null; now: number }>({ visit: null, now: 0 })
+  const bellEl = useRef<HTMLDivElement>(null)
+  const [bell, setBell] = useState<BellStatus | null>(null)
+  const closeBell = useCallback(() => setBell(null), [])
   const skyRef = useRef(sky)
   useEffect(() => { skyRef.current = sky }, [sky])
   const host = useRef<HTMLDivElement>(null)
@@ -175,6 +181,9 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
       const m = new Mesh(colG, cardMat); m.scale.y = 10; m.position.set(p.x, 0, -p.y); m.castShadow = true; ctx.add(m)
       const e = new LineSegments(colE, colL); e.scale.y = 10; e.position.copy(m.position); ctx.add(e)
     }
+    // the bell-cote by the west door: tap the bell to ring it
+    const cote = belfry(cardMat, lineMat); ctx.add(cote.group)
+    const swing = new Pendulum(reduced)
 
     // rooms
     type Live = { r: Room; g: Group; sp: Spring; hov: Spring; edges: LineSegments; floor: Mesh }
@@ -309,13 +318,25 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
 
     // input
     const ray = new Raycaster(), ndc = new Vector2(-9, -9)
-    let touch = false
+    let touch = false, bellHover = false
+    // ring: it swings and sounds at once; the card opens beside it (fixed there, so it doesn't spin away while typing)
+    const ring = () => {
+      swing.strike(); sound.bell()
+      if (bellEl.current && el.clientWidth > 640) {
+        tmp.set(BELFRY_AT[0] - 50, 9, BELFRY_AT[1] - 38); pivot.localToWorld(tmp); tmp.project(cam)
+        const w = bellEl.current.offsetWidth || 320, x = Math.min(el.clientWidth - w / 2 - 16, Math.max(w / 2 + 16, ((tmp.x + 1) / 2) * el.clientWidth))
+        bellEl.current.style.transform = `translate(${x}px, ${((1 - tmp.y) / 2) * el.clientHeight}px) translate(-50%, calc(-100% - 12px))`
+      }
+      setBell('sending')
+      void ringBell().then(setBell)
+    }
     // a figure in front of a room is what the pointer is on: it wins over the room
     const pick = () => {
       ray.setFromCamera(ndc, cam)
-      const hit = ray.intersectObjects([...figs.filter((f) => f.g.visible).map((f) => f.hit), ...pickables], false)[0]?.object
+      const hit = ray.intersectObjects([...cote.hits, ...figs.filter((f) => f.g.visible).map((f) => f.hit), ...pickables], false)[0]?.object
+      bellHover = !!hit?.userData.bell
       figHover = (hit?.userData.fig as Fig | undefined) ?? null
-      hover = figHover ? null : ((hit?.userData.live as Live | undefined) ?? null)
+      hover = figHover || bellHover ? null : ((hit?.userData.live as Live | undefined) ?? null)
     }
     let hover: Live | null = null, down: { x: number; y: number; lx: number; ly: number } | null = null, dragging = false
     const setNdc = (e: PointerEvent) => { const r = el.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1) }
@@ -366,6 +387,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
       el.classList.remove(styles.grabbing)
       if (holding) { holding.f.w.release(); holding = null; down = null; dragging = false; return }
       if (down && !dragging && hover && mode === 'model') enter(hover.r.id)
+      if (down && !dragging && bellHover && mode === 'model') ring()
       // on touch there is no hover: a tap shows a figure's label, a tap elsewhere hides it
       if (down && !dragging && touch) pinned = figHover && pinned !== figHover ? figHover : null
       down = null; dragging = false
@@ -387,7 +409,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
       }
       pivot.rotation.y = view.rot
       if (mode === 'model' && !dragging && !down && !touch) pick()
-      el.classList.toggle(styles.hovering, !!hover && !dragging && mode === 'model')
+      el.classList.toggle(styles.hovering, (!!hover || bellHover) && !dragging && mode === 'model')
       el.classList.toggle(styles.grab, !!figHover && !dragging && mode === 'model')
       const springs = [ctxSp, ...live.flatMap((L) => [L.sp, L.hov])]
       for (const L of live) { if (mode === 'model') L.hov.t = L === hover || lit.current.includes(L.r.id) ? 1 : 0; (L.floor.material as MeshBasicMaterial).opacity = 0.03 + Math.max(0, L.hov.x) * 0.1 }
@@ -423,6 +445,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
       // the figures walk only while the model is at rest; they leave with it when a room is entered
       const nowT = performance.now(), dt = Math.min(0.1, (nowT - lastT) / 1000); lastT = nowT
       syncFigs()
+      swing.step(dt); cote.bell.rotation.z = swing.angle // swings about the beam
       const people = mode === 'model' ? Math.max(0, Math.min(1, ctxSp.x)) : 0
       for (const f of figs) {
         // the figure's own x axis, in plan directions: where a dropped figure's sideways swing lands it
@@ -483,6 +506,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
       </div>
       <div ref={northEl} className={styles.north} aria-hidden="true">N</div>
       <VisitorLabel ref={labelEl} visit={label.visit} now={label.now} />
+      <BellCard ref={bellEl} status={bell} onClose={closeBell} onNote={sendNote} />
       <div ref={floorEl} className={styles.floor} aria-hidden="true" />
     </>
   )

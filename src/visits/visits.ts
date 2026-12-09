@@ -6,7 +6,7 @@ export type Visit = { t: number; rooms: RoomId[] }
 /** the few Redis commands the store needs (Upstash's client has them all) */
 export type Kv = {
   get<T>(k: string): Promise<T | null>
-  set(k: string, v: unknown, opts?: { ex: number }): Promise<unknown>
+  set(k: string, v: unknown, opts?: { ex?: number; nx?: boolean }): Promise<unknown>
   mget<T>(...ks: string[]): Promise<(T | null)[]>
   lpush(k: string, v: string): Promise<number>
   ltrim(k: string, a: number, b: number): Promise<unknown>
