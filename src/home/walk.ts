@@ -33,7 +33,7 @@ for (const [a, b] of EDGES) { adj.set(a, [...(adj.get(a) ?? []), b]); adj.set(b,
 function between(a: NodeId, b: NodeId): NodeId[] {
   const dist = new Map<NodeId, number>([[a, 0]]), prev = new Map<NodeId, NodeId>(), open = new Set<NodeId>([a])
   while (open.size) {
-    let u = [...open].reduce((m, n) => (dist.get(n)! < dist.get(m)! ? n : m))
+    const u = [...open].reduce((m, n) => (dist.get(n)! < dist.get(m)! ? n : m))
     open.delete(u)
     if (u === b) break
     for (const v of adj.get(u) ?? []) {
