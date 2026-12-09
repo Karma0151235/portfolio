@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import {
   BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, EdgesGeometry, ExtrudeGeometry, Group, HemisphereLight, Line, LineBasicMaterial,
   LineDashedMaterial, LineLoop, LineSegments, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, OrthographicCamera, PCFSoftShadowMap,
-  PlaneGeometry, Raycaster, Scene, ShadowMaterial, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
+  Plane, PlaneGeometry, Raycaster, Scene, ShadowMaterial, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three'
 import { INK } from '@/styles/tokens'
 import { sound } from '@/ui/sound'
@@ -12,8 +12,9 @@ import { CONTEXT_WALLS, columns, outlineShape, ROOMS, roomBBox, roomCenter, W, t
 import type { Sky } from './sky'
 import { useRoomFlight } from './useRoomFlight'
 import { archedWalls } from './arches'
-import { FIGURE_H, Walker, figureMesh, pose, setPose } from './figures'
+import { FIGURE_H, Walker, figureMesh, setPose } from './figures'
 import { VisitorLabel } from './VisitorLabel'
+import type { Joint, Ragdoll } from './ragdoll'
 import type { Visit } from '@/visits/visits'
 import styles from './home.module.css'
 
@@ -318,18 +319,42 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
     }
     let hover: Live | null = null, down: { x: number; y: number; lx: number; ly: number } | null = null, dragging = false
     const setNdc = (e: PointerEvent) => { const r = el.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1) }
+    // picking a visitor up: the pointer moves on an upright plane through them, facing the viewer
+    let holding: { f: Fig; joint: Joint; rag: Ragdoll } | null = null, longPress = 0
+    const dragPlane = new Plane(), onPlane = new Vector3(), facing = new Vector3()
+    const pointerLocal = (f: Fig): [number, number] | null => {
+      ray.setFromCamera(ndc, cam)
+      cam.getWorldDirection(facing); facing.y = 0; facing.normalize()
+      f.g.updateMatrixWorld(); dragPlane.setFromNormalAndCoplanarPoint(facing, f.g.getWorldPosition(onPlane))
+      if (!ray.ray.intersectPlane(dragPlane, onPlane)) return null
+      f.g.worldToLocal(onPlane)
+      return [onPlane.x, Math.max(0, onPlane.y)]
+    }
+    const hold = (f: Fig) => {
+      const rag = f.w.grab(), at = pointerLocal(f)
+      if (!at) { f.w.release(); return }
+      holding = { f, joint: rag.nearest(at), rag }; rag.pin(holding.joint, at)
+      el.classList.add(styles.grabbing)
+    }
     const onDown = (e: PointerEvent) => {
       if (mode !== 'model') return
       setNdc(e); down = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY }; dragging = false
       touch = e.pointerType !== 'mouse'
       if (touch) pick()
       el.setPointerCapture(e.pointerId)
+      // a visitor is picked up at once with a mouse; on touch, a long press (a quick drag still turns the model)
+      if (figHover && !reduced) {
+        const f = figHover
+        if (!touch) hold(f)
+        else longPress = window.setTimeout(() => { if (down && !dragging) hold(f) }, 300)
+      }
     }
     const onMove = (e: PointerEvent) => {
       setNdc(e)
+      if (holding) { const at = pointerLocal(holding.f); if (at) holding.rag.pin(holding.joint, at); return }
       if (!down || mode !== 'model') return
       const dx = e.clientX - down.lx, dy = e.clientY - down.ly; down.lx = e.clientX; down.ly = e.clientY
-      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) { dragging = true; el.classList.add(styles.grabbing) }
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) { clearTimeout(longPress); dragging = true; el.classList.add(styles.grabbing) }
       if (dragging) {
         rotVel = dx * 0.006; view.rot += rotVel
         const ne = view.elev + dy * 0.004
@@ -337,7 +362,9 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
       }
     }
     const onUp = () => {
+      clearTimeout(longPress)
       el.classList.remove(styles.grabbing)
+      if (holding) { holding.f.w.release(); holding = null; down = null; dragging = false; return }
       if (down && !dragging && hover && mode === 'model') enter(hover.r.id)
       // on touch there is no hover: a tap shows a figure's label, a tap elsewhere hides it
       if (down && !dragging && touch) pinned = figHover && pinned !== figHover ? figHover : null
@@ -354,7 +381,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
     const loop = () => {
       raf = requestAnimationFrame(loop)
       if (document.hidden) return
-      if (mode === 'model' && !dragging) {
+      if (mode === 'model' && !dragging && !holding) {
         if (!reduced) { const idle = IDLE * (Math.sign(rotVel) || 1); rotVel += (idle - rotVel) * 0.035; view.rot += rotVel } // no pause: glide straight into the idle spin
         view.elev += (elevT - view.elev) * 0.12
       }
@@ -398,16 +425,19 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
       syncFigs()
       const people = mode === 'model' ? Math.max(0, Math.min(1, ctxSp.x)) : 0
       for (const f of figs) {
-        f.w.update(dt)
+        // the figure's own x axis, in plan directions: where a dropped figure's sideways swing lands it
+        const th = view.az - view.rot
+        f.w.update(dt, [Math.cos(th), -Math.sin(th)])
         const [px, py] = f.w.position, a = f.w.alpha * people
         f.g.position.set(px - 50, 0, py - 38); f.hit.position.copy(f.g.position)
         f.g.rotation.y = view.az - view.rot // upright, turned to face the viewer
         f.g.visible = a > 0.01
         // the one under the pointer is inked in full, so it's clear whose label it is
-        if (f.g.visible) setPose(f.g, pose(f.w.phase, f.w.state === 'walking' ? 'walk' : 'stand'), FIGURE_H, a * (f === shownFig ? 1.6 : 1))
+        if (f.g.visible) setPose(f.g, f.w.figurePose(), FIGURE_H, a * (f === shownFig ? 1.6 : 1))
       }
       if (pinned && !pinned.g.visible) pinned = null
-      const show = mode === 'model' ? (figHover ?? pinned) : null
+      // no label while a visitor is held: it hangs away from where the label would point
+      const show = mode === 'model' && !holding ? (figHover ?? pinned) : null
       if (show !== shownFig) { shownFig = show; setLabel({ visit: show?.visit ?? null, now: Date.now() }) }
       if (labelEl.current) {
         if (show) {

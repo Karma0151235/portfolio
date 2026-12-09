@@ -1,7 +1,8 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial } from 'three'
 import { INK } from '@/styles/tokens'
-import { ROOMS, type RoomId } from './plan'
-import { NODES, route, type NodeId } from './walk'
+import { CONTEXT_WALLS, ROOMS, roomBBox, type RoomId } from './plan'
+import { Ragdoll } from './ragdoll'
+import { NODES, between, route, type NodeId } from './walk'
 import type { Visit } from '@/visits/visits'
 
 /* ---------- the figure: an architect's scale figure ---------- */
@@ -82,17 +83,39 @@ export const FIGURE_H = 3.4
 const SPEED = 1.2 // plan units a second: a slow museum pace
 const STRIDE = 1.6 // ground covered by one full stride (two steps)
 
-/** one visitor re-walking their route: in at the west door, a pause in each room they opened, out, and round again */
+const BOXES = [...ROOMS.map(roomBBox), ...CONTEXT_WALLS.map((w) => w.rect)]
+const inside = ([x, y]: Pt) => BOXES.some(([a, b, w, h]) => x > a && x < a + w && y > b && y < b + h)
+const lerpPose = (a: Pose, b: Pose, e: number): Pose => {
+  const L = (p: Pt[], q: Pt[]): Pt[] => p.map((v, i) => [v[0] + (q[i][0] - v[0]) * e, v[1] + (q[i][1] - v[1]) * e])
+  return { head: L(a.head, b.head), torso: L(a.torso, b.torso), arms: a.arms.map((x, i) => L(x, b.arms[i])), legs: a.legs.map((x, i) => L(x, b.legs[i])) }
+}
+const shiftPose = (p: Pose, dx: number): Pose => {
+  const S = (q: Pt[]): Pt[] => q.map(([x, y]) => [x + dx, y])
+  return { head: S(p.head), torso: S(p.torso), arms: p.arms.map(S), legs: p.legs.map(S) }
+}
+const SETTLE = 0.6, RISE = 0.5, LEAVE = 1
+
+/**
+ * One visitor re-walking their route: in at the west door, a pause in each room they opened, out, and round
+ * again. Picked up, it hangs as a ragdoll; let go, it falls, lies still a moment, gets up where it landed and
+ * walks back to where it was heading. Dropped outside the building, it leaves and comes back in at the door.
+ */
 export class Walker {
   readonly path: NodeId[]
   readonly stops: Set<number>
-  state: 'walking' | 'paused' | 'outside' = 'walking'
+  state: 'walking' | 'paused' | 'outside' | 'held' | 'falling' | 'rising' | 'returning' | 'leaving' = 'walking'
   phase = 0
   private i = 0
   private t = 0
   private timer = 0
   private readonly still: boolean
   private readonly off: Pt
+  private rag: Ragdoll | null = null
+  private anchor: Pt | null = null
+  private riseFrom: Pose | null = null
+  private way: Pt[] = []
+  private wayI = 0
+  private wayT = 0
 
   constructor(readonly visit: Visit, private rng: () => number = Math.random, opts: { startOutside?: boolean; still?: boolean } = {}) {
     const r = route(visit.rooms)
@@ -105,13 +128,54 @@ export class Walker {
     else { this.i = 1 + Math.floor(rng() * (this.path.length - 3)); this.t = rng() }
   }
 
-  update(dt: number) {
+  /** pick it up: it becomes a ragdoll, anchored where it stood; pin the ragdoll's joints to move it */
+  grab(): Ragdoll {
+    this.anchor = this.position
+    this.rag = Ragdoll.fromPose(this.figurePose(), FIGURE_H)
+    this.state = 'held'
+    return this.rag
+  }
+
+  /** let go: it falls with whatever speed it was carried at */
+  release() {
+    if (this.state !== 'held' || !this.rag) return
+    this.rag.pin(null); this.state = 'falling'; this.timer = 0
+  }
+
+  /** `right`: the plan direction the figure's own x axis points in now (it turns to face the viewer) */
+  update(dt: number, right: Pt = [1, 0]) {
     if (this.still) return
-    if (this.state !== 'walking') {
-      this.timer -= dt
-      if (this.timer > 0) return
-      if (this.state === 'outside') { this.i = 0; this.t = 0 }
-      this.state = 'walking'
+    switch (this.state) {
+      case 'held': this.rag!.step(dt); return
+      case 'falling': {
+        this.rag!.step(dt)
+        this.timer = this.rag!.settled() ? this.timer + dt : 0
+        if (this.timer < SETTLE) return
+        // it gets up where it lies: the anchor moves under its hips, and the drawing stays put
+        const hx = this.rag!.joints().hip[0], k = FIGURE_H / 140
+        this.anchor = [this.anchor![0] + right[0] * hx, this.anchor![1] + right[1] * hx]
+        this.riseFrom = shiftPose(this.rag!.toPose(), -hx / k)
+        this.rag = null; this.state = 'rising'; this.timer = 0
+        return
+      }
+      case 'rising':
+        this.timer += dt / RISE
+        if (this.timer < 1) return
+        this.riseFrom = null
+        if (inside(this.anchor!)) this.setOffHome()
+        else { this.state = 'leaving'; this.timer = LEAVE }
+        return
+      case 'leaving':
+        this.timer -= dt
+        if (this.timer > 0) return
+        this.anchor = null; this.state = 'outside'; this.timer = 2 + this.rng() * 3; this.i = this.path.length - 1; this.t = 0
+        return
+      case 'returning': return this.walkBack(dt)
+      case 'outside': case 'paused':
+        this.timer -= dt
+        if (this.timer > 0) return
+        if (this.state === 'outside') { this.i = 0; this.t = 0 }
+        this.state = 'walking'
     }
     let left = SPEED * dt
     while (left > 0) {
@@ -120,23 +184,70 @@ export class Walker {
       if (left < rest) { this.t += left / len; this.phase = (this.phase + left / STRIDE) % 1; return }
       this.phase = (this.phase + rest / STRIDE) % 1
       left -= rest; this.i++; this.t = 0
-      if (this.i >= this.path.length - 1) { this.state = 'outside'; this.timer = 4 + this.rng() * 6; this.i = this.path.length - 1; return }
-      if (this.stops.has(this.i)) { this.state = 'paused'; this.timer = 2 + this.rng() * 3; return }
+      if (this.arrive()) return
     }
+  }
+
+  /** at node i: out of the door, or a room to pause in; true if it stopped */
+  private arrive(): boolean {
+    if (this.i >= this.path.length - 1) { this.state = 'outside'; this.timer = 4 + this.rng() * 6; this.i = this.path.length - 1; return true }
+    if (this.stops.has(this.i)) { this.state = 'paused'; this.timer = 2 + this.rng() * 3; return true }
+    return false
+  }
+
+  /** from where it got up: to the nearest node, then along the graph to where it was heading */
+  private setOffHome() {
+    const p = this.anchor!
+    let entry: NodeId = 'contact', d = Infinity
+    for (const [n, q] of Object.entries(NODES) as [NodeId, Pt][]) { if (n === 'out') continue; const e = Math.hypot(q[0] - p[0], q[1] - p[1]); if (e < d) { d = e; entry = n } }
+    const next = Math.min(this.i + 1, this.path.length - 1)
+    const at = (n: NodeId): Pt => [NODES[n][0] + this.off[0], NODES[n][1] + this.off[1]]
+    this.way = [p, ...between(entry, this.path[next]).map(at)]
+    this.wayI = 0; this.wayT = 0; this.i = next; this.t = 0
+    this.anchor = null; this.state = 'returning'
+  }
+
+  private walkBack(dt: number) {
+    let left = SPEED * dt
+    while (left > 0 && this.wayI < this.way.length - 1) {
+      const [x1, y1] = this.way[this.wayI], [x2, y2] = this.way[this.wayI + 1]
+      const len = Math.hypot(x2 - x1, y2 - y1) || 1e-6, rest = (1 - this.wayT) * len
+      if (left < rest) { this.wayT += left / len; this.phase = (this.phase + left / STRIDE) % 1; return }
+      this.phase = (this.phase + rest / STRIDE) % 1
+      left -= rest; this.wayI++; this.wayT = 0
+    }
+    this.way = []; this.state = 'walking'
+    this.arrive()
   }
 
   /** where it is, in plan units */
   get position(): Pt {
+    if (this.anchor) return [...this.anchor]
+    if (this.state === 'returning' && this.way.length) {
+      const a = this.way[this.wayI], b = this.way[Math.min(this.wayI + 1, this.way.length - 1)]
+      return [a[0] + (b[0] - a[0]) * this.wayT, a[1] + (b[1] - a[1]) * this.wayT]
+    }
     const a = NODES[this.path[this.i]], b = NODES[this.path[Math.min(this.i + 1, this.path.length - 1)]]
     return [a[0] + (b[0] - a[0]) * this.t + this.off[0], a[1] + (b[1] - a[1]) * this.t + this.off[1]]
   }
 
   /** 0 outside, fading in through the west door and out again */
   get alpha(): number {
-    if (this.state === 'outside') return 0
+    switch (this.state) {
+      case 'outside': return 0
+      case 'leaving': return Math.max(0, this.timer / LEAVE)
+      case 'held': case 'falling': case 'rising': case 'returning': return 1
+    }
     if (this.i === 0) return this.t
     if (this.i === this.path.length - 2) return 1 - this.t
     return 1
+  }
+
+  /** the figure's lines now */
+  figurePose(): Pose {
+    if (this.rag) return this.rag.toPose()
+    if (this.state === 'rising' && this.riseFrom) return lerpPose(this.riseFrom, pose(0, 'stand'), 1 - Math.pow(1 - this.timer, 3))
+    return pose(this.phase, this.state === 'walking' || this.state === 'returning' ? 'walk' : 'stand')
   }
 }
 

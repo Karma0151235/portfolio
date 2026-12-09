@@ -83,3 +83,65 @@ describe('the visitor label', () => {
     expect(routeLine([])).toBe('Looked at the plan')
   })
 })
+
+describe('a visitor picked up and put down', () => {
+  const onRoute = (w: Walker) => {
+    const p = w.position
+    let d = Infinity
+    for (let i = 0; i < w.path.length - 1; i++) {
+      const [x1, y1] = NODES[w.path[i]], [x2, y2] = NODES[w.path[i + 1]], dx = x2 - x1, dy = y2 - y1
+      const t = Math.max(0, Math.min(1, ((p[0] - x1) * dx + (p[1] - y1) * dy) / (dx * dx + dy * dy || 1)))
+      d = Math.min(d, Math.hypot(x1 + t * dx - p[0], y1 + t * dy - p[1]))
+    }
+    return d
+  }
+
+  it('hangs while held, and stays where it was picked up', () => {
+    const w = new Walker({ t: 0, rooms: ['projects'] }, seeded(11))
+    const at = [...w.position]
+    w.grab()
+    expect(w.state).toBe('held')
+    for (let i = 0; i < 60; i++) w.update(1 / 60)
+    expect(w.position).toEqual(at)
+    expect(w.figurePose().legs).toHaveLength(2)
+  })
+
+  it('let go, it falls, gets up, walks back to its route and carries on', () => {
+    const w = new Walker({ t: 0, rooms: ['projects', 'education'] }, seeded(4))
+    const rag = w.grab()
+    const j = rag.joints()
+    for (let i = 0; i < 40; i++) { rag.pin('head', [j.head[0] + 4 * Math.min(1, i / 20), j.head[1] + 3]); w.update(1 / 60, [0, 1]) } // carried 4 units along plan +y
+    w.release()
+    const seen = new Set<string>()
+    for (let s = 0; s < 30 && !(seen.has('returning') && w.state === 'walking'); s += 1 / 60) { w.update(1 / 60, [0, 1]); seen.add(w.state) }
+    expect([...seen]).toEqual(expect.arrayContaining(['falling', 'rising', 'returning']))
+    expect(w.state).toMatch(/walking|paused/)
+    expect(onRoute(w)).toBeLessThan(1.2)
+  })
+
+  it('puts down where it was dropped: carried sideways, it gets up there, not back where it was lifted', () => {
+    const w = new Walker({ t: 0, rooms: [] }, seeded(9), { startOutside: true })
+    while (w.state !== 'paused') w.update(0.05) // standing in the nave
+    const at = [...w.position]
+    const rag = w.grab()
+    const j = rag.joints()
+    for (let i = 0; i < 40; i++) { rag.pin('head', [j.head[0] + 3 * Math.min(1, i / 20), j.head[1] + 1]); w.update(1 / 60, [0, 1]) }
+    w.release()
+    while ((w.state as string) !== 'returning') w.update(1 / 60, [0, 1])
+    expect(w.position[1] - at[1]).toBeGreaterThan(2) // moved along +y, the figure's "right" in the plan
+  })
+
+  it('dropped outside the building, leaves, and comes back in through the west door', () => {
+    const w = new Walker({ t: 0, rooms: ['treasury'] }, seeded(2), { startOutside: true })
+    while (w.state !== 'paused') w.update(0.05) // in the Treasury
+    const rag = w.grab()
+    const j = rag.joints()
+    for (let i = 0; i < 60; i++) { rag.pin('head', [j.head[0] + 14 * Math.min(1, i / 40), j.head[1] + 1]); w.update(1 / 60, [0, 1]) } // carried south, out of the building
+    w.release()
+    const seen: string[] = []
+    for (let s = 0; s < 40; s += 1 / 30) { w.update(1 / 30, [0, 1]); if (seen[seen.length - 1] !== w.state) seen.push(w.state); if (seen.includes('outside') && (w.state as string) === 'walking') break }
+    expect(seen).toContain('outside')
+    expect(w.state).toBe('walking')
+    expect(w.position[0]).toBeLessThan(4) // coming in at the west door
+  })
+})
