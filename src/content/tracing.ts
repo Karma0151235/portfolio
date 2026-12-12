@@ -5,8 +5,8 @@ import type { Outcome, Step } from './types'
 /** The Tracing Floor: how this site was designed, told like the other stories. Numbers are counted, not typed. */
 export const tracing: { lede: { text: string; highlight: string }; steps: [Step, Step, Step]; outcomes: Outcome[]; built: [string, string][] } = {
   lede: {
-    text: 'Most of this site began as a generic part of a website: a list of links, a sound switch, a volume slider. Each was turned into something worth touching, and still easy to use.',
-    highlight: 'Here is the thinking behind three of them.',
+    text: 'Most of this site began as a generic part of a website: a list of links, a sound switch, a volume slider. I turned each one into something worth touching that is still easy to use.',
+    highlight: 'Three of those decisions, and why I made them.',
   },
   steps: [
     {

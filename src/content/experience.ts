@@ -27,8 +27,8 @@ export const experience: Story[] = [
         figure: { builder: 'sprints', params: { steps: 5, teams: 6 }, caption: 'One sprint, one step', labels: [ { anchor: 'top', value: 'HRMS', caption: 'ONE PLATFORM', side: 'right', dy: -20, red: true }, { anchor: 'base', value: 'Agile', caption: 'SPRINT BY SPRINT', side: 'left', dy: 40 } ], brief: "Claim: the migration ran in Agile sprints, each team moving in a short reversible step. Drawing: stepping slabs from the old way to the platform; teams cross one slab per sprint." },
       },
       {
-        heading: 'The new way became the only way.',
-        body: 'Teams moved in and stayed: ==95% platform adoption==, and manual processing time fell by ==90%==.',
+        heading: 'Every team moved over, and stayed.',
+        body: 'Adoption reached ==95%==, and manual processing time fell by ==90%==.',
         figure: {
           builder: 'crowd',
           params: { count: 54, grouped: true },
@@ -142,7 +142,7 @@ export const experience: Story[] = [
         },
       },
       {
-        heading: 'Decks don\'t move a C-suite. Working systems do.',
+        heading: 'Put a working system on the table.',
         body: 'I engineered **agentic proofs of concept** against each client\'s own problems and shaped the executive storyline around them, so the conversation started from something that already worked.',
         figure: { builder: 'boardroom', params: { seats: 8 }, caption: 'Something that already works, on the table', labels: [ { anchor: 'poc', value: 'Agentic PoCs', caption: 'BUILT PER CLIENT', side: 'right', dy: -30, red: true }, { anchor: 'deck', value: 'Decks', caption: 'SET ASIDE', side: 'left', dy: 30 } ], brief: "Claim: working agentic PoCs replaced decks in the C-suite conversation. Drawing: an executive table; the slide deck fades aside while a small working machine rises and runs in the middle." },
       },

@@ -60,7 +60,7 @@ export const work: Story[] = [
     title: 'Aegis',
     org: 'AI copilot for 999 ambulance dispatch',
     event: 'GIGABYTE × NVIDIA DGX Spark Hackathon · ACE Malaysia 2026',
-    lede: { text: 'Copilot, not autopilot: AI drafts the triage and the pre-alert, a human confirms every call,', highlight: 'to protect the golden minute.' },
+    lede: { text: 'AI drafts the triage and the hospital pre-alert, and a dispatcher confirms every call,', highlight: 'to protect the golden minute.' },
     flow: { category: 'Public sector', outcome: 'Prototype' },
     status: 'prototype',
     logo: ['nvidia', 'gigabyte', 'alphv'],
@@ -84,7 +84,7 @@ export const work: Story[] = [
     steps: [
       {
         heading: 'The minute between the call and the hospital.',
-        body: 'In emergency dispatch, the first minute decides a lot. Yet there is a **gap** between what the caller says and what the receiving hospital knows is coming.',
+        body: 'In emergency dispatch, the first minute shapes the outcome, yet there is a **gap** between what the caller says and what the receiving hospital knows is coming.',
         figure: {
           builder: 'gap',
           params: { from: '999 call', to: 'Hospital', closed: false },
@@ -111,7 +111,7 @@ export const work: Story[] = [
       },
     ],
     outcomes: [
-      { value: '1 min', caption: 'the golden minute, protected by design' },
+      { value: '1 min', caption: 'the golden minute the flow is built around' },
       { value: 100, suffix: '%', caption: 'of calls confirmed by a human' },
       { value: 'DGX', caption: 'built on NVIDIA DGX Spark' },
     ],
@@ -123,7 +123,7 @@ export const work: Story[] = [
     title: 'Terang',
     org: 'Public-works transparency portal',
     event: 'Alibaba Cloud × Developer Kaki QodeFest 2026',
-    lede: { text: 'Malaysia\'s infrastructure spending, rebuilt from public sources:', highlight: 'every figure cited, no receipt, no number.' },
+    lede: { text: 'Malaysia\'s infrastructure spending, rebuilt from public sources:', highlight: 'every figure cited to its source.' },
     flow: { category: 'Public sector', outcome: 'Live & shipped' },
     status: 'live',
     logo: ['alibaba'],
@@ -156,7 +156,7 @@ export const work: Story[] = [
       },
       {
         heading: 'Rebuild it, and keep the receipts.',
-        body: 'Terang extracts and reconciles the figures from public sources, and refuses to show **any number without its citation**.',
+        body: 'Terang extracts and reconciles the figures from public sources, and shows a number only **with its citation**.',
         figure: {
           builder: 'pipeline',
           params: { stations: ['Sources', 'Extract', 'Reconcile', 'Cite'] },
@@ -238,7 +238,7 @@ export const work: Story[] = [
     index: '05',
     title: 'MauStudy',
     org: 'SPM revision game',
-    lede: { text: 'SPM revision made fun, engaging and less intimidating: answer right and you upgrade from toy bike to spaceship,', highlight: 'tested by a real SPM student and his friends.' },
+    lede: { text: 'SPM revision as a game: answer right and you upgrade from toy bike to spaceship,', highlight: 'tested by a real SPM student and his friends.' },
     flow: { category: 'Education', outcome: 'Live & shipped' },
     status: 'playable',
     logo: ['ilmu'],
@@ -264,7 +264,7 @@ export const work: Story[] = [
     steps: [
       {
         heading: 'Revision is a lonely grind.',
-        body: 'It started with **Wei Zhe**, a teammate\'s cousin sitting SPM. Revision is mostly **one student, one stack of past papers**: intimidating, and easy to drop.',
+        body: 'It started with **Wei Zhe**, a teammate\'s cousin sitting SPM. Revision is mostly **one student with a stack of past papers**, which is intimidating and easy to drop.',
         figure: { builder: 'desks', params: { solo: true, pile: 22 }, frustum: 6, caption: 'One student, one stack', labels: [ { anchor: 'pile', value: 'Past papers', caption: 'ONE STACK, ALONE', side: 'right', dy: -30 } ], brief: "Claim: one student, one stack of past papers, and students drop it. Drawing: a single desk with a tall stack of papers." },
       },
       {

@@ -21,7 +21,7 @@ export const education: Stratum[] = [
     points: [
       'A three-year leadership formation track',
       'Debated ethical strategy and corporate governance with corporate, civic and clerical leaders, including Dato\' Sri Idris Jala, BCG-SEA\'s Head of Alumni and an ex-Khazanah VP',
-      'Where judgement, ethics and the craft of argument were trained',
+      'Trained me to argue a position and defend it on ethical grounds',
     ],
   },
   {
