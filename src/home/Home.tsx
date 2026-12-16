@@ -89,8 +89,10 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
         <p>I turn a business problem into a working product, and measure what it changed.</p>
         <div className={styles.links}>
           <Link href="/contact" className={styles.cta} onClick={(e) => go('contact')(e)}>Get in touch <span aria-hidden="true">→</span></Link>
-          <TourLink />
-          <Link href="/drawings" className={styles.set}>Drawing set</Link>
+          <div className={styles.more}>
+            <TourLink />
+            <Link href="/drawings" className={styles.set}><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1v6M2.4 4.6 5 7.2l2.6-2.6M1.5 9h7" /></svg>Portfolio PDF <span className={styles.len}>12 sheets</span></Link>
+          </div>
         </div>
       </div>
       {verger.length > 0 && (

@@ -11,6 +11,7 @@ import { sound } from '@/ui/sound'
 import { CONTEXT_WALLS, columns, outlineShape, ROOMS, roomBBox, roomCenter, W, type Room, type RoomId } from './plan'
 import type { Sky } from './sky'
 import { useRoomFlight } from './useRoomFlight'
+import { setPop } from '@/pop/pop'
 import { archedWalls } from './arches'
 import { FIGURE_H, Walker, figureMesh, setPose } from './figures'
 import { VisitorLabel } from './VisitorLabel'
@@ -300,6 +301,8 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       floor.style.clipPath = inset(b.map((v) => v * k), 2 * k)
       floor.style.opacity = String(1 - smooth(0.3, 0.62, p))
     }
+    // going in: a slow settle over the room before its page lifts off the floor
+    const HOVER_MS = 620
 
     const enter = (id: RoomId) => {
       const L = live.find((x) => x.r.id === id)!
@@ -312,20 +315,24 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       for (const o of live) if (o !== L) later(() => { o.sp.t = 0 }, roomCenter(o.r).distanceTo(c0) * 2)
       later(() => { ctxSp.t = 0 }, 30)
       L.hov.t = 0.35
-      // one 400ms move: the camera dives for 300ms, and the paper starts opening out of the room's floor at 150ms,
-      // carrying a faint outline of the room's page so the real one fills in where the outline was
-      void tween(framed(L), 300)
-      later(() => {
-        floor.style.transition = 'none'; floor.style.visibility = 'visible'; floor.style.clipPath = floorRect(L)
-        floor.dataset.open = ''
+      // the camera settles over the room; a paper card lands on its floor with the page's outline for a beat; then the
+      // room page opens out of that card (PopFrame), over a still of the plan
+      void tween(framed(L), HOVER_MS, inOut).then((done) => {
+        if (!done) return
+        renderer.render(scene, cam)
+        const still = new Promise<string | null>((res) => renderer.domElement.toBlob((b) => res(b ? URL.createObjectURL(b) : null), 'image/webp', 0.85))
+        floor.style.transition = 'none'; floor.style.clipPath = floorRect(L); floor.style.opacity = '0'; floor.style.visibility = 'visible'
+        floor.dataset.open = ''; floor.dataset.wait = ''
         void floor.offsetHeight
-        floor.style.transition = 'clip-path .25s var(--ease-page)'; floor.style.clipPath = 'inset(0px round 0px)'
-      }, 150)
-      later(() => {
-        const html = document.documentElement
-        html.dataset.arrive = ''; window.setTimeout(() => delete html.dataset.arrive, 900)
-        router.push(L.r.href)
-      }, 400)
+        floor.style.transition = 'opacity .16s ease-out'; floor.style.opacity = '1'
+        const rect = floorBox(L)
+        void Promise.all([still, new Promise((r) => setTimeout(r, 200))]).then(([shot]) => {
+          setPop({ rect, shot })
+          const html = document.documentElement
+          html.dataset.arrive = ''; window.setTimeout(() => delete html.dataset.arrive, 1400)
+          router.push(L.r.href)
+        })
+      })
       return true
     }
     bindEnter(enter)

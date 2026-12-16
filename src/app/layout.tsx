@@ -1,6 +1,7 @@
 import { site } from '@/content/site'
 import type { Metadata } from 'next'
 import { Analytics } from '@vercel/analytics/next'
+import { PopFrame } from '@/pop/PopFrame'
 import { Hanken_Grotesk, Newsreader } from 'next/font/google'
 import { Ambient } from '@/ui/Ambient'
 import { CommandPalette } from '@/ui/CommandPalette'
@@ -24,8 +25,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body>
         <a href="#main" className="skip">Skip to content</a>
-        {children}
-        <Footer />
+        <PopFrame>
+          {children}
+          <Footer />
+        </PopFrame>
         <CommandPalette />
         <Ambient />
         <Recorder />

@@ -203,7 +203,7 @@ test('the drawing set: twelve sheets on the page, the PDF served, and a way ther
   expect(pdf.status()).toBe(200)
   expect(pdf.headers()['content-type']).toContain('pdf')
   await page.goto('/')
-  await expect(page.getByRole('link', { name: /drawing set/i })).toHaveAttribute('href', '/drawings')
+  await expect(page.getByRole('link', { name: /portfolio pdf/i })).toHaveAttribute('href', '/drawings')
 })
 
 test('the verger answers from the site, cites it, and admits what it does not know', async ({ page }) => {
