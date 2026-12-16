@@ -45,6 +45,9 @@ button { font: inherit; color: inherit; }
 
 .press { transition: transform .16s var(--ease-ui); }
 .press:active { transform: scale(.97); }
+/* every button gives under the finger: scale (not transform) so it never fights a component's own transforms */
+:where(button, [role='button'], summary):not(:disabled):active { scale: .97; }
+:where(button, [role='button'], summary) { transition: scale 150ms ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }

@@ -1,0 +1,23 @@
+.foot { max-width: 1120px; margin: 0 auto; padding: 0 24px 40px; }
+/* the hairline draws itself across when the footer comes into view */
+.foot::before {
+  content: ''; display: block; height: 1px; background: var(--ink); opacity: .22; transform-origin: left;
+  animation: rule linear both; animation-timeline: view(); animation-range: entry 0% entry 90%;
+}
+@keyframes rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; flex-wrap: wrap; padding-top: 22px; }
+.name { font: 500 15px var(--sans); letter-spacing: -.01em; }
+.links { display: flex; gap: 22px; flex-wrap: wrap; }
+.links a, .copy { font: 400 14px var(--sans); color: var(--mute); text-decoration: none; transition: color .2s var(--ease-ui), scale 150ms ease-out; }
+.links a:hover, .copy:hover { color: var(--ink); }
+.copy { all: unset; font: 400 14px var(--sans); color: var(--mute); cursor: pointer; transition: color .2s var(--ease-ui), scale 150ms ease-out; }
+.copy:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+.copy:active { scale: .97; }
+/* the two labels share one grid cell, so the swap never shifts the links beside it */
+.swap { display: inline-grid; }
+.swap > span { grid-area: 1 / 1; transition: opacity .25s var(--ease-ui), transform .35s cubic-bezier(.32, .72, 0, 1); }
+.swap > span:last-child { opacity: 0; transform: translateY(6px); color: var(--ink); }
+.swap[data-done] > span:first-child { opacity: 0; transform: translateY(-6px); }
+.swap[data-done] > span:last-child { opacity: 1; transform: none; }
+.block { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 18px; font: 10.5px var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--ink); opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .foot::before { animation: none; } }

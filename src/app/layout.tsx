@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { Bodoni_Moda, Hanken_Grotesk } from 'next/font/google'
 import { Ambient } from '@/ui/Ambient'
 import { CommandPalette } from '@/ui/CommandPalette'
+import { Footer } from '@/ui/Footer'
 import { Recorder } from '@/visits/Recorder'
 import './globals.css'
 
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <a href="#main" className="skip">Skip to content</a>
         {children}
+        <Footer />
         <CommandPalette />
         <Ambient />
         <Recorder />
