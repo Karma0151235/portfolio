@@ -1,5 +1,34 @@
-.grid { display: grid; border-top: 1px solid rgba(180, 54, 28, .25); margin-top: 26px; }
-.cell { padding: 22px 20px 6px 0; }
-.num { font: 500 clamp(38px, 5vw, 56px)/1 var(--sans); letter-spacing: -.05em; color: var(--red); font-variant-numeric: tabular-nums; }
-.cap { font: 10.5px/1.5 var(--mono); color: #7a5a50; margin-top: 10px; letter-spacing: .03em; text-transform: uppercase; max-width: 22ch; }
-@media (max-width: 760px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+/* the outcome as a title block: a ruled frame with tick marks at its corners, one numbered cell per figure */
+.grid {
+  --red-line: rgba(180, 54, 28, .28);
+  position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: 26px;
+  border: 1px solid var(--red-line); background: color-mix(in srgb, #fff 55%, transparent);
+}
+.grid::before, .grid::after {
+  content: ''; position: absolute; width: 9px; height: 9px; border: 1px solid var(--red); pointer-events: none;
+}
+.grid::before { left: -5px; top: -5px; border-width: 1px 0 0 1px; }
+.grid::after { right: -5px; bottom: -5px; border-width: 0 1px 1px 0; }
+.cell { position: relative; padding: 34px 22px 24px; min-width: 0; }
+.cell + .cell { border-left: 1px solid var(--red-line); }
+.ref { position: absolute; top: 10px; left: 22px; font: 9.5px var(--mono); letter-spacing: .08em; color: rgba(180, 54, 28, .6); }
+.num { font: 500 clamp(38px, 4.6vw, 56px)/1 var(--sans); letter-spacing: -.05em; color: var(--red); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rule { display: block; height: 1px; width: 44px; margin-top: 16px; background: var(--red); transform-origin: 0 50%; }
+.cap { font: 10.5px/1.5 var(--mono); color: #7a5a50; margin-top: 12px; letter-spacing: .03em; text-transform: uppercase; max-width: 24ch; }
+
+/* inked one cell after another once in view */
+.grid[data-wait] .rule { transform: scaleX(0); }
+.grid[data-wait] .num[data-word] { clip-path: inset(0 100% 0 0); }
+.grid[data-wait] .cap, .grid[data-wait] .ref { opacity: 0; transform: translateY(6px); }
+.grid[data-wait][data-in] .rule { transform: none; transition: transform .7s cubic-bezier(.32, .72, 0, 1) calc(var(--i) * 140ms + 120ms); }
+.grid[data-wait][data-in] .num[data-word] { clip-path: inset(0 0 0 0); transition: clip-path .8s cubic-bezier(.32, .72, 0, 1) calc(var(--i) * 140ms); }
+.grid[data-wait][data-in] .cap, .grid[data-wait][data-in] .ref { opacity: 1; transform: none; transition: opacity .6s ease-out calc(var(--i) * 140ms + 200ms), transform .6s cubic-bezier(.32, .72, 0, 1) calc(var(--i) * 140ms + 200ms); }
+
+@media (max-width: 760px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cell + .cell { border-left: 0; }
+  .cell:nth-child(2n) { border-left: 1px solid var(--red-line); }
+  .cell:nth-child(n + 3) { border-top: 1px solid var(--red-line); }
+  .cell { padding: 30px 16px 20px; }
+  .ref { left: 16px; }
+}
