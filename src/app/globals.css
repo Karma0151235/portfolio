@@ -63,13 +63,25 @@ button { font: inherit; color: inherit; }
 ::view-transition-new(.resume) { animation: 260ms var(--ease-ui) 90ms both vt-in; }
 @keyframes vt-out { to { opacity: 0; filter: blur(2px); } }
 @keyframes vt-in { from { opacity: 0; filter: blur(2px); } }
-/* the pop-up (pop.ts): the page being left holds still and dims; the next grows out of what was clicked */
+/* the pop-up (pop.ts). In: the page being left holds still and dims; a small copy of the next page appears over what
+   was clicked, then grows to full screen. Back: the mirror, the page shrinks to the room and fades onto its floor. */
 :root { view-transition-name: none; }
-html.pop { view-transition-name: root; }
-html.pop::view-transition-old(root) { animation: pop-dim 900ms ease-out both; }
-html.pop::view-transition-new(root) { animation: pop-open 900ms cubic-bezier(.6, 0, .2, 1) both; }
-@keyframes pop-dim { to { filter: brightness(.84); } }
-@keyframes pop-open { from { clip-path: var(--pop); } to { clip-path: inset(0 round 0); } }
+html.pop, html.pop-back { view-transition-name: root; }
+html.pop::view-transition-old(root) { animation: pop-dim 1050ms ease-out both; }
+html.pop::view-transition-new(root) { animation: pop-in 1050ms both; }
+@keyframes pop-dim { to { filter: brightness(.86); } }
+@keyframes pop-in {
+  0% { transform: var(--pop-small); clip-path: var(--pop-round); opacity: 0; animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  26% { transform: var(--pop-at); clip-path: var(--pop-round); opacity: 1; filter: drop-shadow(0 18px 40px rgba(11, 18, 48, .22)); animation-timing-function: cubic-bezier(.6, 0, .2, 1); }
+  100% { transform: none; clip-path: inset(0 round 0); opacity: 1; filter: none; }
+}
+html.pop-back::view-transition-old(root) { z-index: 1; animation: pop-out 900ms both; }
+html.pop-back::view-transition-new(root) { animation: none; }
+@keyframes pop-out {
+  0% { transform: none; clip-path: inset(0 round 0); animation-timing-function: cubic-bezier(.6, 0, .2, 1); }
+  62% { transform: var(--pop-at); clip-path: var(--pop-round); opacity: 1; filter: drop-shadow(0 18px 40px rgba(11, 18, 48, .22)); animation-timing-function: ease-in; }
+  100% { transform: var(--pop-at); clip-path: var(--pop-round); opacity: 0; filter: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

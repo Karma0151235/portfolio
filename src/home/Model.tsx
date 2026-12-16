@@ -11,7 +11,7 @@ import { sound } from '@/ui/sound'
 import { CONTEXT_WALLS, columns, outlineShape, ROOMS, roomBBox, roomCenter, W, type Room, type RoomId } from './plan'
 import type { Sky } from './sky'
 import { useRoomFlight } from './useRoomFlight'
-import { popTo } from '@/pop/pop'
+import { BACK_SHRINK_MS, popTo, takeBack } from '@/pop/pop'
 import { archedWalls } from './arches'
 import { FIGURE_H, Walker, figureMesh, setPose } from './figures'
 import { VisitorLabel } from './VisitorLabel'
@@ -301,7 +301,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       floor.style.opacity = String(1 - smooth(0.3, 0.62, p))
     }
     // going in: a slow settle over the room before its page lifts off the floor
-    const HOVER_MS = 620
+    const HOVER_MS = 420
 
     const enter = (id: RoomId) => {
       const L = live.find((x) => x.r.id === id)!
@@ -331,15 +331,18 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     } else if (back) {
       Object.assign(view, framed(back)); back.sp.x = back.sp.t = 1; mode = 'flying'; onFlying(true)
       placeCam()
-      floor.style.transition = 'none'; floor.style.visibility = 'visible'; floor.style.opacity = '1'; floor.style.clipPath = 'inset(0px round 0px)'
-      // wait for the first frame to be drawn under the paper, then lift off: paper, camera and the other rooms together
-      requestAnimationFrame(() => requestAnimationFrame(() => {
+      // reached by a pop-back, the room's page is shrinking onto its floor over the plan (pop.ts): no paper of our own,
+      // and the climb starts as the page settles; otherwise our own paper covers the plan and shrinks onto the floor
+      const popped = takeBack()
+      if (!popped) { floor.style.transition = 'none'; floor.style.visibility = 'visible'; floor.style.opacity = '1'; floor.style.clipPath = 'inset(0px round 0px)' }
+      const lift = () => requestAnimationFrame(() => requestAnimationFrame(() => {
         if (flown()) return
-        rise = { L: back, t0: performance.now() }
+        if (!popped) rise = { L: back, t0: performance.now() }
         later(rebuild, 150)
         void tween({ ...REST, zoom: 1, tx: 0, tz: 0 }, RISE_MS, inOut).then((done) => { if (done && !flown()) { mode = 'model'; onFlying(false) } })
         later(() => onFlying(false), 420) // the copy comes back as the model settles, not after
       }))
+      if (popped) later(lift, BACK_SHRINK_MS); else lift()
     } else {
       later(() => { if (flown()) return; rebuild(); void tween(REST, 800).then((done) => { if (done && !flown()) mode = 'model' }) }, 20)
     }
