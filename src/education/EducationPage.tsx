@@ -4,6 +4,7 @@ import { Logo } from '@/ui/Logo'
 import { Outcomes } from '@/ui/Outcomes'
 import s from '@/story/story.module.css'
 import styles from './education.module.css'
+import { Strata } from './Strata'
 
 const OUTCOMES: Outcome[] = [
   { value: '3.71', caption: 'CGPA, First Class Honours' },
@@ -12,7 +13,7 @@ const OUTCOMES: Outcome[] = [
   { value: '3.85', caption: 'GPA, first semester at UM' },
 ]
 
-/** Education as a single entry: header, one numbered section per school with its logo drawn in on scroll, outcomes. */
+/** Education: header, the layers (or, without WebGL, one numbered section per school), outcomes. */
 export function EducationPage() {
   return (
     <>
@@ -22,23 +23,25 @@ export function EducationPage() {
         <p className={s.org}>Computer science, theology and statistics</p>
       </header>
 
-      {education.map((e, i) => (
-        <section key={e.id} data-school={e.id} className={`${s.row} ${styles.row}`} aria-labelledby={`edu-${e.id}`}>
-          <div className={s.copy}>
-            <div className={s.badge} data-step-badge>{i + 1}</div>
-            <div className={`eyebrow ${styles.dates}`}>{e.dates}</div>
-            <h2 id={`edu-${e.id}`} className={s.h2}>{e.school}</h2>
-            <p className={styles.cred}>{e.credential}</p>
-            <ul className={styles.points}>{e.points.map((p) => <li key={p}>{p}</li>)}</ul>
-          </div>
-          <div className={styles.plate} data-count={e.logo?.length ?? 0}>
-            {e.logo?.length
-              ? e.logo.map((l) => <div key={l} className={styles.mark}><Logo id={l} draw="scroll" strokeWidth={1.3} /></div>)
-              : <div className={styles.mono} aria-hidden="true">{e.school.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join('')}</div>}
-            <span className={styles.sheet} aria-hidden="true">E-{String(i + 1).padStart(2, '0')}</span>
-          </div>
-        </section>
-      ))}
+      <Strata fallback={<>
+        {education.map((e, i) => (
+          <section key={e.id} data-school={e.id} className={`${s.row} ${styles.row}`} aria-labelledby={`edu-${e.id}`}>
+            <div className={s.copy}>
+              <div className={s.badge} data-step-badge>{i + 1}</div>
+              <div className={`eyebrow ${styles.dates}`}>{e.dates}</div>
+              <h2 id={`edu-${e.id}`} className={s.h2}>{e.school}</h2>
+              <p className={styles.cred}>{e.credential}</p>
+              <ul className={styles.points}>{e.points.map((p) => <li key={p}>{p}</li>)}</ul>
+            </div>
+            <div className={styles.plate} data-count={e.logo?.length ?? 0}>
+              {e.logo?.length
+                ? e.logo.map((l) => <div key={l} className={styles.mark}><Logo id={l} draw="scroll" strokeWidth={1.3} /></div>)
+                : <div className={styles.mono} aria-hidden="true">{e.school.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join('')}</div>}
+              <span className={styles.sheet} aria-hidden="true">E-{String(i + 1).padStart(2, '0')}</span>
+            </div>
+          </section>
+        ))}
+      </>} />
 
       <section className={s.outcome} aria-label="Outcome">
         <div className="eyebrow red">The outcome</div>

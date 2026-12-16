@@ -115,6 +115,9 @@ export type Stratum = {
   credential: string
   dates: string
   thickness: number
+  /** the field it's in (washes its layer) and what kind of study it was, for the chips */
+  field: 'Computer Science' | 'Theology' | 'Statistics'
+  kind: 'Degree' | 'Programme'
   points: string[]
   /** logos shown beside the entry; omitted until artwork exists */
   logo?: LogoId[]

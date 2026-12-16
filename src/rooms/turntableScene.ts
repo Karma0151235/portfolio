@@ -39,7 +39,7 @@ const HEIGHTS = [5.8, 5.0, 5.5, 4.7, 5.2, 4.9]
 const ROW = { gap: 7.2, w: 3.4, d: 2.2, heights: [6.2, 7.0, 6.6, 6.4], nave: 3.2, az: -0.36, elev: 0.36, frustum: 17.5 }
 
 /** A logo's outlines on a transparent canvas, in its brand colour (a gradient across it when it has several). */
-function drawLogos(logos: LogoDef[], aw: number, ah: number, pen = 2.4): CanvasTexture {
+export function drawLogos(logos: LogoDef[], aw: number, ah: number, pen = 2.4): CanvasTexture {
   const PX = 300, cw = Math.round(aw * PX), ch = Math.round(ah * PX)
   const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch
   const ctx = cv.getContext('2d')!

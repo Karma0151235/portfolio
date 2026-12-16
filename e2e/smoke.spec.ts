@@ -70,14 +70,18 @@ test('a click while climbing out of a room still works', async ({ page }) => {
   await page.waitForURL('**/education', { timeout: 5000 })
 })
 
-test('education logos are complete once in view', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 })
+test('education chips bring out their layers, and a layer opens in place', async ({ page }) => {
   await page.goto('/education')
-  const plate = page.locator('[data-school="um"] svg[role="img"]')
-  await plate.evaluate((el) => el.scrollIntoView({ block: 'center' }))
-  await page.waitForTimeout(3200)
-  const offs = await plate.locator('path').evaluateAll((ps) => ps.map((p) => parseFloat(getComputedStyle(p).strokeDashoffset) || 0))
-  expect(Math.max(...offs)).toBeLessThan(0.05)
+  const card = page.locator('section[aria-label="Education"] [aria-live]')
+  await page.getByRole('button', { name: /^Degree/ }).click()
+  await expect(card.getByRole('listitem')).toHaveCount(3)
+  await page.getByRole('button', { name: /^Computer Science/ }).click()
+  await expect(card.getByRole('listitem')).toHaveCount(2)
+  await expect(card).toContainText('42 Malaysia')
+  await expect(card).toContainText('Lancaster')
+  await card.getByRole('button', { name: /42 Malaysia/ }).click()
+  await expect(card.getByRole('heading', { name: /42 Malaysia/ })).toBeVisible()
+  await expect(card.getByRole('img', { name: /42/ })).toBeVisible()
 })
 
 test('a bay click opens its story', async ({ page }) => {

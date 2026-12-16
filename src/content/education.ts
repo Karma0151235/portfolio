@@ -1,9 +1,14 @@
 import type { Stratum } from './types'
 
+/** each field's colour, washing its layers */
+export const FIELDS = { 'Computer Science': '#1F3FBF', Theology: '#8E3F86', Statistics: '#2E7A57' } as const
+
 /** Ordered bottom (deepest, earliest) to top. */
 export const education: Stratum[] = [
   {
     id: 'lancaster',
+    field: 'Computer Science',
+    kind: 'Degree',
     school: 'Lancaster University & Sunway University',
     credential: 'BSc (Hons) Computer Science',
     dates: 'Aug 2022 – Aug 2025',
@@ -13,6 +18,8 @@ export const education: Stratum[] = [
   },
   {
     id: 'stpauls',
+    field: 'Theology',
+    kind: 'Degree',
     school: 'St. Paul\'s Theological College',
     credential: 'BA Theology, Ministry & Mission',
     dates: 'Aug 2023 – Aug 2026',
@@ -26,6 +33,8 @@ export const education: Stratum[] = [
   },
   {
     id: 'ecole42',
+    field: 'Computer Science',
+    kind: 'Programme',
     school: '42 Malaysia (École 42)',
     credential: 'Student, 1% admission rate',
     dates: 'Oct 2025 – Sep 2026',
@@ -35,6 +44,8 @@ export const education: Stratum[] = [
   },
   {
     id: 'um',
+    field: 'Statistics',
+    kind: 'Degree',
     school: 'University of Malaya',
     credential: 'Master of Applied Statistics',
     dates: 'Oct 2026 – Jul 2028 (exp.)',
