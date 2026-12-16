@@ -30,6 +30,8 @@ const chipsFor = (awards: Award[]): Chip[] => {
  */
 export function AwardPlan({ awards, bayMarks, panelMarks, photos = {} }: { awards: Award[]; bayMarks: Marks; panelMarks: Marks; photos?: Record<string, ReactNode> }) {
   const [open, setOpen] = useState<string | null>(null)
+  // closing: the card is shrinking back into its bay, and the plan is already free to use
+  const [closing, setClosing] = useState(false)
   const [chip, setChip] = useState(0)
   const chips = chipsFor(awards)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -40,14 +42,17 @@ export function AwardPlan({ awards, bayMarks, panelMarks, photos = {} }: { award
   const rows = Math.ceil(awards.length / COLS)
   const current = awards.find((a) => a.slug === open)
 
-  const show = (slug: string, i: number) => { sound.note(i, 'open'); last.current = openRef.current = slug; setOpen(slug) }
+  const show = (slug: string, i: number) => { sound.note(i, 'open'); last.current = openRef.current = slug; setClosing(false); setOpen(slug) }
   // the card shrinks back into its bay, then goes (at once where nothing animates)
   const hide = () => {
     const slug = openRef.current, el = panelRef.current, from = slug ? bays.current[slug] : null
     if (!slug) return
     openRef.current = null; sound.note(0, 'back')
     if (!el || !from || typeof el.animate !== 'function') { setOpen(null); return }
-    void grow(el, from, { reverse: true, ms: 380 }).then(() => setOpen((o) => (o === slug ? null : o)))
+    setClosing(true); from.focus({ preventScroll: true })
+    void grow(el, from, { reverse: true, ms: 340 }).then(() => {
+      if (openRef.current === null) { setOpen(null); setClosing(false) }
+    })
   }
   const hideRef = useRef(hide); useLayoutEffect(() => { hideRef.current = hide })
 
@@ -72,7 +77,7 @@ export function AwardPlan({ awards, bayMarks, panelMarks, photos = {} }: { award
 
   useEffect(() => {
     if (open) closeRef.current?.focus({ preventScroll: true })
-    else if (last.current) bays.current[last.current]?.focus()
+    else if (last.current && !bays.current[last.current]?.contains(document.activeElement)) bays.current[last.current]?.focus({ preventScroll: true })
   }, [open])
 
   // the lamp: a pool of light that follows the cursor over the plan
@@ -107,7 +112,7 @@ export function AwardPlan({ awards, bayMarks, panelMarks, photos = {} }: { award
       <div ref={site} className={`${bay.site} ${styles.site}`} style={{ '--cols': COLS, '--rows': rows } as React.CSSProperties}
         onPointerMove={onMove} onPointerLeave={() => { if (site.current) delete site.current.dataset.lit }}>
         <div className={bay.walls}>
-          <ol className={bay.bays} inert={!!open}>
+          <ol className={bay.bays} inert={!!open && !closing}>
             {awards.map((a, i) => (
               <li key={a.slug} className={bay.cell} data-dim={members && !members.includes(i) ? '' : undefined}>
                 <button ref={(el) => { bays.current[a.slug] = el }} type="button" className={`${bay.bay} ${styles.btn}`}
@@ -132,8 +137,8 @@ export function AwardPlan({ awards, bayMarks, panelMarks, photos = {} }: { award
           </span>
           {current && (
             <>
-              <div className={styles.veil} aria-hidden="true" onClick={hide} />
-              <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="award-title" className={styles.panel}>
+              <div className={styles.veil} aria-hidden="true" onClick={hide} data-closing={closing ? '' : undefined} />
+              <div ref={panelRef} key={current.slug} role="dialog" data-closing={closing ? '' : undefined} aria-modal="true" aria-labelledby="award-title" className={styles.panel}>
                 {photos[current.slug] && <figure className={styles.photo}>{photos[current.slug]}</figure>}
                 <div className={styles.pText}>
                   <div className={styles.pHead}>

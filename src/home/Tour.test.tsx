@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { sound } from '@/ui/sound'
 import { TourLink } from './Tour'
@@ -24,8 +24,9 @@ describe('the tour', () => {
     expect(video).toHaveAttribute('src', '/tour/tour.mp4')
     expect(video).toHaveAttribute('poster', '/tour/poster.jpg')
     expect(video).toHaveAttribute('preload', 'none')
-    expect(video).toHaveAttribute('controls')
-    expect(video).toHaveAttribute('autoplay')
+    await waitFor(() => expect(video).toHaveAttribute('controls'))
+    // it plays once the player has finished growing, not on mount
+    expect(video).not.toHaveAttribute('autoplay')
   })
 
   it('credits the music', async () => {

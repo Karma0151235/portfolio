@@ -19,24 +19,37 @@ export function TourLink() {
   const backdrop = useRef<HTMLDivElement>(null)
   const hushed = useRef(false)
 
+  // the poster is fetched ahead, so the player never opens onto an empty frame
+  useEffect(() => {
+    const id = window.setTimeout(() => { const i = new Image(); i.src = '/tour/poster.jpg' }, 2500)
+    return () => clearTimeout(id)
+  }, [])
+  const video = useRef<HTMLVideoElement>(null)
+  // the native controls arrive once the player has opened, so it grows as one clean still
+  const [ready, setReady] = useState(false)
+
   const show = () => {
     hushed.current = sound.enabled()
     if (hushed.current) sound.set(false)
-    setOpen(true)
+    setReady(false); setOpen(true)
   }
   // the player grows out of the Tour button, and shrinks back into it
   useLayoutEffect(() => {
     if (!open || !player.current || !opener.current) return
-    void grow(player.current, opener.current)
-    backdrop.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' })
-  }, [open])
+    backdrop.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' })
+    // the film starts once the player has finished opening, so loading it never stutters the growth
+    void grow(player.current, opener.current, { ms: 500 }).then(() => { setReady(true); if (!reduced) void video.current?.play().catch(() => {}) })
+  }, [open, reduced])
   const closing = useRef(false)
   const hide = async () => {
     if (closing.current) return
     closing.current = true
+    video.current?.pause()
     if (player.current && opener.current) {
-      backdrop.current?.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-in', fill: 'both' })
-      await grow(player.current, opener.current, { reverse: true, ms: 420 })
+      // the page behind is usable again the moment Close is pressed
+      if (backdrop.current) backdrop.current.style.pointerEvents = 'none'
+      backdrop.current?.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: 'ease-out', fill: 'both' })
+      await grow(player.current, opener.current, { reverse: true, ms: 380 })
     }
     closing.current = false
     setOpen(false)
@@ -67,8 +80,8 @@ export function TourLink() {
                 <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1L1 9" /></svg>
               </button>
             </div>
-            {/* the click that opened the player is the gesture that lets the film play with sound */}
-            <video className={styles.video} src="/tour/tour.mp4" poster="/tour/poster.jpg" preload="none" controls playsInline autoPlay={!reduced} />
+            {/* the click that opened the player is the gesture that lets the film play with sound (play() follows it) */}
+            <video ref={video} className={styles.video} src="/tour/tour.mp4" poster="/tour/poster.jpg" preload="none" controls={ready} playsInline />
             <p className={styles.credit}>Music: “Baldachin” by Lee Rosevere (CC BY 4.0)</p>
           </div>
         </div>,
