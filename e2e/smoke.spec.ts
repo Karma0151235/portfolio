@@ -262,3 +262,42 @@ test('leaving a room climbs out of it: the plan never flashes its copy over an e
   // and once the model has landed it comes back
   await expect.poll(async () => Number(await copy.evaluate((h) => getComputedStyle(h.parentElement!).opacity)), { timeout: 15_000 }).toBeGreaterThan(0.95)
 })
+
+test('the hello asks three things one at a time, checks the email, and greets by name after', async ({ page }) => {
+  const posts: string[] = []
+  await page.route('**/api/hello', (r) => { posts.push(r.request().postData() ?? ''); return r.fulfill({ json: { ok: true } }) })
+  await page.goto('/?hello')
+  const dialog = page.getByRole('dialog', { name: 'Say hello' })
+  await expect(dialog.getByRole('textbox', { name: 'Your name' })).toBeFocused()
+  await page.keyboard.type('Aisha'); await page.keyboard.press('Enter')
+  await dialog.getByRole('button', { name: /Recruiter/ }).click()
+  await dialog.getByRole('button', { name: /Email/ }).click()
+  const email = dialog.getByRole('textbox', { name: 'Your email' })
+  await expect(email).toBeFocused()
+  await page.keyboard.type('aisha@'); await page.keyboard.press('Enter')
+  await expect(dialog.getByRole('alert')).toHaveText(/doesn't look like an email/)
+  await expect(email).toBeFocused()
+  await page.keyboard.type('firm.co'); await page.keyboard.press('Enter')
+  await expect(dialog.getByRole('heading', { name: 'Thanks, Aisha.' })).toBeVisible()
+  expect(JSON.parse(posts[0])).toEqual({ name: 'Aisha', role: 'Recruiter', way: 'email', contact: 'aisha@firm.co' })
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(page.locator('.eyebrow').first()).toHaveText(/Hello, Aisha/)
+})
+
+test('on a phone the hello is a sheet that a flick closes', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true })
+  const page = await ctx.newPage()
+  await page.goto('/?hello')
+  const dialog = page.getByRole('dialog', { name: 'Say hello' })
+  await expect(dialog).toBeVisible()
+  await page.waitForTimeout(1200) // let the sheet finish rising before taking hold of it
+  const box = (await dialog.locator('[class*="grab"]').boundingBox())!
+  const x = box.x + box.width / 2, y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  for (let i = 1; i <= 6; i++) { await page.mouse.move(x, y + i * 30); await page.waitForTimeout(8) }
+  await page.mouse.up()
+  await expect(dialog).toHaveCount(0, { timeout: 5000 })
+  await ctx.close()
+})

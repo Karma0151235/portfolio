@@ -11,6 +11,7 @@ import { SoundToggle } from '@/ui/SoundToggle'
 import { useReducedMotion } from '@/ui/useReducedMotion'
 import { PlanFallback } from './PlanFallback'
 import { takeReturn } from './PlanLink'
+import { Hello, shouldHello, useHelloName } from '@/hello/Hello'
 import { ROOMS, type RoomId } from './plan'
 import { klTime, skyAt, type Sky } from './sky'
 import { Verger } from '@/verger/Verger'
@@ -58,6 +59,14 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
   const visitors = useVisits()?.visits ?? NO_VISITS
   const enter = useRef<((id: RoomId) => boolean) | null>(null)
   const lit = useRef<RoomId[]>([])
+  // the hello: once, after the first climb back out of a room
+  const [hello, setHello] = useState(false)
+  const name = useHelloName()
+  useEffect(() => {
+    if (!shouldHello(!!from)) return
+    const t = setTimeout(() => setHello(true), from && !reduced ? 1300 : 400)
+    return () => clearTimeout(t)
+  }, [from, reduced])
 
   useEffect(() => {
     if (fromCache) window.history.replaceState(null, '', '/')
@@ -75,7 +84,7 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
       {gl === false && <div className={styles.fallbackWrap}><PlanFallback /></div>}
       {from && gl === true && !ready && !reduced && <div className={styles.cover} aria-hidden="true" />}
       <div className={styles.copy}>
-        <div className="eyebrow">{site.name} · Kuala Lumpur</div>
+        <div className="eyebrow">{site.name} · Kuala Lumpur{name ? ` · Hello, ${name}` : ''}</div>
         <h1>{site.headline}</h1>
         <p>I turn a business problem into a working product, and measure what it changed.</p>
         <div className={styles.links}>
@@ -95,6 +104,7 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
         ))}
       </nav>
       <div className={styles.corner}><SoundToggle /></div>
+      {hello && <Hello reduced={reduced} onClose={() => setHello(false)} />}
       {gl && (
         <div className={styles.cap}>
           <VisitorCount />
