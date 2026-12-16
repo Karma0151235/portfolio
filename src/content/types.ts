@@ -1,4 +1,5 @@
 import type { LogoId } from '@/logos'
+import type { Vertical } from './verticals'
 
 export const BUILDER_NAMES = [
   'city',
@@ -96,6 +97,10 @@ export type Story = {
   steps: [Step, Step, Step]
   outcomes: Outcome[]
   flow: { category: string; outcome: string }
+  /** projects: the industry it serves (one each, so it can carry a colour) */
+  vertical?: Vertical
+  /** projects: built for the public rather than a client; cuts across verticals */
+  publicGood?: boolean
   media?: Media
   /** the product's real system, drawn as buildings on one site */
   architecture?: Architecture

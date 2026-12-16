@@ -1,3 +1,4 @@
+import { VERTICAL_NAMES } from './verticals'
 import { experience, work, education, repository, recognition, site, allStories } from '.'
 import { BUILDER_NAMES } from './types'
 
@@ -32,6 +33,13 @@ describe('stories', () => {
   })
   it('use known figure builders', () => {
     for (const s of allStories) for (const st of s.steps) expect(BUILDER_NAMES).toContain(st.figure.builder)
+  })
+})
+
+describe('projects room', () => {
+  it('gives every project one vertical, and marks the public-good ones', () => {
+    for (const s of work) expect(VERTICAL_NAMES).toContain(s.vertical)
+    expect(work.filter((s) => s.publicGood).map((s) => s.slug)).toEqual(['aegis', 'terang', 'maustudy'])
   })
 })
 

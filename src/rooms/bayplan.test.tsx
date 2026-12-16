@@ -22,3 +22,11 @@ describe('BayPlan', () => {
     expect(screen.getByRole('link', { name: /FinIntel/ }).textContent).toMatch(/FINANCE.*AWARD-WINNING/)
   })
 })
+
+describe('Turntable', () => {
+  it('falls back to the bay plan when WebGL is missing', async () => {
+    const { Turntable } = await import('./Turntable')
+    render(<Turntable items={[]} fallback={<BayPlan items={bayItems(work, 'B')} columns={3} />} />)
+    expect(screen.getAllByRole('link')).toHaveLength(6)
+  })
+})
