@@ -1,7 +1,7 @@
 'use client'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useLayoutEffect } from 'react'
-import { insetsOf, landed, popTo } from './pop'
+import { landed, popTo, shapeOf } from './pop'
 
 /**
  * Lets every in-site card link (marked data-pop) open its page out of itself, and tells a pop-up in flight that the
@@ -17,7 +17,8 @@ export function PopFrame() {
       const a = (e.target as Element).closest?.('a[data-pop]') as HTMLAnchorElement | null
       if (!a || a.target || a.origin !== location.origin) return
       e.preventDefault()
-      popTo(router.push, a.pathname + a.search + a.hash, insetsOf(a.getBoundingClientRect()))
+      const { rect, radius } = shapeOf(a)
+      popTo(router.push, a.pathname + a.search + a.hash, rect, radius)
     }
     // capture: runs before Next's Link, which then sees the click handled and stands aside (its onClick, e.g. the note, still runs)
     document.addEventListener('click', click, true)

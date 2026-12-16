@@ -19,7 +19,7 @@ export function StoryPage({ story, total, prev, next }: Props) {
   const seed = story.slug.split('').reduce((a, c) => a + c.charCodeAt(0), 0)
   return (
     <SketchStage>
-      <TopBar room={room} />
+      <TopBar room={room} page={story.title} roomHref={`/${story.kind}`} />
       <main id="main" className={styles.main}>
         <header className={styles.head}>
           {story.logo?.length ? <div className={styles.watermark} data-count={story.logo.length} aria-hidden="true">{story.logo.map((l) => <span key={l}><Logo id={l} decorative strokeWidth={0.8} /></span>)}</div> : null}

@@ -39,7 +39,7 @@ export function Turntable({ items, filters, fallback, name, layout = 'ring' }: {
     if (!r) { router.push(items[i].href); return }
     const w = r.width * (layout === 'row' ? 0.2 : 0.16), h = r.height * 0.62, top = r.top + r.height * 0.16
     const cx = r.left + r.width * (layout === 'row' ? 0.5 + (i - (items.length - 1) / 2) * 0.27 : 0.5)
-    popTo(router.push, items[i].href, insetsOf({ top, bottom: top + h, left: cx - w / 2, right: cx + w / 2 }))
+    popTo(router.push, items[i].href, insetsOf({ top, bottom: top + h, left: cx - w / 2, right: cx + w / 2 }), 4)
   }
   const labels = useRef<HTMLDivElement>(null)
   const scene = useRef<Scene | null>(null)
