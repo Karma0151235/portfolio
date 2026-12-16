@@ -36,3 +36,20 @@
   .pn { grid-template-columns: 1fr; }
   .card:last-child:nth-child(1) { grid-column: 1; }
 }
+
+/* the steps told on scroll: words on the left, one pinned window on the right that glides between drawings */
+.scrolly { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; border-bottom: 1px solid var(--line); }
+.beat { min-height: 92vh; display: flex; align-items: center; padding: 40px 0; opacity: .28; transform: translateY(14px); transition: opacity .7s cubic-bezier(.32, .72, 0, 1), transform .9s cubic-bezier(.32, .72, 0, 1); }
+.beat[data-on] { opacity: 1; transform: none; }
+.beat:first-child { min-height: 80vh; }
+.pin { position: relative; }
+.window { position: sticky; top: calc(50vh - min(28vh, 280px)); height: min(56vh, 560px); overflow: hidden; border-radius: 12px; }
+.reel { height: 100%; transform: translateY(calc(var(--at) * -100%)); transition: transform 1s cubic-bezier(.32, .72, 0, 1); }
+.frame { height: 100%; transform: scale(.94); opacity: .4; transition: transform 1s cubic-bezier(.32, .72, 0, 1), opacity .8s ease-out; }
+.frame[data-on] { transform: none; opacity: 1; }
+.frame > .fig { height: 100%; }
+.stepper { position: absolute; right: 14px; top: 14px; z-index: 4; display: flex; gap: 14px; list-style: none; margin: 0; padding: 6px 10px; border-radius: 999px; background: color-mix(in srgb, var(--paper) 85%, transparent); font: 10px var(--mono); color: var(--faint, #9aa3b5); }
+.stepper li { transition: color .4s ease-out; }
+.stepper li[data-on] { color: var(--ink); }
+.stepper i { position: absolute; left: 10px; bottom: 3px; height: 1px; background: var(--ink); width: calc((100% - 20px) * (var(--at) + 1) / var(--n)); transition: width .8s cubic-bezier(.32, .72, 0, 1); }
+@media (prefers-reduced-motion: reduce) { .beat, .reel, .frame, .stepper i { transition: none; } .beat { opacity: 1; transform: none; } }

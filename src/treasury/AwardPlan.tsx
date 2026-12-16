@@ -50,7 +50,7 @@ export function AwardPlan({ awards, bayMarks, panelMarks, photos = {} }: { award
     openRef.current = null; sound.note(0, 'back')
     if (!el || !from || typeof el.animate !== 'function') { setOpen(null); return }
     setClosing(true); from.focus({ preventScroll: true })
-    void grow(el, from, { reverse: true, ms: 340 }).then(() => {
+    void grow(el, from, { reverse: true, ms: 420 }).then(() => {
       if (openRef.current === null) { setOpen(null); setClosing(false) }
     })
   }

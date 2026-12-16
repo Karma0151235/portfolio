@@ -3,11 +3,10 @@ import { Logo } from '@/ui/Logo'
 import { NoteLink } from '@/ui/NoteLink'
 import type { Story } from '@/content/types'
 import { SketchStage } from '@/sketch/SketchStage'
-import { Figure } from '@/sketch/Figure'
-import { RichText } from '@/ui/RichText'
 import { Outcomes } from '@/ui/Outcomes'
 import { TopBar } from '@/ui/TopBar'
 import { ProductBlock } from './ProductBlock'
+import { StorySteps } from './StorySteps'
 import styles from './story.module.css'
 
 type Props = { story: Story; total: number; prev?: Story; next?: Story }
@@ -30,16 +29,7 @@ export function StoryPage({ story, total, prev, next }: Props) {
           <p className={styles.lede}>{story.lede.text} <span className="red">{story.lede.highlight}</span></p>
         </header>
 
-        {story.steps.map((step, i) => (
-          <section key={i} className={styles.row} aria-labelledby={`${story.slug}-step-${i}`}>
-            <div className={styles.copy}>
-              <div className={styles.badge} data-step-badge>{i + 1}</div>
-              <h2 id={`${story.slug}-step-${i}`} className={styles.h2}>{step.heading}</h2>
-              <p className={styles.body}><RichText text={step.body} /></p>
-            </div>
-            <Figure spec={step.figure} seed={seed + i * 101} n={i + 1} />
-          </section>
-        ))}
+        <StorySteps steps={story.steps} id={story.slug} seed={seed} />
 
         <section className={styles.outcome} aria-label="Outcome">
           <div className="eyebrow red">The outcome</div>

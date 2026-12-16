@@ -119,6 +119,9 @@ export function grow(el: HTMLElement, from: Element, { reverse = false, ms = 480
   const box = el.getBoundingClientRect(), b = from.getBoundingClientRect()
   const r = parseFloat(getComputedStyle(from).borderTopLeftRadius) || 4
   const frames = boxFrames({ rect: [b.top - box.top, box.right - b.right, box.bottom - b.bottom, b.left - box.left], radius: r }, box.width, box.height)
-  const a = el.animate(reverse ? boxFrames({ rect: [b.top - box.top, box.right - b.right, box.bottom - b.bottom, b.left - box.left], radius: r }, box.width, box.height, 28, true) : frames, { duration: ms, easing: 'linear', fill: 'both' })
+  const back = reverse ? boxFrames({ rect: [b.top - box.top, box.right - b.right, box.bottom - b.bottom, b.left - box.left], radius: r }, box.width, box.height, 28, true) : null
+  // shrinking, it fades as it goes, so it settles into its place instead of vanishing there
+  const fading = back?.map((f, k, all) => { const x = k / (all.length - 1); return { ...f, opacity: x < 0.3 ? 1 : Math.max(0, 1 - (x - 0.3) / 0.6) } })
+  const a = el.animate(fading ?? frames, { duration: ms, easing: 'linear', fill: 'both' })
   return a.finished.then(() => { if (!reverse) a.cancel() })
 }

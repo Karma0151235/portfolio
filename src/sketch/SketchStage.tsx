@@ -8,6 +8,8 @@ export type FigureHandle = {
   el: HTMLElement
   /** element whose scroll position drives progress; defaults to el */
   track?: HTMLElement | null
+  /** a window the drawing is cut to (a sticky stage the figures slide through) */
+  clip?: HTMLElement | null
   scene: Scene
   cam: OrthographicCamera
   root: Group
@@ -50,6 +52,10 @@ export function SketchStage({ children }: { children: React.ReactNode }) {
       for (const f of figures.current) {
         const r = f.el.getBoundingClientRect()
         if (r.bottom < 0 || r.top > H || r.width === 0) continue
+        // the part of the figure inside its window, if it has one
+        let sl = r.left, st = r.top, sr = r.right, sb = r.bottom
+        if (f.clip) { const c = f.clip.getBoundingClientRect(); sl = Math.max(sl, c.left); st = Math.max(st, c.top); sr = Math.min(sr, c.right); sb = Math.min(sb, c.bottom) }
+        if (sr - sl < 1 || sb - st < 1) continue
         const tr = f.track ? f.track.getBoundingClientRect() : r
         const p = f.reduced ? 1 : computeProgress(tr.top, tr.height, H)
         const a = r.width / r.height, fr = f.frustum * Math.max(1, 1.15 / a) // portrait boxes: zoom out so the drawing keeps its width
@@ -58,7 +64,7 @@ export function SketchStage({ children }: { children: React.ReactNode }) {
         f.cam.position.set(18, 15, 18); f.cam.lookAt(0, f.lookY, 0); f.cam.updateProjectionMatrix()
         f.update(p, f.reduced ? 0 : t)
         renderer.setViewport(r.left, H - r.bottom, r.width, r.height)
-        renderer.setScissor(r.left, H - r.bottom, r.width, r.height)
+        renderer.setScissor(sl, H - sb, sr - sl, sb - st)
         renderer.render(f.scene, f.cam)
         f.place(r.width, r.height, p)
       }

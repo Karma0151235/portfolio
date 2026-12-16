@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import { tracing } from '@/content/tracing'
-import { Figure } from '@/sketch/Figure'
 import { SketchStage } from '@/sketch/SketchStage'
-import { RichText } from '@/ui/RichText'
+import { StorySteps } from '@/story/StorySteps'
 import { VisitorOutcomes } from '@/visits/counts'
 import { TopBar } from '@/ui/TopBar'
 import { PlanLink } from '@/home/PlanLink'
@@ -26,16 +25,7 @@ export default function TracingFloor() {
           <p className={story.lede}>{tracing.lede.text} <span className="red">{tracing.lede.highlight}</span></p>
         </header>
 
-        {tracing.steps.map((step, i) => (
-          <section key={i} className={story.row} aria-labelledby={`tracing-step-${i}`}>
-            <div className={story.copy}>
-              <div className={story.badge} data-step-badge>{i + 1}</div>
-              <h2 id={`tracing-step-${i}`} className={story.h2}>{step.heading}</h2>
-              <p className={story.body}><RichText text={step.body} /></p>
-            </div>
-            <Figure spec={step.figure} seed={707 + i * 101} n={i + 1} />
-          </section>
-        ))}
+        <StorySteps steps={tracing.steps} id="tracing" seed={707} />
 
         <section className={story.outcome} aria-label="By the numbers">
           <div className="eyebrow red">By the numbers</div>
