@@ -332,7 +332,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       later(() => { ctxSp.t = 0 }, 30)
       L.hov.t = 0.35
       // the camera settles over the room, then its page opens straight out of the room's floor (a pop-up, see pop.ts)
-      void tween(framed(L), HOVER_MS, inOut).then((done) => { if (done) popTo(router.push, L.r.href, { poly: outlineOnScreen(L) }, 760) })
+      void tween(framed(L), HOVER_MS, inOut).then((done) => { if (done) popTo(router.push, L.r.href, { poly: outlineOnScreen(L) }, 680) })
       return true
     }
     bindEnter(enter)

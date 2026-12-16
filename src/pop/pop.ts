@@ -4,6 +4,8 @@
  * clicked (a room's outline on the plan, a pill button with its corners) and that window grows to the full screen.
  * Going back is the mirror. Browsers without view transitions, and readers who ask for less motion, just navigate.
  */
+import { ROOMS, roomBBox } from '@/home/plan'
+
 type Push = (href: string, opts?: { scroll?: boolean }) => void
 /** where a page grows from: a rectangle with rounded corners (insets from each edge), or an outline (screen points) */
 export type Shape = { rect: number[]; radius: number } | { poly: [number, number][] }
@@ -19,7 +21,7 @@ export const roomShapes = new Map<string, [number, number][]>()
 export const landed = () => { arrived.forEach((f) => f()); arrived = [] }
 /** the plan asks whether it was reached by a pop-back (it then skips its own paper and climbs out as the page lands) */
 export const takeBack = () => { const b = back; back = false; return b }
-export const BACK_SHRINK_MS = 380
+export const BACK_SHRINK_MS = 470
 
 /** insets of a rectangle from each viewport edge: top, right, bottom, left */
 export const insetsOf = (r: { top: number; left: number; right: number; bottom: number }) =>
@@ -31,43 +33,43 @@ const can = () => typeof document !== 'undefined' && !!document.startViewTransit
 const path = (href: string) => href.split(/[?#]/)[0]
 const f1 = (n: number) => n.toFixed(1)
 
-/**
- * A full-screen layer as a window onto itself that exactly covers a shape: scaled (from its top-left corner) so the
- * page covers the shape's bounds, then cut to the shape. Returns the start transform and clip, and the end clip, of
- * the same kind so the browser can morph one into the other.
- */
-export function windowAt(shape: Shape, vw = innerWidth, vh = innerHeight) {
-  let l: number, t: number, w: number, h: number
+/** the shape's bounds as a box: left, top, width, height, corner radius */
+function boxOf(shape: Shape, vw: number, vh: number) {
   if ('poly' in shape) {
     const xs = shape.poly.map((p) => p[0]), ys = shape.poly.map((p) => p[1])
-    l = Math.min(...xs); t = Math.min(...ys); w = Math.max(...xs) - l; h = Math.max(...ys) - t
-  } else { const [rt, rr, rb, rl] = shape.rect; l = rl; t = rt; w = vw - rl - rr; h = vh - rt - rb }
-  w = Math.max(8, w); h = Math.max(8, h)
-  const s = Math.min(1, Math.max(w / vw, h / vh)), ww = w / s, wh = h / s, wl = (vw - ww) / 2
-  const tx = l - s * wl, ty = t
-  const transform = `translate(${f1(tx)}px, ${f1(ty)}px) scale(${s.toFixed(4)})`
-  if (!('poly' in shape)) {
-    return { transform, from: `inset(0px ${f1(vw - wl - ww)}px ${f1(vh - wh)}px ${f1(wl)}px round ${f1(shape.radius / s)}px)`, to: 'inset(0px 0px 0px 0px round 0px)' }
+    const l = Math.min(...xs), t = Math.min(...ys)
+    return { l, t, w: Math.max(8, Math.max(...xs) - l), h: Math.max(8, Math.max(...ys) - t), r: 8 }
   }
-  // the outline in the layer's own coordinates, and the same points pushed straight out from its centre to the
-  // screen's edge: the outline swells into the full screen, point for point
-  const local = shape.poly.map(([x, y]) => [(x - tx) / s, (y - ty) / s])
-  const cx = wl + ww / 2, cy = wh / 2
-  const edge = local.map(([x, y]) => {
-    const dx = x - cx, dy = y - cy
-    const k = Math.min(dx > 0 ? (vw - cx) / dx : dx < 0 ? -cx / dx : Infinity, dy > 0 ? (vh - cy) / dy : dy < 0 ? -cy / dy : Infinity)
-    return [cx + dx * k, cy + dy * k]
+  const [t, r, b, l] = shape.rect
+  return { l, t, w: Math.max(8, vw - l - r), h: Math.max(8, vh - t - b), r: shape.radius }
+}
+/** fast away, long soft settle: the curve the whole motion rides on */
+const ease = (x: number) => 1 - Math.pow(1 - x, 3.2)
+
+/**
+ * The frames of one solid box growing from a shape to the whole layer (vw × vh), like dragging a box larger: its edges
+ * travel straight from the shape's edges to the layer's on one curve, its corners flatten as it goes, and the page
+ * inside scales up with it (macOS opening a window). Each frame is computed outright, so the box and the page never
+ * drift apart: there is one expansion, with nothing folding out at the end.
+ */
+export function boxFrames(shape: Shape, vw = innerWidth, vh = innerHeight, n = 28, shrink = false): Keyframe[] {
+  const a = boxOf(shape, vw, vh), s0 = Math.min(1, Math.max(a.w / vw, a.h / vh))
+  return Array.from({ length: n + 1 }, (_, i) => {
+    // growing: p runs 0 → 1 on the curve; shrinking: 1 → 0 on the same curve, so it leaves at once and settles in
+    const p = shrink ? 1 - ease(i / n) : ease(i / n), L = (x: number, y: number) => x + (y - x) * p
+    const l = L(a.l, 0), t = L(a.t, 0), w = L(a.w, vw), h = L(a.h, vh), r = L(a.r, 0)
+    // the page's scale: from covering the shape to full size, never so small the page can't fill the box
+    const s = Math.min(1, Math.max(L(s0, 1), w / vw, h / vh))
+    const ww = w / s, wh = h / s, wl = (vw - ww) / 2
+    return {
+      transformOrigin: '0 0',
+      transform: `translate(${f1(l - s * wl)}px, ${f1(t)}px) scale(${s.toFixed(4)})`,
+      clipPath: `inset(0px ${f1(Math.max(0, vw - wl - ww))}px ${f1(Math.max(0, vh - wh))}px ${f1(wl)}px round ${f1(r / s)}px)`,
+    }
   })
-  const poly = (pts: number[][]) => `polygon(${pts.map(([x, y]) => `${f1(x)}px ${f1(y)}px`).join(', ')})`
-  return { transform, from: poly(local), to: poly(edge) }
 }
 
-function set(shape: Shape) {
-  const w = windowAt(shape), html = document.documentElement.style
-  html.setProperty('--pop-at', w.transform); html.setProperty('--pop-clip', w.from); html.setProperty('--pop-clip-end', w.to)
-}
-
-function run(cls: string, ms: number, go: () => void, onLand?: () => void) {
+function run(cls: string, ms: number, go: () => void, motion: { pseudo: string; frames: Keyframe[] }, onLand?: () => void) {
   const html = document.documentElement
   html.style.setProperty('--pop-ms', `${ms}ms`)
   html.classList.add(cls)
@@ -75,40 +77,48 @@ function run(cls: string, ms: number, go: () => void, onLand?: () => void) {
     arrived.push(() => { onLand?.(); res() }); go()
     setTimeout(res, 3000) // never hold the old page longer than this
   }))
+  vt.ready.then(() => { html.animate(motion.frames, { duration: ms, easing: 'linear', fill: 'both', pseudoElement: motion.pseudo }) }).catch(() => {})
   void vt.finished.finally(() => html.classList.remove(cls))
 }
 
-/** open a page out of a shape */
-export function popTo(push: Push, href: string, shape: Shape, ms = 620) {
-  if (!can()) { push(href); return }
-  opened.set(path(href), { shape, from: location.pathname, y: scrollY })
-  set(shape)
-  run('pop', ms, () => push(href))
+/**
+ * Where a room sits on the plan when the camera is over it (straight down, the room fitted with the same margin the
+ * plan uses): known from the room's size alone, so the way back lands right however the room was reached.
+ */
+function roomOnPlan(href: string): Shape | null {
+  const r = ROOMS.find((x) => x.href === href)
+  if (!r) return null
+  const [, , bw, bh] = roomBBox(r), vw = innerWidth, vh = innerHeight
+  const k = Math.min(vw / (bw * 1.08), vh / (bh * 1.08)), w = bw * k, h = bh * k
+  return { rect: [(vh - h) / 2, (vw - w) / 2, (vh - h) / 2, (vw - w) / 2], radius: 8 }
 }
 
-/** back up a level: this page shrinks into the shape it opened from (a room into its outline on the plan) */
-export function popBack(push: Push, href: string, { toPlan = false, ms = 560 } = {}) {
+/** open a page out of a shape */
+export function popTo(push: Push, href: string, shape: Shape, ms = 560) {
   if (!can()) { push(href); return }
-  const o = opened.get(location.pathname), room = toPlan ? roomShapes.get(location.pathname) : undefined
-  set(room ? { poly: room } : o?.shape ?? { rect: [innerHeight * 0.22, innerWidth * 0.3, innerHeight * 0.22, innerWidth * 0.3], radius: 12 })
+  opened.set(path(href), { shape, from: location.pathname, y: scrollY })
+  run('pop', ms, () => push(href), { pseudo: '::view-transition-new(root)', frames: boxFrames(shape) })
+}
+
+/** back up a level: this page shrinks into the shape it opened from (a room into its place on the plan) */
+export function popBack(push: Push, href: string, { toPlan = false, ms = 520 } = {}) {
+  if (!can()) { push(href); return }
+  const o = opened.get(location.pathname)
+  const shape: Shape = (toPlan && roomOnPlan(location.pathname)) || (o?.shape ?? { rect: [innerHeight * 0.22, innerWidth * 0.3, innerHeight * 0.22, innerWidth * 0.3], radius: 12 })
+  // the opening, mirrored; the page lets go in the last few frames, already in its place
+  const frames = boxFrames(shape, innerWidth, innerHeight, 28, true).map((f, i, all) => ({ ...f, opacity: i < all.length - 4 ? 1 : 1 - (i - (all.length - 4)) / 3 }))
   back = toPlan
   // returning to the page it was opened from: put that page back where it was scrolled, so the shape is there to land in
   const y = o && path(href) === o.from ? o.y : null
-  run('pop-back', ms, () => push(href, y === null ? undefined : { scroll: false }), y === null ? undefined : () => scrollTo(0, y))
+  run('pop-back', ms, () => push(href, y === null ? undefined : { scroll: false }), { pseudo: '::view-transition-old(root)', frames }, y === null ? undefined : () => scrollTo(0, y))
 }
 
-/** grow an element on this page (a dialog) out of another's shape, or shrink it back (WAAPI, the same motion as pages) */
-export function grow(el: HTMLElement, from: Element, { reverse = false, ms = 520 } = {}) {
+/** grow an element on this page (a dialog) out of another's shape, or shrink it back: the same solid box as pages */
+export function grow(el: HTMLElement, from: Element, { reverse = false, ms = 480 } = {}) {
   if (typeof el.animate !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve()
   const box = el.getBoundingClientRect(), b = from.getBoundingClientRect()
   const r = parseFloat(getComputedStyle(from).borderTopLeftRadius) || 4
-  // the same window maths, with the element's own box standing in for the screen
-  const w = windowAt({ rect: [b.top - box.top, box.right - b.right, box.bottom - b.bottom, b.left - box.left], radius: r }, box.width, box.height)
-  const end = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0
-  const frames: Keyframe[] = [
-    { transformOrigin: '0 0', transform: w.transform, clipPath: w.from, opacity: 0.6 },
-    { transformOrigin: '0 0', transform: 'none', clipPath: `inset(0px round ${end}px)`, opacity: 1 },
-  ]
-  const a = el.animate(reverse ? frames.reverse() : frames, { duration: ms, easing: reverse ? 'cubic-bezier(.4, 0, .2, 1)' : 'cubic-bezier(.32, .72, 0, 1)', fill: 'both' })
+  const frames = boxFrames({ rect: [b.top - box.top, box.right - b.right, box.bottom - b.bottom, b.left - box.left], radius: r }, box.width, box.height)
+  const a = el.animate(reverse ? boxFrames({ rect: [b.top - box.top, box.right - b.right, box.bottom - b.bottom, b.left - box.left], radius: r }, box.width, box.height, 28, true) : frames, { duration: ms, easing: 'linear', fill: 'both' })
   return a.finished.then(() => { if (!reverse) a.cancel() })
 }
