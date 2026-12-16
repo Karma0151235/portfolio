@@ -10,6 +10,8 @@
 }
 .chip:hover, .chip[aria-pressed='true'] { color: var(--ink); }
 .chip:active { scale: .97; }
+.chip:disabled { opacity: .4; cursor: default; }
+.count { font-size: 10px; color: var(--faint, #9aa3b5); margin-left: -2px; }
 .sep { position: absolute; right: -2px; top: 9px; bottom: 9px; width: 1px; background: var(--line); }
 .pill {
   position: absolute; z-index: -1; top: 0; left: 0; height: 100%; border-radius: 999px;
@@ -72,3 +74,7 @@
   .slide, .slide.out { animation-duration: 1ms; }
   .pill { transition: none; }
 }
+
+/* the colonnade: a lower stage, the dates sit on the floor under the pillars */
+.room[data-layout='row'] .stage { height: clamp(600px, 80vh, 740px); cursor: default; }
+.room[data-layout='row'] .labels span { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }

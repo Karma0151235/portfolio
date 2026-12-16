@@ -26,7 +26,7 @@ describe('BayPlan', () => {
 describe('Turntable', () => {
   it('falls back to the bay plan when WebGL is missing', async () => {
     const { Turntable } = await import('./Turntable')
-    render(<Turntable items={[]} fallback={<BayPlan items={bayItems(work, 'B')} columns={3} />} />)
+    render(<Turntable name="Projects" items={[]} filters={[]} fallback={<BayPlan items={bayItems(work, 'B')} columns={3} />} />)
     expect(screen.getAllByRole('link')).toHaveLength(6)
   })
 })

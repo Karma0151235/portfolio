@@ -3,7 +3,6 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { useRouter } from 'next/navigation'
 import { insetsOf, popTo } from '@/pop/pop'
 import type { LogoDef } from '@/logos'
-import { VERTICALS, VERTICAL_NAMES, type Vertical } from '@/content/verticals'
 import { subscribeNever, webGLServerSnapshot, webGLSnapshot } from '@/sketch/hasWebGL'
 import { NoteLink } from '@/ui/NoteLink'
 import { sound } from '@/ui/sound'
@@ -14,27 +13,32 @@ import styles from './turntable.module.css'
 export type TurntableItem = {
   slug: string; href: string; title: string; org: string
   num: string; cap: string
-  vertical: Vertical; publicGood: boolean
+  /** the colour of its category (washes the pillar), and the caption's line above the title */
+  color: string; eyebrow: string
   logos: LogoDef[]
+  date?: string
 }
-
-type Filter = { name: string; color?: string; ids: number[] | null }
+/** a chip: its members (null for all); sep draws a hairline after it; count shows a tally (a zero greys it out) */
+export type TurntableFilter = { name: string; color?: string; ids: number[] | null; sep?: boolean; count?: number }
 
 /**
- * The Projects room: the projects stand as card pillars on a turntable. The chips sort them by vertical
- * (each vertical washes its pillars in one colour) or by the public-good thread, which cuts across verticals.
+ * A room of card pillars: a turntable (Projects) or a colonnade in date order (Experience). The chips sort them by
+ * category (each category washes its pillars in one colour) or by a thread that cuts across categories.
  * The index under it is the plain list of links, for keyboards, screen readers and anyone who'd rather click.
  */
-export function Turntable({ items, fallback }: { items: TurntableItem[]; fallback: React.ReactNode }) {
+export function Turntable({ items, filters, fallback, name, layout = 'ring' }: {
+  items: TurntableItem[]; filters: TurntableFilter[]; fallback: React.ReactNode; name: string; layout?: 'ring' | 'row'
+}) {
   const gl = useSyncExternalStore(subscribeNever, webGLSnapshot, webGLServerSnapshot)
   const reduced = useReducedMotion()
   const router = useRouter()
   const host = useRef<HTMLDivElement>(null)
-  // a pillar opens its story out of the front of the ring, where the chosen pillar stands
+  // a pillar opens its story out of where the chosen pillar stands: the front of the ring, or its place in the row
   const openAt = (i: number) => {
     const r = host.current?.getBoundingClientRect()
     if (!r) { router.push(items[i].href); return }
-    const w = r.width * 0.16, h = r.height * 0.62, cx = r.left + r.width / 2, top = r.top + r.height * 0.2
+    const w = r.width * (layout === 'row' ? 0.2 : 0.16), h = r.height * 0.62, top = r.top + r.height * 0.16
+    const cx = r.left + r.width * (layout === 'row' ? 0.5 + (i - (items.length - 1) / 2) * 0.27 : 0.5)
     popTo(router.push, items[i].href, insetsOf({ top, bottom: top + h, left: cx - w / 2, right: cx + w / 2 }))
   }
   const labels = useRef<HTMLDivElement>(null)
@@ -44,22 +48,14 @@ export function Turntable({ items, fallback }: { items: TurntableItem[]; fallbac
   const front = cap
   const [filter, setFilter] = useState(0)
 
-  const filters: Filter[] = [
-    { name: 'All', ids: null },
-    ...VERTICAL_NAMES.filter((v) => items.some((it) => it.vertical === v)).map((v) => ({
-      name: v, color: VERTICALS[v], ids: items.flatMap((it, i) => (it.vertical === v ? [i] : [])),
-    })),
-    { name: 'Public good', ids: items.flatMap((it, i) => (it.publicGood ? [i] : [])) },
-  ]
-
   useEffect(() => {
     if (!gl || !host.current || !labels.current) return
     let gone = false
     import('./turntableScene').then(({ createTurntable }) => {
       if (gone || !host.current || !labels.current) return
       scene.current = createTurntable({
-        host: host.current, labels: labels.current, reduced,
-        pillars: items.map((it) => ({ title: it.title, color: VERTICALS[it.vertical], logos: it.logos })),
+        host: host.current, labels: labels.current, reduced, layout,
+        pillars: items.map((it) => ({ title: it.title, color: it.color, logos: it.logos, date: it.date })),
         onFront: (i, dir) => setCap((c) => (c.i === i ? c : { i, dir, n: c.n + 1, prev: c.i })),
         onHover: () => {},
         onOpen: (i) => { sound.note(i, 'open'); openAt(i) },
@@ -96,26 +92,27 @@ export function Turntable({ items, fallback }: { items: TurntableItem[]; fallbac
   const active = filters[filter].ids
 
   return (
-    <section className={styles.room} aria-label="Projects">
-      <div className={styles.chips} role="toolbar" aria-label="Sort the projects" ref={bar}>
+    <section className={styles.room} aria-label={name} data-layout={layout}>
+      <div className={styles.chips} role="toolbar" aria-label={`Sort the ${name.toLowerCase()}`} ref={bar}>
         {pill && <span className={styles.pill} style={{ transform: `translateX(${pill.x}px)`, width: pill.w }} aria-hidden="true" />}
         {filters.map((f, k) => (
-          <button key={f.name} type="button" className={styles.chip} aria-pressed={k === filter} onClick={() => pick(k)}>
+          <button key={f.name} type="button" className={styles.chip} aria-pressed={k === filter} onClick={() => pick(k)} disabled={f.count === 0}>
             {f.color && <i className={styles.dot} style={{ background: f.color }} aria-hidden="true" />}{f.name}
-            {k === filters.length - 2 && <span className={styles.sep} aria-hidden="true" />}
+            {f.count !== undefined && <span className={styles.count}>{f.count}</span>}
+            {f.sep && <span className={styles.sep} aria-hidden="true" />}
           </button>
         ))}
       </div>
 
       <div className={styles.stage} ref={host} tabIndex={0} onKeyDown={onKey}
-        role="group" aria-roledescription="turntable" aria-label={`Projects turntable. ${items[front.i].title} is in front. Left and right arrows turn it, Enter opens.`}>
+        role="group" aria-roledescription={layout === 'row' ? 'colonnade' : 'turntable'} aria-label={`${name}. ${items[front.i].title} is chosen. Left and right arrows move, Enter opens.`}>
         <div className={styles.labels} ref={labels} aria-hidden="true" />
         <div className={styles.caption} aria-live="polite">
           {cap.prev >= 0 && <Caption key={`o${cap.n}`} it={items[cap.prev]} i={cap.prev} dir={cap.dir} out />}
           <Caption key={`f${cap.n}`} it={items[cap.i]} i={cap.i} dir={cap.dir} />
         </div>
         <NoteLink href={items[cap.i].href} note={cap.i} className={styles.open}>Read the story <span aria-hidden="true">→</span></NoteLink>
-        <p className={styles.hint} aria-hidden="true">Drag to turn · click a pillar to bring it forward</p>
+        <p className={styles.hint} aria-hidden="true">{layout === 'row' ? 'Click a pillar to choose it, again to open' : 'Drag to turn · click a pillar to bring it forward'}</p>
       </div>
 
       <ol className={styles.index}>
@@ -134,7 +131,7 @@ export function Turntable({ items, fallback }: { items: TurntableItem[]; fallbac
 function Caption({ it, i, dir, out }: { it: TurntableItem; i: number; dir: number; out?: boolean }) {
   return (
     <div className={`${styles.slide} ${out ? styles.out : ''}`} style={{ '--dir': dir } as React.CSSProperties} aria-hidden={out || undefined}>
-      <div className="eyebrow"><i className={styles.dot} style={{ background: VERTICALS[it.vertical] }} />{String(i + 1).padStart(2, '0')} · {it.vertical}{it.publicGood ? ' · Public good' : ''}</div>
+      <div className="eyebrow"><i className={styles.dot} style={{ background: it.color }} />{String(i + 1).padStart(2, '0')} · {it.eyebrow}</div>
       <h2 className={styles.title}>{it.title}</h2>
       <p className={styles.org}>{it.org}</p>
       <p className={styles.num}><b>{it.num}</b> {it.cap}</p>

@@ -8,12 +8,14 @@ import { lineMats } from '@/sketch/materials'
 import { rng } from '@/sketch/rng'
 import { sketchBox } from '@/sketch/sketchBox'
 
-export type Pillar = { title: string; color: string; logos: LogoDef[] }
+export type Pillar = { title: string; color: string; logos: LogoDef[]; date?: string }
 export type TurntableOpts = {
   host: HTMLElement
   labels: HTMLElement
   pillars: Pillar[]
   reduced: boolean
+  /** ring: a turntable (Projects); row: a colonnade in date order, dates on the floor (Experience) */
+  layout?: 'ring' | 'row'
   /** the pillar facing you changed; dir is the way the ring turned (1 = to the left) */
   onFront(i: number, dir: number): void
   /** the pillar under the pointer (-1 for none) */
@@ -33,9 +35,11 @@ export type Turntable = {
 
 const R = 8, W = 2.2, IDLE = 0.0022, LIFT = 1.2, SINK = 0.14, HOLD_MS = 4200
 const HEIGHTS = [5.8, 5.0, 5.5, 4.7, 5.2, 4.9]
+// the colonnade: broader pillars, taller, a nave either side of them
+const ROW = { gap: 7.2, w: 3.4, d: 2.2, heights: [6.2, 7.0, 6.6, 6.4], nave: 3.2, az: -0.36, elev: 0.36, frustum: 17.5 }
 
 /** A logo's outlines on a transparent canvas, in its brand colour (a gradient across it when it has several). */
-function drawLogos(logos: LogoDef[], aw: number, ah: number): CanvasTexture {
+function drawLogos(logos: LogoDef[], aw: number, ah: number, pen = 2.4): CanvasTexture {
   const PX = 300, cw = Math.round(aw * PX), ch = Math.round(ah * PX)
   const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch
   const ctx = cv.getContext('2d')!
@@ -53,7 +57,7 @@ function drawLogos(logos: LogoDef[], aw: number, ah: number): CanvasTexture {
       l.colors.forEach((c, i) => g.addColorStop(i / (l.colors.length - 1), c))
       stroke = g
     }
-    ctx.strokeStyle = stroke; ctx.lineWidth = 2.4 / s; ctx.lineJoin = 'round'
+    ctx.strokeStyle = stroke; ctx.lineWidth = pen / s; ctx.lineJoin = 'round'
     for (const d of l.paths) ctx.stroke(new Path2D(d))
     ctx.restore()
   })
@@ -86,6 +90,8 @@ const stepLine = (l: Line, dt: number, rate = 5) => {
   const u = l.userData; u.k += (u.t - u.k) * (1 - Math.exp(-dt * rate))
   l.geometry.setDrawRange(0, Math.round(u.k * u.n))
 }
+const dense = (pts: [number, number][], n = 60): [number, number][] =>
+  Array.from({ length: n + 1 }, (_, k) => [pts[0][0] + ((pts[1][0] - pts[0][0]) * k) / n, pts[0][1] + ((pts[1][1] - pts[0][1]) * k) / n])
 const circle = (r: number, n = 160): [number, number][] =>
   Array.from({ length: n + 1 }, (_, i) => [Math.sin((i / n) * Math.PI * 2) * r, Math.cos((i / n) * Math.PI * 2) * r])
 
@@ -98,6 +104,7 @@ const spring = (s: Spring, k = 0.09, damp = 0.72) => { s.v += (s.t - s.x) * k; s
  */
 export function createTurntable(o: TurntableOpts): Turntable {
   const { host, labels, pillars, reduced } = o
+  const row = o.layout === 'row'
   const renderer = new WebGLRenderer({ antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap
@@ -114,12 +121,13 @@ export function createTurntable(o: TurntableOpts): Turntable {
   const ground = new Mesh(groundGeo, groundMat); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground)
 
   const cam = new OrthographicCamera(-1, 1, 1, -1, -200, 400)
-  const FRUSTUM = 21, ELEV = 0.5, TY = 0
+  const FRUSTUM = row ? ROW.frustum : 21, ELEV = row ? ROW.elev : 0.5, TY = 0
   const resize = () => {
     const w = host.clientWidth, h = host.clientHeight, a = w / Math.max(1, h), f = FRUSTUM * Math.max(1, 1.15 / a)
     renderer.setSize(w, h, false)
     // the view sits a little low so the ring rides high, clear of the caption under it
-    const k = f * 0.07
+    // (the colonnade sits lower instead, leaving headroom for a chosen pillar to rise)
+    const k = f * (row ? 0.02 : 0.07)
     cam.left = (-f * a) / 2; cam.right = (f * a) / 2; cam.top = f / 2 - k; cam.bottom = -f / 2 - k; cam.updateProjectionMatrix()
   }
   cam.position.set(0, Math.sin(ELEV) * 100 + TY, Math.cos(ELEV) * 100); cam.lookAt(0, TY, 0)
@@ -130,31 +138,40 @@ export function createTurntable(o: TurntableOpts): Turntable {
   const pivot = new Group(); scene.add(pivot)
   const ringMat = lineMats.inkSoft, chordMat = new LineBasicMaterial({ color: lineMats.ink.color, transparent: true, opacity: 0.85 })
   disposables.push(chordMat)
-  const rings = [floorLine(circle(R + 2), ringMat), floorLine(circle(R - 2), ringMat)]
+  const xAt = (i: number) => (i - (pillars.length - 1) / 2) * ROW.gap, span = (pillars.length - 1) * ROW.gap / 2 + 6
+  const rings = row
+    ? [floorLine(dense([[-span, ROW.nave], [span, ROW.nave]]), ringMat), floorLine(dense([[-span, -ROW.nave], [span, -ROW.nave]]), ringMat)]
+    : [floorLine(circle(R + 2), ringMat), floorLine(circle(R - 2), ringMat)]
   rings.forEach((r) => { pivot.add(r); disposables.push(r.geometry) })
 
   const items = pillars.map((p, i) => {
-    const a = i * slot, h = HEIGHTS[i % HEIGHTS.length]
-    const g = new Group(); g.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); g.rotation.y = a; pivot.add(g)
+    const a = i * slot, h = row ? ROW.heights[i % ROW.heights.length] : HEIGHTS[i % HEIGHTS.length]
+    const pw = row ? ROW.w : W, pd = row ? ROW.d : W
+    const g = new Group(); pivot.add(g)
+    if (row) g.position.set(xAt(i), 0, 0); else { g.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); g.rotation.y = a }
     // the card takes a soft wash of its vertical's colour
     const tint = new Color(0xfcfbf7).lerp(new Color(p.color), 0.34)
     const mat = new MeshLambertMaterial({ color: tint, emissive: tint.clone().multiplyScalar(0.22), polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
-    const box = sketchBox(W, h, W, { rand, material: mat }); g.add(box)
+    const box = sketchBox(pw, h, pd, { rand, material: mat }); g.add(box)
     // the logo sits on the outward face, near the top, and rides up and down with it
-    const n = Math.max(1, p.logos.length), aw = W * 0.8, ah = Math.min(h - 1.2, n === 1 ? 1.5 : 0.8 * n + 0.22 * (n - 1))
+    const n = Math.max(1, p.logos.length), aw = pw * (row ? 0.88 : 0.8), ah = Math.min(h - 1.2, row ? (n === 1 ? 2.8 : 1.4 * n) : n === 1 ? 1.5 : 0.8 * n + 0.22 * (n - 1))
     let face: Mesh | null = null
     if (p.logos.length) {
-      const tex = drawLogos(p.logos, aw, ah)
+      // the colonnade's logos are its main feature: a heavier pen, so they read from across the room
+      const tex = drawLogos(p.logos, aw, ah, row ? 7 : 2.4)
       const fm = new MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0 })
       const fg = new PlaneGeometry(aw, ah)
-      face = new Mesh(fg, fm); face.position.z = W / 2 + 0.015; g.add(face)
+      face = new Mesh(fg, fm); face.position.z = pd / 2 + 0.015; g.add(face)
       disposables.push(tex, fm, fg)
     }
     box.traverse((c: Object3D) => { const m = c as Mesh; if (m.geometry) disposables.push(m.geometry) })
     disposables.push(mat)
-    const tick = floorLine([[Math.sin(a) * (R - 2), Math.cos(a) * (R - 2)], [Math.sin(a) * (R - 2.7), Math.cos(a) * (R - 2.7)]], ringMat)
+    const tick = row
+      ? floorLine([[xAt(i), ROW.nave], [xAt(i), ROW.nave + 1.2]], ringMat)
+      : floorLine([[Math.sin(a) * (R - 2), Math.cos(a) * (R - 2)], [Math.sin(a) * (R - 2.7), Math.cos(a) * (R - 2.7)]], ringMat)
     pivot.add(tick); disposables.push(tick.geometry)
-    const lbl = document.createElement('span'); lbl.textContent = String(i + 1).padStart(2, '0'); labels.appendChild(lbl)
+    // the ring numbers its pillars above them; the colonnade writes each date on the floor in front
+    const lbl = document.createElement('span'); lbl.textContent = row && p.date ? p.date : String(i + 1).padStart(2, '0'); labels.appendChild(lbl)
     return { h, ah, g, box, face, tick, lbl, sp: { x: 0, v: 0, t: 0 } as Spring, hov: { x: 0, v: 0, t: 0 } as Spring, member: true }
   })
 
@@ -163,9 +180,10 @@ export function createTurntable(o: TurntableOpts): Turntable {
   const setChord = (ids: number[] | null) => {
     if (chord) { pivot.remove(chord); chord.geometry.dispose(); chord = null }
     if (!ids?.length || ids.length === N) return
-    const pts = ids.map((i) => [Math.sin(i * slot) * (R - 2), Math.cos(i * slot) * (R - 2)] as [number, number])
+    let pts = ids.map((i) => [Math.sin(i * slot) * (R - 2), Math.cos(i * slot) * (R - 2)] as [number, number])
     // one member: a line from the centre out to it; two: a chord; more: a closed figure
-    if (ids.length === 1) pts.unshift([0, 0])
+    if (row) { const xs = ids.map(xAt); pts = ids.length === 1 ? [[xs[0], ROW.nave + 1.8], [xs[0], ROW.nave]] : [[Math.min(...xs), ROW.nave + 0.6], [Math.max(...xs), ROW.nave + 0.6]] }
+    else if (ids.length === 1) pts.unshift([0, 0])
     else if (ids.length > 2) pts.push(pts[0])
     const dense: [number, number][] = []
     for (let k = 0; k < pts.length - 1; k++) for (let s = 0; s < 28; s++) dense.push([pts[k][0] + ((pts[k + 1][0] - pts[k][0]) * s) / 28, pts[k][1] + ((pts[k + 1][1] - pts[k][1]) * s) / 28])
@@ -173,12 +191,14 @@ export function createTurntable(o: TurntableOpts): Turntable {
     chord = floorLine(dense, chordMat); chord.userData.t = 1; pivot.add(chord)
     if (reduced) chord.userData.k = 1
   }
-  const restHeight = (i: number) => (members === null ? 1 : members.includes(i) ? LIFT : SINK)
+  const restHeight = (i: number) => (members === null ? 1 : members.includes(i) ? (row ? 1.05 : LIFT) : SINK)
 
   // the ring: idle spin, drag, a flick keeps its speed, a spring settles a pillar facing you, held a while
-  let rot = 0, vel = reduced ? 0 : IDLE, mode: 'idle' | 'drag' | 'settle' | 'hold' = 'idle', target = 0, holdUntil = 0, lastRot = 0
+  let sel = Math.floor((N - 1) / 2) // the colonnade's chosen pillar
+  let rot = 0, vel = reduced || row ? 0 : IDLE, mode: 'idle' | 'drag' | 'settle' | 'hold' = 'idle', target = 0, holdUntil = 0, lastRot = 0
   const nearest = (r: number) => -Math.round(-r / slot) * slot
   const bringForward = (i: number) => {
+    if (row) { if (i !== sel && arrived) o.onFront(i, i > sel ? 1 : -1); sel = i; return }
     let t = -i * slot
     while (t - rot > Math.PI) t -= Math.PI * 2
     while (rot - t > Math.PI) t += Math.PI * 2
@@ -192,6 +212,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
   const pointer = (e: PointerEvent) => { const r = host.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1) }
   const onDown = (e: PointerEvent) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest('a,button')) return
+    if (row) { pointer(e); if (hover >= 0) { if (hover === sel) o.onOpen(hover); else bringForward(hover) } return }
     pointer(e); drag = { x: e.clientX, t: performance.now(), moved: 0, v: 0 }
     host.setPointerCapture(e.pointerId); mode = 'drag'
   }
@@ -235,7 +256,10 @@ export function createTurntable(o: TurntableOpts): Turntable {
     raf = requestAnimationFrame(frame)
     if (!visible || document.hidden) { last = now; return }
     const dt = Math.min(0.05, (now - last) / 1000); last = now
-    if (mode === 'idle') { vel += ((reduced ? 0 : IDLE) - vel) * 0.03; rot += vel }
+    if (row) {
+      // the colonnade stands still; the view leans a little towards the pointer, so the row has depth
+      rot += ((ROW.az + (ndc.x > -2 ? ndc.x * 0.1 : 0)) - rot) * (reduced ? 1 : 0.05)
+    } else if (mode === 'idle') { vel += ((reduced ? 0 : IDLE) - vel) * 0.03; rot += vel }
     else if (mode === 'settle') {
       vel += (target - rot) * 0.018; vel *= 0.86; rot += vel
       if (Math.abs(target - rot) < 0.0008 && Math.abs(vel) < 0.0004) { rot = target; vel = 0; mode = 'hold'; holdUntil = now + HOLD_MS }
@@ -246,11 +270,11 @@ export function createTurntable(o: TurntableOpts): Turntable {
     const hits = ray.intersectObjects(items.map((it) => it.box), true)
     hover = hits.length ? items.findIndex((it) => hits[0].object.parent === it.box) : -1
     if (hover !== lastHover) { lastHover = hover; o.onHover(hover) }
-    host.style.cursor = drag && drag.moved > 4 ? 'grabbing' : hover >= 0 ? 'pointer' : 'grab'
+    host.style.cursor = row ? (hover >= 0 ? 'pointer' : 'default') : drag && drag.moved > 4 ? 'grabbing' : hover >= 0 ? 'pointer' : 'grab'
 
     let front = -1, best = -2
     items.forEach((it, i) => {
-      const depth = Math.cos(i * slot + rot)
+      const depth = row ? (i === sel ? 1 : 0) : Math.cos(i * slot + rot)
       if (it.member && depth > best) { best = depth; front = i }
       it.hov.t = i === hover ? 1 : 0
       if (reduced) { it.sp.x = it.sp.t; it.hov.x = it.hov.t } else { spring(it.sp); spring(it.hov) }
@@ -263,11 +287,13 @@ export function createTurntable(o: TurntableOpts): Turntable {
         it.face.visible = s > 0.62
       }
       stepLine(it.tick, dt)
-      tmp.set(0, top + 0.9, 0); it.g.localToWorld(tmp)
+      if (row) tmp.set(0, 0, ROW.nave + 2); else tmp.set(0, top + 0.9, 0)
+      it.g.localToWorld(tmp)
       const [x, y] = toPx(tmp)
-      it.lbl.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`
-      it.lbl.style.opacity = String(Math.max(0, Math.min(1, it.sp.x)) * (it.member ? 0.35 + (0.65 * (depth + 1)) / 2 : 0.15))
+      it.lbl.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, ${row ? '0' : '-100%'})`
+      it.lbl.style.opacity = String(Math.max(0, Math.min(1, it.sp.x)) * (row ? (it.member ? 0.4 + depth * 0.6 : 0.2) : it.member ? 0.35 + (0.65 * (depth + 1)) / 2 : 0.15))
     })
+    if (row) front = sel
     if (front >= 0 && front !== lastFront && arrived) { o.onFront(front, rot - lastRot >= 0 ? -1 : 1); lastFront = front }
     lastRot = rot
     rings.forEach((r) => stepLine(r, dt)); if (chord) stepLine(chord, dt, 3.5)
@@ -288,7 +314,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
       if (ids?.length) bringForward(ids[0])
     },
     bringForward,
-    step(dir) { bringForward((frontIndex(mode === 'settle' ? target : rot) + dir + N) % N) },
+    step(dir) { if (row) { bringForward(Math.max(0, Math.min(N - 1, sel + dir))); return } bringForward((frontIndex(mode === 'settle' ? target : rot) + dir + N) % N) },
     arrive() {
       timers.forEach(clearTimeout); timers.length = 0
       arrived = false; timers.push(window.setTimeout(() => { arrived = true }, reduced ? 0 : 320))
@@ -297,7 +323,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
       items.forEach((it, i) => {
         it.sp.x = it.sp.v = 0; it.sp.t = 0; it.tick.userData.k = 0; it.tick.userData.t = 0
         const go = () => { it.sp.t = restHeight(i); it.tick.userData.t = 1; if (reduced) it.tick.userData.k = 1 }
-        if (reduced) go(); else timers.push(window.setTimeout(go, 180 + (((i - f + N) % N) * 70)))
+        if (reduced) go(); else timers.push(window.setTimeout(go, 180 + (row ? i * 90 : ((i - f + N) % N) * 70)))
       })
     },
     dispose() {
