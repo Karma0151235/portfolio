@@ -290,14 +290,15 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     // climbing out of a room: the page's paper shrinks onto that room's floor, following it as the camera lifts
     // (measured each frame, so it stays glued to the room instead of aiming at where the room was), then fades into it
     let rise: { L: Live; t0: number } | null = null
-    const RISE_MS = 1000
+    // the same 680ms as going in (a 420ms descent, then the 260ms wipe), played the other way round
+    const RISE_MS = 680
     const riseStep = () => {
       if (!rise) return
       const p = (performance.now() - rise.t0) / RISE_MS
       if (p >= 1 || flown()) { floor.style.visibility = 'hidden'; floor.style.opacity = '1'; rise = null; return }
-      const k = inOut(Math.min(1, p / 0.5)), b = floorBox(rise.L)
+      const k = inOut(Math.min(1, p / 0.38)), b = floorBox(rise.L)
       floor.style.clipPath = inset(b.map((v) => v * k), 2 * k)
-      floor.style.opacity = String(1 - smooth(0.38, 0.75, p))
+      floor.style.opacity = String(1 - smooth(0.3, 0.62, p))
     }
 
     const enter = (id: RoomId) => {
@@ -336,9 +337,9 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (flown()) return
         rise = { L: back, t0: performance.now() }
-        later(rebuild, 260)
-        void tween({ ...REST, zoom: 1, tx: 0, tz: 0 }, 1100, inOut).then((done) => { if (done && !flown()) { mode = 'model'; onFlying(false) } })
-        later(() => onFlying(false), 700) // the copy comes back as the model settles, not after
+        later(rebuild, 150)
+        void tween({ ...REST, zoom: 1, tx: 0, tz: 0 }, RISE_MS, inOut).then((done) => { if (done && !flown()) { mode = 'model'; onFlying(false) } })
+        later(() => onFlying(false), 420) // the copy comes back as the model settles, not after
       }))
     } else {
       later(() => { if (flown()) return; rebuild(); void tween(REST, 800).then((done) => { if (done && !flown()) mode = 'model' }) }, 20)
