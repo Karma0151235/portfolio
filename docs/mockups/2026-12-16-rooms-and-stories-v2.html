@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drafts, round 2: the ring, the revised story, the hello, fonts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
+<style>
+:root {
+  --paper: #FAFAF7; --ink: #1F3FBF; --text: #0E1A33; --mute: #4A5570; --red: #B4361C; --line: rgba(31, 63, 191, .14);
+  --ease-ui: cubic-bezier(.23, 1, .32, 1); --ease-page: cubic-bezier(.77, 0, .175, 1);
+  /* Apple's sheet curve for anything that arrives; the small overshoot only on a tick */
+  --ease-sheet: cubic-bezier(.32, .72, 0, 1); --ease-snap: cubic-bezier(.34, 1.4, .64, 1);
+  --sans: Inter, system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+  interpolate-size: allow-keywords;
+}
+* { box-sizing: border-box; margin: 0; padding: 0 }
+body { background: var(--paper); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+body.font-switching * { transition: none !important }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 56px 28px 0; }
+.eyebrow { font: 11px/1.4 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--ink); }
+h1 { font: 500 44px/1.05 var(--sans); letter-spacing: -.04em; margin-top: 12px; }
+h2 { font: 500 30px/1.1 var(--sans); letter-spacing: -.03em; margin-top: 10px; }
+h3 { font: 500 19px/1.25 var(--sans); letter-spacing: -.02em; }
+p { font: 300 16px/1.55 var(--sans); color: var(--mute); max-width: 680px; }
+p + p { margin-top: 10px }
+.intro p { margin-top: 14px }
+section.part { margin-top: 88px; padding-top: 28px; border-top: 1px solid var(--line); }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 16px; }
+.notes div p { font-size: 14px; margin-top: 4px }
+@media (max-width: 760px) { .notes { grid-template-columns: 1fr } h1 { font-size: 34px } }
+.stage { position: relative; margin-top: 18px; background: #fff; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.btn { font: 11.5px var(--mono); color: var(--ink); background: #fff; border: 1px solid rgba(31,63,191,.35); border-radius: 6px; padding: 7px 11px; cursor: pointer; transition: scale 150ms ease-out, background-color .2s var(--ease-ui); }
+.btn:hover { background: rgba(31,63,191,.05) }
+.btn:active { scale: .97 }
+.gl { position: absolute; inset: 0 }
+.gl canvas { display: block; width: 100% !important; height: 100% !important }
+.lbls { position: absolute; inset: 0; pointer-events: none }
+.lbl { position: absolute; left: 0; top: 0; font: 10px var(--mono); letter-spacing: .06em; color: var(--ink); white-space: nowrap; will-change: transform, opacity; transition: opacity .35s var(--ease-ui) }
+.lbl b { display: block; font: 500 17px var(--sans); letter-spacing: -.03em; color: var(--red) }
+.lbl.red { color: var(--red) }
+.lbl i { font-style: normal; color: var(--mute) }
+
+/* A: the ring */
+#ring { height: 560px; cursor: grab; touch-action: pan-y }
+#ring.dragging { cursor: grabbing }
+.threads { position: absolute; left: 0; right: 0; top: 18px; display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; z-index: 3; padding: 0 16px }
+.chip { position: relative; font: 11px var(--mono); letter-spacing: .04em; color: var(--mute); background: none; border: 0; padding: 7px 10px; border-radius: 999px; cursor: pointer; transition: color .25s var(--ease-ui), scale 150ms ease-out }
+.chip:hover { color: var(--ink) }
+.chip:active { scale: .97 }
+.chip.on { color: var(--ink) }
+.chip-pill { position: absolute; z-index: -1; top: 0; left: 0; height: 100%; border-radius: 999px; background: rgba(31,63,191,.07); transition: transform .45s var(--ease-sheet), width .45s var(--ease-sheet) }
+.caption { position: absolute; left: 0; right: 0; bottom: 26px; height: 96px; overflow: hidden; z-index: 3; pointer-events: none; text-align: center }
+.caption .slide { position: absolute; inset: 0; transition: transform .45s var(--ease-sheet), opacity .3s var(--ease-sheet) }
+.caption h3 { font-size: 26px; letter-spacing: -.035em; margin-top: 6px }
+.caption .org { font: 300 14px var(--sans); color: var(--mute); margin-top: 4px }
+.caption .n { display: inline-block; margin-left: 10px; font: 500 15px var(--sans); color: var(--red) }
+.hint { position: absolute; right: 18px; bottom: 16px; z-index: 3; font: 10px var(--mono); letter-spacing: .05em; color: var(--ink); opacity: .55; text-align: right; line-height: 1.6; pointer-events: none }
+
+/* B: the story */
+.scroller { height: 560px; overflow-y: auto; overscroll-behavior: contain; position: relative }
+.split { display: grid; grid-template-columns: 1fr 1.35fr; }
+.steps .step { min-height: 480px; padding: 40px 30px; display: flex; flex-direction: column; justify-content: center }
+.steps .step:last-child { min-height: 560px }
+.step .k { font: 500 13px var(--mono); color: var(--ink) }
+.step h3 { margin-top: 10px; font-size: 22px }
+.step p { font-size: 15px; margin-top: 10px }
+.step p b { color: var(--text); font-weight: 500 }
+.sticky { position: sticky; top: 0; height: 560px; border-left: 1px solid var(--line); background: #fff; overflow: hidden }
+.stepper { position: absolute; left: 22px; top: 18px; display: flex; gap: 14px; align-items: center; z-index: 2 }
+.stepper span { font: 11px var(--mono); color: var(--mute); position: relative; padding: 4px 2px; transition: color .25s }
+.stepper span.on { color: var(--ink) }
+.stepper i { position: absolute; left: 0; bottom: -2px; height: 1.5px; background: var(--ink); transition: transform .45s var(--ease-sheet), width .45s var(--ease-sheet) }
+.outcome { position: absolute; left: 24px; bottom: 22px; z-index: 2; color: var(--red); opacity: 0; transform: translateY(8px); transition: opacity .45s var(--ease-sheet), transform .45s var(--ease-sheet) }
+.outcome.on { opacity: 1; transform: none }
+.outcome b { display: block; font: 500 48px/1 var(--sans); letter-spacing: -.05em; font-variant-numeric: tabular-nums }
+.outcome > span { display: block; margin-top: 8px; font: 10px var(--mono); letter-spacing: .06em }
+.big { position: absolute; right: 24px; top: 10px; height: 64px; width: 56px; overflow: hidden; z-index: 2 }
+.big b { position: absolute; inset: 0; font: 500 56px/64px var(--sans); letter-spacing: -.05em; color: var(--ink); text-align: right; transition: transform .45s var(--ease-sheet), opacity .45s var(--ease-sheet) }
+@media (max-width: 760px) { .split { grid-template-columns: 1fr } .sticky { height: 320px; order: -1; border-left: 0; border-bottom: 1px solid var(--line) } }
+
+/* C: details */
+.row { display: grid; grid-template-columns: repeat(3, 1fr) }
+.row > div { padding: 22px 22px 26px; border-right: 1px solid var(--line) }
+.row > div:last-child { border-right: 0 }
+.row .v { font: 500 44px/1 var(--sans); letter-spacing: -.045em; color: var(--red); font-variant-numeric: tabular-nums }
+.row .c { font: 10px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--red); margin-top: 8px; opacity: .85 }
+
+/* fonts */
+.pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px }
+@media (max-width: 760px) { .pairs { grid-template-columns: 1fr } }
+.pair { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 22px 22px 18px; cursor: pointer; text-align: left; transition: scale 150ms ease-out, border-color .25s var(--ease-ui); font: inherit; color: inherit }
+.pair:hover { border-color: rgba(31,63,191,.4) }
+.pair:active { scale: .985 }
+.pair.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink) }
+.pair .who { font-size: 10px }
+.pair .hl { font-size: 34px; line-height: 1.02; letter-spacing: -.045em; font-weight: 500; margin-top: 14px; color: var(--text) }
+.pair .ld { font-size: 14.5px; line-height: 1.5; font-weight: 300; color: var(--mute); margin-top: 10px }
+.pair .meta { display: flex; justify-content: space-between; align-items: baseline; margin-top: 16px; padding-top: 12px; border-top: 1px dashed rgba(31,63,191,.3) }
+.pair .lab { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink) }
+.pair .num { font-size: 26px; font-weight: 500; letter-spacing: -.04em; color: var(--red) }
+.pair .why { font: 300 13px/1.45 var(--sans); color: var(--mute); margin-top: 12px }
+.pair .tagp { position: absolute; right: 16px; top: 18px; font: 9.5px/1.4 var(--mono); letter-spacing: .06em; color: var(--red); border: 1px solid var(--red); border-radius: 4px; padding: 2px 6px 1px }
+
+/* footer, minimal */
+footer.foot { margin-top: 140px; }
+.foot-in { max-width: 1040px; margin: 0 auto; padding: 0 28px 34px }
+.foot-rule { height: 1px; background: var(--ink); opacity: .9; transform-origin: left; transform: scaleX(0); transition: transform 1.1s var(--ease-sheet) }
+.foot.in .foot-rule { transform: none }
+.foot-row { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; flex-wrap: wrap; padding-top: 22px }
+.foot-name { font: 500 15px var(--sans); letter-spacing: -.02em }
+.foot-links { display: flex; gap: 18px; flex-wrap: wrap }
+.foot-links a, .foot-links button { font: 12px var(--mono); color: var(--ink); text-decoration: none; background: none; border: 0; cursor: pointer; padding: 4px 0; transition: scale 150ms ease-out }
+.foot-links a:hover, .foot-links button:hover { text-decoration: underline }
+.foot-links button:active, .foot-links a:active { scale: .97 }
+.copy-swap { display: inline-grid }
+.copy-swap > span { grid-area: 1 / 1; transition: transform .3s var(--ease-sheet), opacity .3s var(--ease-sheet) }
+.copy-swap .done { opacity: 0; transform: translateY(60%) }
+.copy-swap.copied .idle { opacity: 0; transform: translateY(-60%) }
+.copy-swap.copied .done { opacity: 1; transform: none }
+.foot-sheet { margin-top: 26px; font: 10px var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--mute); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+
+/* D: the hello */
+.hello-veil { position: fixed; inset: 0; z-index: 80; background: rgba(14, 26, 51, .16); backdrop-filter: blur(7px) saturate(1.1); -webkit-backdrop-filter: blur(7px); opacity: 0; transition: opacity .32s var(--ease-sheet); display: grid; place-items: center; padding: 20px }
+.hello-veil.in { opacity: 1 }
+.hello { position: relative; width: min(460px, 100%); background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 1px 2px rgba(14,26,51,.04), 0 24px 60px -20px rgba(14,26,51,.28); opacity: 0; transform: scale(.97) translateY(8px); transition: opacity .42s var(--ease-sheet), transform .42s var(--ease-sheet); overflow: hidden }
+.hello-veil.in .hello { opacity: 1; transform: none }
+.grab { display: none; width: 36px; height: 5px; border-radius: 3px; background: rgba(14,26,51,.16); margin: 8px auto 0 }
+.hello-top { display: flex; align-items: center; gap: 12px; padding: 16px 18px 0 }
+.icon-btn { width: 30px; height: 30px; border: 0; background: none; border-radius: 9px; color: var(--ink); cursor: pointer; transition: opacity .2s, scale 150ms ease-out, background-color .2s; font: 15px var(--mono); display: grid; place-items: center }
+.icon-btn:hover { background: rgba(31,63,191,.06) }
+.icon-btn:active { scale: .97 }
+.icon-btn[disabled] { opacity: 0; pointer-events: none }
+.hello-prog { flex: 1; display: flex; gap: 6px }
+.hello-prog span { flex: 1; height: 3px; border-radius: 2px; background: rgba(31,63,191,.13); overflow: hidden }
+.hello-prog span i { display: block; height: 100%; background: var(--ink); border-radius: 2px; transform: scaleX(0); transform-origin: left; transition: transform .55s var(--ease-sheet) }
+.hello-prog span.on i { transform: none }
+.hello-skip { font: 11px var(--mono); color: var(--mute); background: none; border: 0; cursor: pointer; padding: 6px 4px; letter-spacing: .03em; transition: color .2s, scale 150ms ease-out }
+.hello-skip:hover { color: var(--ink) }
+.hello-skip:active { scale: .97 }
+.hello-body { position: relative; transition: height .42s var(--ease-sheet); overflow: hidden }
+.hello-step { padding: 22px 26px 26px; transition: transform .42s var(--ease-sheet), opacity .3s var(--ease-sheet) }
+.hello-step.away { position: absolute; inset: 0 0 auto 0; pointer-events: none }
+.hello-step h3 { font: 500 25px/1.12 var(--sans); letter-spacing: -.035em; margin-top: 8px }
+.hello-step .sub { font: 300 14px/1.5 var(--sans); color: var(--mute); margin-top: 6px }
+.field { position: relative; margin-top: 22px }
+.field input { width: 100%; font: 400 19px var(--sans); letter-spacing: -.01em; color: var(--text); border: 0; outline: 0; padding: 8px 0 10px; border-bottom: 1px solid rgba(31,63,191,.22); background: linear-gradient(var(--ink), var(--ink)) left bottom / 0% 1.5px no-repeat; transition: background-size .45s var(--ease-sheet), color .2s; border-radius: 0 }
+.field input::placeholder { color: rgba(74,85,112,.5) }
+.field input:focus { background-size: 100% 1.5px }
+.field.bad input { color: var(--red); background-image: linear-gradient(var(--red), var(--red)); background-size: 100% 1.5px }
+.field .err { font: 11px var(--mono); color: var(--red); height: 0; overflow: hidden; transition: height .25s var(--ease-sheet); margin-top: 6px }
+.field.bad .err { height: auto }
+@keyframes shake { 0% { translate: 0 } 17% { translate: -10px } 33% { translate: 10px } 50% { translate: -6px } 67% { translate: 6px } 83% { translate: -3px } 100% { translate: 0 } }
+.shake { animation: shake 360ms ease-out }
+.go { position: relative; margin-top: 22px; width: 100%; height: 48px; border: 0; border-radius: 13px; background: var(--ink); color: #fff; font: 500 15px var(--sans); letter-spacing: -.01em; cursor: pointer; transition: scale 150ms ease-out, opacity .25s, background-color .2s }
+.go:hover { background: #1a37ad }
+.go:active { scale: .97 }
+.go:focus-visible, .opt-btn:focus-visible, .way button:focus-visible, .quiet:focus-visible, .icon-btn:focus-visible, .hello-skip:focus-visible { outline: 0; box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgba(31,63,191,.55) }
+.go[disabled] { opacity: .26; cursor: default }
+.go[disabled]:active { scale: 1 }
+.go kbd { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font: 11px var(--mono); opacity: .6 }
+.opts { list-style: none; margin-top: 18px; display: grid; gap: 8px }
+.opts li { opacity: 0; transform: translateY(6px); animation: rise .45s var(--ease-sheet) forwards; animation-delay: calc(var(--i) * 32ms + 80ms) }
+@keyframes rise { to { opacity: 1; transform: none } }
+.opt-btn { position: relative; width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 13px 14px; border: 1px solid rgba(31,63,191,.18); border-radius: 13px; background: #fff; font: 400 15px var(--sans); color: var(--text); cursor: pointer; transition: scale 150ms ease-out, border-color .2s, background-color .2s }
+.opt-btn:hover { border-color: rgba(31,63,191,.45); background: #FAFBFE }
+.opt-btn:active { scale: .97 }
+.opt-btn .key { font: 10.5px var(--mono); color: var(--mute); width: 16px; height: 18px; display: grid; place-items: center; border: 1px solid rgba(31,63,191,.18); border-radius: 4px; width: 20px }
+.opt-btn .tick { margin-left: auto; width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(31,63,191,.22); display: grid; place-items: center; transition: background-color .25s var(--ease-sheet), border-color .25s }
+.opt-btn .tick path { stroke: #fff; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14; stroke-dashoffset: 14; transition: stroke-dashoffset .3s var(--ease-sheet) .05s }
+.opt-btn.on { border-color: var(--ink); background: rgba(31,63,191,.045) }
+.opt-btn.on .tick { background: var(--ink); border-color: var(--ink); animation: pop .35s var(--ease-snap) }
+.opt-btn.on .tick path { stroke-dashoffset: 0 }
+@keyframes pop { from { scale: .6 } to { scale: 1 } }
+.other { height: 0; overflow: hidden; transition: height .38s var(--ease-sheet) }
+.other.open { height: auto }
+.other .field { margin: 8px 2px 2px }
+.other .go { margin-top: 14px }
+.ways { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; margin-top: 20px; transition: grid-template-columns .42s var(--ease-sheet), column-gap .42s var(--ease-sheet) }
+.ways.email { grid-template-columns: 1fr 0fr; column-gap: 0 } .ways.phone { grid-template-columns: 0fr 1fr; column-gap: 0 }
+.way { min-width: 0; overflow: hidden; border: 1px solid rgba(31,63,191,.18); border-radius: 13px; background: #fff; transition: border-color .2s, opacity .25s, scale 150ms ease-out }
+.way:hover { border-color: rgba(31,63,191,.45) }
+.ways.email .way.p, .ways.phone .way.e { opacity: 0; border-color: transparent; pointer-events: none }
+.way button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 14px; border: 0; background: none; font: 400 15px var(--sans); color: var(--text); cursor: pointer; white-space: nowrap; border-radius: 13px }
+.way button .chg { margin-left: auto; font: 10.5px var(--mono); color: var(--mute); opacity: 0; transition: opacity .2s }
+.ways.email .way.e .chg, .ways.phone .way.p .chg { opacity: 1 }
+.way:active { scale: .97 }
+.ways.email .way.e, .ways.phone .way.p { border-color: var(--ink) }
+.way .field { margin: 0 14px; height: 0; overflow: hidden; transition: height .38s var(--ease-sheet) .06s, margin .38s var(--ease-sheet) }
+.ways.email .way.e .field, .ways.phone .way.p .field { height: auto; margin-bottom: 12px }
+.quiet { margin-top: 14px; font: 12px var(--mono); color: var(--mute); background: none; border: 0; cursor: pointer; padding: 4px 2px; border-radius: 4px; transition: color .2s, scale 150ms ease-out }
+.quiet:hover { color: var(--ink) }
+.quiet:active { scale: .97 }
+.private { display: flex; gap: 8px; margin-top: 16px; font: 11px/1.5 var(--mono); color: var(--mute) }
+.done { text-align: center; padding-top: 30px }
+.done svg { width: 150px; height: 120px; overflow: visible }
+.done .tag-l { font: 11px var(--mono); fill: var(--ink); letter-spacing: .06em }
+.ink { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round }
+.ink.thin { stroke-width: .8; opacity: .55 }
+.veil-phone .hello-veil, .hello-veil.phone { place-items: end center; padding: 0 }
+.hello-veil.phone .hello { width: 390px; border-radius: 18px 18px 0 0; transform: translateY(40px) }
+.hello-veil.phone.in .hello { transform: translateY(var(--drag, 0px)) }
+.hello-veil.phone .grab { display: block }
+.hello-veil.phone.dragging .hello { transition: none }
+@media (max-width: 520px) { .hello-veil { place-items: end center; padding: 0 } .hello { border-radius: 18px 18px 0 0 } .grab { display: block } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .001ms !important; animation-duration: .001ms !important; animation-delay: 0ms !important } }
+</style>
+</head>
+<body>
+
+<div class="wrap intro">
+  <div class="eyebrow">Drafts for review · round 2 · 16 Dec 2026</div>
+  <h1>The ring, the revised story, the hello, and fonts</h1>
+  <p>Round 1 is still in the same folder for comparison. This page has only what you kept: a rotating room that sorts by A3's threads, the revised story in 3D, the count-up numbers and press feedback, a plainer footer, the polished hello, and a font study. The font buttons restyle this whole page, so you can judge each pairing in use.</p>
+</div>
+
+<!-- ============ A ============ -->
+<section class="part wrap" id="a">
+  <div class="head"><div class="eyebrow">A · A room as a turntable · Projects</div><button class="btn" id="ring-replay">replay arrival</button></div>
+  <div class="stage" id="ring">
+    <div class="gl"></div>
+    <div class="lbls"></div>
+    <div class="threads" role="tablist" aria-label="Sort by thread"><span class="chip-pill"></span></div>
+    <div class="caption" aria-live="polite"></div>
+    <div class="hint">DRAG TO TURN · CLICK TO BRING FORWARD</div>
+  </div>
+  <div class="notes">
+    <div><div class="eyebrow">What happens</div><p>The projects stand in a ring on a turntable that turns slowly, like the home model. The one nearest you is named underneath. Drag to spin it; let go and it carries on with your speed, then settles with a project facing you.</p></div>
+    <div><div class="eyebrow">The threads</div><p>The chips are A3's classifications. Pick one and those projects rise while the rest sink, and ink lines join them across the floor. "All" brings everything back.</p></div>
+    <div><div class="eyebrow">Why it fits</div><p>It's the same card and ink as the plan, turning the same way, so the room feels like a smaller model inside the building. It has six numbers and one caption, and no other text.</p></div>
+  </div>
+</section>
+
+<!-- ============ B ============ -->
+<section class="part wrap" id="b">
+  <div class="head"><div class="eyebrow">B · One drawing, revised, in 3D · AmBank</div></div>
+  <div class="stage">
+    <div class="scroller" id="b-scroll">
+      <div class="split">
+        <div class="steps">
+          <div class="step" data-step="1"><div class="k">1</div><h3>Fifty initiatives a year</h3><p>The Enterprise PMO oversees <b>~50 initiatives a year</b>, headlined by <b>10+ flagships above RM100M</b> in CapEx each. Every one runs through the same operating model.</p></div>
+          <div class="step" data-step="2"><div class="k">2</div><h3>Ninety documents per project</h3><p>The model asked for <b>90+ artefacts per project</b>, and the <b>65+ delivery teams</b> each filled them in their own way. Paperwork piles up on every desk, and the trouble is clouded in red.</p></div>
+          <div class="step" data-step="3"><div class="k">3</div><h3>One spine</h3><p>I cut the set to <b>50 artefacts on one spine</b>, with an XL gate for anything over RM5M CapEx, RM1M OpEx or 75% risk. The Group CFTO signed it off. The same pieces line up; the old clouds stay, faded.</p></div>
+          <div class="step" data-step="4"><div class="k">→</div><h3>What it changed</h3><p>Phase-gate compliance got faster, by about <b>60%</b> on my estimate.</p></div>
+        </div>
+        <div class="sticky" id="b-stage">
+          <div class="gl"></div>
+          <div class="lbls"></div>
+          <div class="stepper" id="b-stepper"><span>1</span><span>2</span><span>3</span><i></i></div>
+          <div class="big" id="b-big"><b>1</b></div>
+          <div class="outcome" id="b-outcome"><b>~<span id="b-out">0</span>%</b><span>FASTER PHASE-GATE COMPLIANCE (EST.)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="notes">
+    <div><div class="eyebrow">What happens</div><p>One model stays on screen while you read. Step 2 piles paperwork on each block and clouds the problem in red. Step 3 moves the same blocks onto the spine and through the gates, and the camera settles lower for the outcome.</p></div>
+    <div><div class="eyebrow">Built to be interrupted</div><p>Every block eases towards wherever it should be now. Scroll back mid-move and it turns round from where it is, with no jump.</p></div>
+    <div><div class="eyebrow">The cost</div><p>Each story needs one model designed to change. The parts (blocks, piles, clouds, spine, gates) are reusable, so later stories mostly rearrange them.</p></div>
+  </div>
+</section>
+
+<!-- ============ C ============ -->
+<section class="part wrap" id="c">
+  <div class="head"><div class="eyebrow">C · Numbers count up as they draw in</div><button class="btn" id="c-replay">replay</button></div>
+  <div class="stage">
+    <div class="row" id="c-row">
+      <div><div class="v" data-to="95" data-suffix="%">0%</div><div class="c">platform adoption</div></div>
+      <div><div class="v" data-to="90" data-prefix="−" data-suffix="%">0%</div><div class="c">manual processing time</div></div>
+      <div><div class="v" data-to="50" data-suffix="+">0</div><div class="c">executives and consultants migrated</div></div>
+    </div>
+  </div>
+  <div class="notes"><div><p>Every button, bay, chip and link on this page presses to 0.97 over 150ms. That will be the rule across the site.</p></div></div>
+</section>
+
+<!-- ============ D ============ -->
+<section class="part wrap" id="d">
+  <div class="eyebrow">D · The hello, polished</div>
+  <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="hello-open">open the hello</button><button class="btn" id="hello-phone">open it as a phone sheet</button></div>
+  <div class="notes">
+    <div><div class="eyebrow">What changed</div><p>The choices rise in one after another. The keyboard works throughout: Enter continues, 1 to 7 picks a role, Esc closes. Going back keeps your answers. Focus rings are drawn to match the ink.</p></div>
+    <div><div class="eyebrow">On a phone</div><p>It's a bottom sheet with a handle. Drag it down and let go: a flick closes it, keeping your speed, and a small pull springs back. Dragging up meets growing resistance.</p></div>
+    <div><div class="eyebrow">Afterwards</div><p>It shows once. Finishing or closing it is remembered, so nobody sees it twice. Fields take focus the moment they open, so fast typing is never lost.</p></div>
+  </div>
+</section>
+
+<!-- ============ E ============ -->
+<section class="part wrap" id="e">
+  <div class="eyebrow">E · Fonts</div>
+  <h2>Which type fits the site</h2>
+  <p>The site needs two voices. One is the architect's: drawing labels, sheet numbers, dimensions. That's the mono. The other is the writer's: headlines and the stories. Each card sets the same lines in a different pairing. Click one to set the whole page in it.</p>
+  <div class="pairs" id="pairs"></div>
+  <div class="notes">
+    <div><div class="eyebrow">My pick</div><p>Instrument Sans with IBM Plex Mono. Instrument Sans is a grotesk with a bit more character than Inter, slightly narrow, so big headlines feel set rather than typed. Plex Mono's lettering looks like drafting on a drawing, where JetBrains Mono reads as a code editor.</p></div>
+    <div><div class="eyebrow">Safe choice</div><p>Keep Inter and swap only the mono to Plex Mono. It's the smallest change, and the drawing labels gain most from it.</p></div>
+    <div><div class="eyebrow">Rule either way</div><p>Two families, three weights, and the same sizes everywhere. Headlines tight (−4% tracking), labels open (+7%), numbers in tabular figures so counters don't wobble.</p></div>
+  </div>
+</section>
+
+<footer class="foot" id="foot">
+  <div class="foot-in">
+    <div class="foot-rule"></div>
+    <div class="foot-row">
+      <div class="foot-name">Stephen Tee</div>
+      <div class="foot-links">
+        <button id="copy-mail" aria-label="Copy email address"><span class="copy-swap"><span class="idle">copy email</span><span class="done">copied ✓</span></span></button>
+        <a href="#">LinkedIn</a><a href="#">GitHub</a><a href="#">résumé</a>
+      </div>
+    </div>
+    <div class="foot-sheet"><span>Sheet A-02 · Projects</span><span>Drawn in Kuala Lumpur · rev. 16.12.26</span></div>
+  </div>
+</footer>
+
+<script type="module">
+import * as THREE from 'three'
+const INK = 0x1F3FBF, RED = 0xB4361C
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+const rng = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647
+const ease = (t) => 1 - Math.pow(1 - t, 4)
+const inOut = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+
+/* ---------- the site's sketch recipe: card boxes, ink edges that overshoot, a faint second stroke ---------- */
+const mats = {
+  card: new THREE.MeshLambertMaterial({ color: 0xfcfbf7, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
+  ink: new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: .85 }),
+  inkThin: new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: .42 }),
+  inkSoft: new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: .3 }),
+  red: new THREE.LineBasicMaterial({ color: RED, transparent: true, opacity: .9 }),
+}
+function sketchEdges(geo, scale, rand) {
+  const e = new THREE.EdgesGeometry(geo, 25).attributes.position.array, main = [], second = []
+  const p = new THREE.Vector3(), q = new THREE.Vector3(), d = new THREE.Vector3()
+  for (let i = 0; i < e.length; i += 6) {
+    p.set(e[i], e[i + 1], e[i + 2]); q.set(e[i + 3], e[i + 4], e[i + 5]); d.subVectors(q, p)
+    const len = d.length(); if (len < 1e-6) continue; d.normalize()
+    const o1 = Math.min(len * .18, (.05 + rand() * .14) * scale), o2 = Math.min(len * .18, (.05 + rand() * .14) * scale)
+    main.push(p.x - d.x * o1, p.y - d.y * o1, p.z - d.z * o1, q.x + d.x * o2, q.y + d.y * o2, q.z + d.z * o2)
+    const j = () => (rand() - .5) * .035 * scale
+    second.push(p.x + j(), p.y + j(), p.z + j(), q.x + j(), q.y + j(), q.z + j())
+  }
+  const g1 = new THREE.BufferGeometry(); g1.setAttribute('position', new THREE.Float32BufferAttribute(main, 3))
+  const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(second, 3))
+  return [g1, g2]
+}
+/** a card box standing on its base, so scaling y grows it up from the floor */
+function cardBox(w, h, d, rand, lineMat = mats.ink) {
+  const g = new THREE.Group(), geo = new THREE.BoxGeometry(w, h, d); geo.translate(0, h / 2, 0)
+  const m = new THREE.Mesh(geo, mats.card); m.castShadow = m.receiveShadow = true; g.add(m)
+  const [e1, e2] = sketchEdges(geo, Math.max(w, h, d) * .5, rand)
+  g.add(new THREE.LineSegments(e1, lineMat), new THREE.LineSegments(e2, mats.inkThin))
+  return g
+}
+/** a closed line on the floor, drawn in by growing its draw range */
+function floorLine(pts, mat) {
+  const geo = new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x, .02, z)))
+  const l = new THREE.Line(geo, mat.clone()); l.userData.n = pts.length; l.userData.k = 0; l.userData.t = 0
+  geo.setDrawRange(0, 0); return l
+}
+function stage(host, frustum) {
+  const el = host.querySelector('.gl')
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  el.appendChild(renderer.domElement)
+  const scene = new THREE.Scene()
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xdfe4f2, 2.2))
+  const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(-30, 60, 25); sun.castShadow = true
+  Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 200 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; sun.shadow.bias = -.0005
+  scene.add(sun)
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: .07 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground)
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -200, 400)
+  const view = { elev: .62, az: 0, zoom: 1, ty: 0 }
+  const S = { el, renderer, scene, cam, view, frustum, visible: false }
+  S.resize = () => { const w = el.clientWidth, h = el.clientHeight, a = w / h, f = frustum * Math.max(1, 1.1 / a); renderer.setSize(w, h, false); cam.left = -f * a / 2; cam.right = f * a / 2; cam.top = f / 2; cam.bottom = -f / 2; cam.updateProjectionMatrix() }
+  S.place = () => { const R = 100, e = view.elev; cam.position.set(Math.sin(view.az) * Math.cos(e) * R, Math.sin(e) * R + view.ty, Math.cos(view.az) * Math.cos(e) * R); cam.lookAt(0, view.ty, 0); cam.zoom = view.zoom; cam.updateProjectionMatrix() }
+  /** world point → px in the stage */
+  const tmp = new THREE.Vector3()
+  S.toPx = (v) => { tmp.copy(v).project(cam); return [(tmp.x + 1) / 2 * el.clientWidth, (1 - tmp.y) / 2 * el.clientHeight] }
+  new ResizeObserver(S.resize).observe(el); S.resize()
+  new IntersectionObserver((es) => { S.visible = es[0].isIntersecting }).observe(host)
+  return S
+}
+/** grow a floor line's draw range towards t (0..1) */
+function stepLine(l, dt) { const u = l.userData; u.k += (u.t - u.k) * (1 - Math.exp(-dt * 5)); l.geometry.setDrawRange(0, Math.round(u.k * u.n)) }
+
+/* ================= A: the ring ================= */
+{
+  const host = document.getElementById('ring'), S = stage(host, 22), lbls = host.querySelector('.lbls')
+  const P = [
+    { t: 'FinIntel', o: 'Multi-agent market intelligence', n: '60% of analysis automated', h: 3.4 },
+    { t: 'Aegis', o: 'AI copilot for 999 ambulance dispatch', n: 'the golden minute', h: 2.8 },
+    { t: 'Terang', o: 'Public-works transparency portal', n: '100% of figures cited', h: 3.8 },
+    { t: 'Minto', o: 'Decision copilot for retail operations', n: 'a receipt for every figure', h: 2.5 },
+    { t: 'MauStudy', o: 'SPM revision game', n: 'tested by real students', h: 2.1 },
+    { t: 'MST Onboarding', o: 'The first five minutes at MST Golf Arena', n: 'Top 3, both Sponsors\' Choice', h: 2.9 },
+  ]
+  const THREADS = [
+    { name: 'All', ids: [0, 1, 2, 3, 4, 5] },
+    { name: 'AI copilots', ids: [0, 1, 3] },
+    { name: 'Every figure sourced', ids: [0, 2, 3] },
+    { name: 'For the public good', ids: [1, 2, 4] },
+    { name: 'First-time users', ids: [4, 5] },
+  ]
+  const R = 8, N = P.length, slot = (Math.PI * 2) / N, rand = rng(11)
+  const pivot = new THREE.Group(); S.scene.add(pivot)
+  const ringPts = (r, n = 128) => Array.from({ length: n + 1 }, (_, i) => [Math.sin(i / n * Math.PI * 2) * r, Math.cos(i / n * Math.PI * 2) * r])
+  const rings = [floorLine(ringPts(R + 1.9), mats.inkSoft), floorLine(ringPts(R - 1.9), mats.inkSoft)]
+  rings.forEach((r) => pivot.add(r))
+  const items = P.map((p, i) => {
+    const a = i * slot, g = new THREE.Group(); g.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); g.rotation.y = a
+    const box = cardBox(2.3, p.h, 2.3, rand); g.add(box); pivot.add(g)
+    // a short tick on the inner ring marks each place
+    const tick = floorLine([[Math.sin(a) * (R - 1.9), Math.cos(a) * (R - 1.9)], [Math.sin(a) * (R - 2.6), Math.cos(a) * (R - 2.6)]], mats.inkSoft); pivot.add(tick)
+    const lbl = document.createElement('div'); lbl.className = 'lbl'; lbl.textContent = String(i + 1).padStart(2, '0'); lbls.appendChild(lbl)
+    return { p, g, box, lbl, tick, sp: { x: 0, v: 0, t: 0 }, hov: { x: 0, v: 0, t: 0 }, member: true }
+  })
+  // chords: ink lines across the floor joining the projects in the chosen thread
+  let chord = null
+  function setChord(ids) {
+    if (chord) { pivot.remove(chord); chord.geometry.dispose(); chord = null }
+    if (ids.length < 2 || ids.length === N) return
+    const pts = ids.map((i) => [Math.sin(i * slot) * (R - 1.9), Math.cos(i * slot) * (R - 1.9)]); if (ids.length > 2) pts.push(pts[0])
+    // densify so the pen draws it gradually
+    const dense = []; for (let k = 0; k < pts.length - 1; k++) for (let s = 0; s < 24; s++) dense.push([pts[k][0] + (pts[k + 1][0] - pts[k][0]) * s / 24, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * s / 24])
+    dense.push(pts.at(-1)); chord = floorLine(dense, mats.ink); chord.userData.t = 1; pivot.add(chord)
+  }
+  // threads
+  const bar = host.querySelector('.threads'), pill = bar.querySelector('.chip-pill')
+  const chips = THREADS.map((th, k) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = th.name; b.setAttribute('role', 'tab'); b.addEventListener('click', () => pickThread(k)); bar.appendChild(b); return b })
+  let thread = 0
+  function pickThread(k) {
+    thread = k; const ids = THREADS[k].ids
+    chips.forEach((c, j) => { c.classList.toggle('on', j === k); c.setAttribute('aria-selected', j === k) })
+    const c = chips[k]; pill.style.width = c.offsetWidth + 'px'; pill.style.transform = `translateX(${c.offsetLeft}px)`
+    items.forEach((it, i) => { it.member = ids.includes(i); it.sp.t = it.member ? (k ? 1.22 : 1) : .14 })
+    setChord(ids)
+    if (k) bringForward(ids[0]) // turn the thread round to face you
+  }
+  // caption: the project nearest you, sliding in from the way the ring turns
+  const cap = host.querySelector('.caption'); let capIdx = -1, capEl = null
+  function caption(i, dir) {
+    if (i === capIdx) return
+    const nu = document.createElement('div'); nu.className = 'slide'
+    nu.innerHTML = `<div class="eyebrow">${String(i + 1).padStart(2, '0')} · Projects</div><h3>${P[i].t}</h3><div class="org">${P[i].o}<span class="n">${P[i].n}</span></div>`
+    nu.style.transform = `translateX(${dir * 36}px)`; nu.style.opacity = 0; cap.appendChild(nu); nu.getBoundingClientRect()
+    nu.style.transform = 'none'; nu.style.opacity = 1
+    if (capEl) { const o = capEl; o.style.transform = `translateX(${-dir * 36}px)`; o.style.opacity = 0; setTimeout(() => o.remove(), 460) }
+    capEl = nu; capIdx = i
+  }
+  // physics: idle spin, drag, a flick keeps its speed, then a spring settles a project facing you
+  const IDLE = .0022
+  let rot = 0, vel = IDLE, mode = 'idle', target = 0, holdUntil = 0, lastRot = 0
+  const nearestFront = (r) => Math.round(-r / slot) // the slot whose angle + rot is nearest 0 (facing the camera)
+  function bringForward(i) {
+    // the closest way round to put slot i in front
+    let t = -i * slot; while (t - rot > Math.PI) t -= Math.PI * 2; while (rot - t > Math.PI) t += Math.PI * 2
+    target = t; mode = 'settle'
+  }
+  let drag = null
+  host.addEventListener('pointerdown', (e) => { if (e.target.closest('.chip')) return; drag = { x: e.clientX, t: performance.now(), moved: 0, vx: 0 }; host.setPointerCapture(e.pointerId); host.classList.add('dragging'); mode = 'drag' })
+  host.addEventListener('pointermove', (e) => {
+    pointer(e)
+    if (!drag) return
+    const now = performance.now(), dx = e.clientX - drag.x, dt = Math.max(1, now - drag.t)
+    const d = dx / host.clientWidth * Math.PI * 1.6
+    rot += d; drag.vx = d / dt * 16.7; drag.moved += Math.abs(dx); drag.x = e.clientX; drag.t = now
+  })
+  const up = (e) => {
+    if (!drag) return
+    host.classList.remove('dragging')
+    if (drag.moved < 4 && hover >= 0) { bringForward(hover) } // a click
+    else { vel = drag.vx; const coast = rot + vel / (1 - .94); target = -Math.round(-coast / slot) * slot; mode = 'settle' }
+    drag = null
+  }
+  host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up)
+  // hover: the box under the pointer rises a little
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(-9, -9); let hover = -1
+  function pointer(e) { const r = host.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1) }
+  host.addEventListener('pointerleave', () => ndc.set(-9, -9))
+
+  S.view.elev = .58; S.view.ty = -1.2 // sit the ring a little higher, clear of the caption
+  let last = performance.now()
+  function loop() {
+    requestAnimationFrame(loop)
+    if (!S.visible) { last = performance.now(); return }
+    const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now
+    if (mode === 'idle') { vel += ((reduced ? 0 : IDLE) - vel) * .03; rot += vel }
+    else if (mode === 'settle') { vel += (target - rot) * .018; vel *= .86; rot += vel; if (Math.abs(target - rot) < .0008 && Math.abs(vel) < .0004) { rot = target; vel = 0; mode = 'hold'; holdUntil = now + 4200 } }
+    else if (mode === 'hold' && now > holdUntil) { mode = 'idle'; vel = 0 }
+    pivot.rotation.y = rot
+    // hover
+    ray.setFromCamera(ndc, S.cam); const hits = ray.intersectObjects(items.map((it) => it.box), true)
+    hover = hits.length ? items.findIndex((it) => hits[0].object.parent === it.box) : -1
+    host.style.cursor = drag ? 'grabbing' : hover >= 0 ? 'pointer' : 'grab'
+    let front = -1, best = -2
+    items.forEach((it, i) => {
+      const a = i * slot + rot, depth = Math.cos(a)
+      if (it.member && depth > best) { best = depth; front = i }
+      it.hov.t = i === hover ? 1 : 0
+      for (const s of [it.sp, it.hov]) { s.v += (s.t - s.x) * .09; s.v *= .72; s.x += s.v }
+      it.box.scale.y = Math.max(.001, it.sp.x * (1 + it.hov.x * .12))
+      stepLine(it.tick, dt)
+      // the number floats above its box, fading towards the back
+      const top = new THREE.Vector3(0, it.p.h * it.box.scale.y + 1.1, 0); it.g.localToWorld(top)
+      const [x, y] = S.toPx(top)
+      it.lbl.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`
+      it.lbl.style.opacity = String(Math.max(0, Math.min(1, it.sp.x)) * (it.member ? .35 + .65 * (depth + 1) / 2 : .15))
+    })
+    if (hover >= 0) front = hover
+    if (front >= 0 && items[0].sp.x > .3) caption(front, rot - lastRot >= 0 ? -1 : 1)
+    lastRot = rot
+    rings.forEach((r) => stepLine(r, dt)); if (chord) stepLine(chord, dt * .7)
+    S.place(); S.renderer.render(S.scene, S.cam)
+  }
+  function arrive() {
+    items.forEach((it) => { it.sp.x = it.sp.v = 0; it.sp.t = 0; it.tick.userData.k = 0; it.tick.userData.t = 0 })
+    rings.forEach((r) => { r.userData.k = 0; r.userData.t = 1 })
+    // the boxes rise in a sweep round the ring, starting with the one facing you
+    const f = ((nearestFront(rot) % N) + N) % N
+    items.forEach((it, i) => setTimeout(() => { it.sp.t = it.member ? (thread ? 1.22 : 1) : .14; it.tick.userData.t = 1 }, 250 + ((i - f + N) % N) * 70))
+  }
+  document.getElementById('ring-replay').addEventListener('click', arrive)
+  requestAnimationFrame(() => { pickThread(0); loop() })
+  new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { io.disconnect(); arrive() } }, { threshold: .4 }).observe(host)
+}
+
+/* ================= B: one drawing, revised ================= */
+{
+  const host = document.getElementById('b-stage'), S = stage(host, 25), lbls = host.querySelector('.lbls')
+  const scroller = document.getElementById('b-scroll'), rand = rng(5)
+  S.view.elev = .68; S.view.az = -.55
+  const world = new THREE.Group(); S.scene.add(world)
+  // each thing eases towards its target; retargeting mid-move turns it round from where it is
+  const movers = []
+  const mover = (obj, opts = {}) => { const m = { obj, pos: obj.position.clone(), tpos: obj.position.clone(), sy: opts.sy ?? 1, tsy: opts.sy ?? 1, delay: 0, at: 0 }; movers.push(m); return m }
+  const aim = (m, { pos, sy, delay = 0 }) => { if (pos) m.tpos.copy(pos); if (sy !== undefined) m.tsy = sy; m.at = performance.now() + (reduced ? 0 : delay) }
+
+  // 24 blocks, three of them flagships
+  const blocks = []
+  for (let i = 0; i < 24; i++) {
+    const flag = i % 8 === 0, w = flag ? 2.2 : 1.15, h = flag ? 2.1 : .95
+    const g = new THREE.Group(); world.add(g)
+    const box = cardBox(w, h, w, rand); g.add(box)
+    const pile = new THREE.Group(); pile.position.y = h; g.add(pile)
+    for (let k = 0; k < (flag ? 6 : 4); k++) { const s = cardBox(w * .82, .13, w * .62, rand, mats.inkThin); s.position.y = k * .15; s.rotation.y = (rand() - .5) * .5; pile.add(s) }
+    const at = new THREE.Vector3((rand() - .5) * 22, 0, (rand() - .5) * 17)
+    const row = Math.floor(i / 2), side = i % 2 ? 1 : -1
+    const to = new THREE.Vector3(side * (flag ? 2.4 : 1.9), 0, -9.6 + row * 1.75)
+    g.position.copy(at)
+    blocks.push({ m: mover(g), pile: mover(pile, { sy: 0 }), at, to, flag })
+  }
+  // revision clouds: scalloped red loops on the floor round the two worst clusters
+  const cloud = (cx, cz, r, scallops = 22) => { const pts = []; for (let i = 0; i <= 220; i++) { const a = i / 220 * Math.PI * 2; const rr = r + .45 * Math.abs(Math.sin(a * scallops / 2)); pts.push([cx + Math.cos(a) * rr, cz + Math.sin(a) * rr]) } return floorLine(pts, mats.red) }
+  const clouds = [cloud(-5.5, -3.5, 4.6), cloud(5, 3.5, 5.2, 24)]; clouds.forEach((c) => world.add(c))
+  // the spine and three gates (the middle one is the XL gate, in red)
+  const spine = cardBox(.5, .22, 20, rand); world.add(spine); const spineM = mover(spine, { sy: 0 })
+  const gates = [-5.2, .2, 5.6].map((z, k) => {
+    const g = new THREE.Group(); g.position.set(0, 0, z); world.add(g)
+    const mat = k === 1 ? mats.red : mats.ink
+    const l = cardBox(.32, 3.8, .32, rand, mat); l.position.x = -3.6; const r = cardBox(.32, 3.8, .32, rand, mat); r.position.x = 3.6
+    const top = cardBox(7.6, .32, .32, rand, mat); top.position.y = 3.8; g.add(l, r, top)
+    return mover(g, { sy: 0 })
+  })
+  // labels pinned to points in the model
+  const L = (html, cls, pos, steps) => { const d = document.createElement('div'); d.className = 'lbl ' + (cls || ''); d.innerHTML = html; lbls.appendChild(d); return { d, pos, steps } }
+  const f0 = blocks[0]
+  const labels = [
+    L('~50 INITIATIVES A YEAR', '', () => new THREE.Vector3(-11, 0, 9), [1, 2]),
+    L('<b>10+ flagships</b>>RM100M CAPEX EACH', 'red', () => f0.m.obj.position.clone().add(new THREE.Vector3(0, 3, 0)), [1]),
+    L('<b>90+ artefacts</b>PER PROJECT', 'red', () => new THREE.Vector3(-5.5, 0, -8.6), [2]),
+    L('<b>65+ teams</b>EACH THEIR OWN WAY', 'red', () => new THREE.Vector3(5, 0, 9.4), [2]),
+    L('<b>50 artefacts</b>ONE SPINE', 'red', () => new THREE.Vector3(0, .4, -11.4), [3, 4]),
+    L('XL GATE<br><i>>RM5M CAPEX · >RM1M OPEX</i>', 'red', () => new THREE.Vector3(4.2, 4.6, .2), [3, 4]),
+    L('SIGNED OFF · GROUP CFTO', '', () => new THREE.Vector3(0, 0, 13.2), [3, 4]),
+  ]
+  // camera per step
+  const CAM = { 1: { elev: .68, az: -.55, zoom: 1 }, 2: { elev: .74, az: -.45, zoom: 1.04 }, 3: { elev: .66, az: -.32, zoom: 1.02 }, 4: { elev: .44, az: -.42, zoom: 1.08 } }
+  let camT = { ...CAM[1] }, cur = 0
+  const stepper = document.getElementById('b-stepper'), big = document.getElementById('b-big')
+  function go(step) {
+    if (step === cur) return
+    const dir = step > cur ? 1 : -1
+    const old = big.querySelector('b:last-child'), nu = document.createElement('b')
+    nu.textContent = step >= 4 ? '→' : step; nu.style.transform = `translateY(${dir * 100}%)`; nu.style.opacity = 0
+    big.appendChild(nu); nu.getBoundingClientRect(); nu.style.transform = 'none'; nu.style.opacity = 1
+    if (old) { old.style.transform = `translateY(${-dir * 100}%)`; old.style.opacity = 0; setTimeout(() => old.remove(), 460) }
+    const spans = [...stepper.querySelectorAll('span')], barI = stepper.querySelector('i'), on = spans[Math.min(step, 3) - 1]
+    spans.forEach((s) => s.classList.toggle('on', s === on)); barI.style.width = on.offsetWidth + 'px'; barI.style.transform = `translateX(${on.offsetLeft}px)`
+    const s2 = step === 2, s3 = step >= 3
+    blocks.forEach((b, i) => {
+      aim(b.pile, { sy: s2 ? 1 : 0, delay: s2 ? 120 + i * 25 : i * 10 })
+      aim(b.m, { pos: s3 ? b.to : b.at, delay: s3 ? 250 + i * 35 : i * 15 })
+    })
+    clouds.forEach((c, k) => { c.userData.t = step >= 2 ? 1 : 0; c.material.opacity = s3 ? .14 : .9 })
+    aim(spineM, { sy: s3 ? 1 : 0, delay: s3 ? 80 : 0 })
+    gates.forEach((g, k) => aim(g, { sy: s3 ? 1 : 0, delay: s3 ? 700 + k * 140 : 0 }))
+    camT = { ...CAM[Math.min(step, 4)] }
+    document.getElementById('b-outcome').classList.toggle('on', step >= 4)
+    if (step === 4 && cur < 4) { const o = document.getElementById('b-out'), t0 = performance.now(); const tick = () => { const k = Math.min(1, (performance.now() - t0) / 1000); o.textContent = Math.round(60 * ease(k)); if (k < 1) requestAnimationFrame(tick) }; setTimeout(tick, 300) }
+    cur = step
+    labels.forEach((l) => { l.on = l.steps.includes(step) })
+  }
+  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) go(+e.target.dataset.step) }, { root: scroller, threshold: .55 })
+  scroller.querySelectorAll('.step').forEach((s) => io.observe(s))
+  let last = performance.now()
+  function loop() {
+    requestAnimationFrame(loop)
+    if (!S.visible) { last = performance.now(); return }
+    const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now
+    const k = 1 - Math.exp(-dt * 4.2)
+    for (const m of movers) {
+      if (now < m.at) continue
+      m.pos.lerp(m.tpos, k); m.sy += (m.tsy - m.sy) * k
+      m.obj.position.copy(m.pos); m.obj.scale.y = Math.max(.001, m.sy); m.obj.visible = m.sy > .005
+    }
+    const kc = 1 - Math.exp(-dt * 2.4)
+    for (const key of ['elev', 'zoom']) S.view[key] += (camT[key] - S.view[key]) * kc
+    // a slow sway, so the drawing is never quite still
+    S.view.az += (camT.az + (reduced ? 0 : Math.sin(now / 4200) * .06) - S.view.az) * kc
+    clouds.forEach((c) => stepLine(c, dt * .55))
+    S.place()
+    labels.forEach((l) => { const [x, y] = S.toPx(l.pos()); l.d.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`; l.d.style.opacity = l.on ? 1 : 0 })
+    S.renderer.render(S.scene, S.cam)
+  }
+  requestAnimationFrame(() => { go(1); loop() })
+}
+
+/* ================= C: counters ================= */
+function countUp(node, to, prefix = '', suffix = '', ms = 1100) {
+  const t0 = performance.now()
+  const step = () => { const k = Math.min(1, (performance.now() - t0) / (reduced ? 1 : ms)); node.textContent = prefix + Math.round(to * ease(k)) + suffix; if (k < 1) requestAnimationFrame(step) }
+  step()
+}
+const playC = () => document.querySelectorAll('#c-row .v').forEach((v, i) => setTimeout(() => countUp(v, +v.dataset.to, v.dataset.prefix || '', v.dataset.suffix || ''), i * 120))
+document.getElementById('c-replay').addEventListener('click', playC)
+new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { io.disconnect(); playC() } }, { threshold: .5 }).observe(document.getElementById('c-row'))
+
+/* ================= footer ================= */
+new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { io.disconnect(); document.getElementById('foot').classList.add('in') } }, { threshold: .6 }).observe(document.getElementById('foot'))
+const cm = document.getElementById('copy-mail')
+cm.addEventListener('click', () => { navigator.clipboard?.writeText('hello@example.com').catch(() => {}); const s = cm.firstElementChild; s.classList.add('copied'); clearTimeout(cm._t); cm._t = setTimeout(() => s.classList.remove('copied'), 1600) })
+
+/* ================= E: fonts ================= */
+{
+  const PAIRS = [
+    { id: 'now', name: 'Inter + JetBrains Mono', note: 'Now', sans: "Inter", mono: "'JetBrains Mono'", why: 'Clean and safe, but Inter is the default face of the web, so it says little. JetBrains Mono reads as a code editor.' },
+    { id: 'pick', name: 'Instrument Sans + IBM Plex Mono', note: 'My pick', sans: "'Instrument Sans'", mono: "'IBM Plex Mono'", why: 'A grotesk with a little more character, narrow enough that headlines look set. Plex Mono looks like lettering on a drawing.' },
+    { id: 'safe', name: 'Inter + IBM Plex Mono', note: 'Smallest change', sans: "Inter", mono: "'IBM Plex Mono'", why: 'Keeps everything you know and fixes the labels, which are the most architectural part of the site.' },
+    { id: 'geist', name: 'Geist + Geist Mono', note: '', sans: "Geist", mono: "'Geist Mono'", why: 'Very crisp and modern, but strongly tied to Vercel and developer tools, which pulls the site towards "engineer".' },
+    { id: 'plex', name: 'IBM Plex Sans + Plex Mono', note: '', sans: "'IBM Plex Sans'", mono: "'IBM Plex Mono'", why: 'One engineered family top to bottom. Very coherent, though Plex Sans can feel corporate at headline sizes.' },
+  ]
+  const box = document.getElementById('pairs')
+  PAIRS.forEach((p) => {
+    const b = document.createElement('button'); b.className = 'pair'; b.dataset.id = p.id
+    b.innerHTML = `${p.note ? `<span class="tagp">${p.note.toUpperCase()}</span>` : ''}<div class="who eyebrow" style="font-family:${p.mono}">${p.name}</div>
+      <div class="hl" style="font-family:${p.sans}">From the business case to the build.</div>
+      <div class="ld" style="font-family:${p.sans}">I turn a business problem into a working product, and measure what it changed.</div>
+      <div class="meta"><span class="lab" style="font-family:${p.mono}">02 · Apr – Aug 2026 · Sheet A-01</span><span class="num" style="font-family:${p.sans}">~60%</span></div>
+      <div class="why">${p.why}</div>`
+    b.addEventListener('click', () => {
+      // no transitions while the type changes, so nothing animates from the old metrics
+      document.body.classList.add('font-switching')
+      document.documentElement.style.setProperty('--sans', `${p.sans}, system-ui, sans-serif`)
+      document.documentElement.style.setProperty('--mono', `${p.mono}, ui-monospace, monospace`)
+      box.querySelectorAll('.pair').forEach((x) => x.classList.toggle('on', x === b))
+      requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('font-switching')))
+    })
+    box.appendChild(b)
+  })
+  box.querySelector('[data-id=now]').classList.add('on')
+}
+
+/* ================= D: the hello ================= */
+{
+  const ROLES = ['Recruiter', 'Hiring manager', 'Founder, or building something', 'Engineer or designer', 'Student', 'Just having a look']
+  const who = { name: '', role: '', roleOther: '', way: '', email: '', phone: '' }
+  const TICK = '<span class="tick"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.4 2.4 4.6-5"/></svg></span>'
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+  let veil, card, body, at = 0, prog
+  const views = [
+    () => `<div class="hello-step"><div class="eyebrow">Hello</div><h3>What's your name?</h3><div class="sub">So Stephen knows who stopped by.</div>
+      <div class="field"><input id="h-name" autocomplete="given-name" placeholder="First name is fine" maxlength="40" value="${esc(who.name)}"></div>
+      <button class="go" id="h-go1" ${who.name ? '' : 'disabled'}>Continue<kbd>↵</kbd></button></div>`,
+    () => `<div class="hello-step"><div class="eyebrow">Nice to meet you${who.name ? ', ' + esc(who.name) : ''}</div><h3>Which of these is closest?</h3>
+      <ul class="opts">${ROLES.map((r, i) => `<li style="--i:${i}"><button class="opt-btn${who.role === r ? ' on' : ''}" data-role="${r}"><span class="key">${i + 1}</span>${r}${TICK}</button></li>`).join('')}
+      <li style="--i:6"><button class="opt-btn${who.role === 'other' ? ' on' : ''}" data-role="other"><span class="key">7</span>Something else${TICK}</button>
+        <div class="other${who.role === 'other' ? ' open' : ''}"><div class="field"><input id="h-other" maxlength="60" placeholder="What brings you here?" value="${esc(who.roleOther)}"></div><button class="go" id="h-go2" ${who.roleOther ? '' : 'disabled'}>Continue<kbd>↵</kbd></button></div></li></ul></div>`,
+    () => `<div class="hello-step"><div class="eyebrow">Last one</div><h3>How should Stephen reach you?</h3>
+      <div class="ways${who.way === 'email' || who.way === 'phone' ? ' ' + who.way : ''}" id="h-ways">
+        <div class="way e"><button data-way="email"><svg width="18" height="18" viewBox="0 0 18 18" class="ink"><rect x="2" y="4" width="14" height="10" rx="1.5"/><path d="M2.5 4.5l6.5 5 6.5-5"/></svg>Email<span class="chg">change</span></button><div class="field"><input id="h-email" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com" value="${esc(who.email)}"><div class="err">That doesn't look like an email yet</div></div></div>
+        <div class="way p"><button data-way="phone"><svg width="18" height="18" viewBox="0 0 18 18" class="ink"><rect x="5" y="2" width="8" height="14" rx="1.5"/><path d="M8 13.5h2"/></svg>Phone<span class="chg">change</span></button><div class="field"><input id="h-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+60 12 345 6789" value="${esc(who.phone)}"><div class="err">Add a number with its country code</div></div></div>
+      </div>
+      <button class="go" id="h-go3" disabled>Send to Stephen<kbd>↵</kbd></button>
+      <button class="quiet" id="h-none">No need, I'm just looking →</button>
+      <div class="private"><span>◦</span><span>Only Stephen sees this. It's never shown on the site, and you can ask him to delete it.</span></div></div>`,
+    () => `<div class="hello-step done"><svg viewBox="0 0 150 120" aria-hidden="true">
+        <circle cx="60" cy="30" r="9" class="ink" id="d-1"/><path id="d-2" class="ink" d="M60 39 L60 76 M60 50 L44 64 M60 50 L76 62 M60 76 L48 102 M60 76 L72 102"/>
+        <path id="d-3" class="ink thin" d="M70 24 L92 10 L150 10"/><text x="95" y="6" class="tag-l">${esc((who.name || 'you').toUpperCase().slice(0, 9))}</text></svg>
+      <h3>Thanks${who.name ? ', ' + esc(who.name) : ''}.</h3><div class="sub">Your figure on the plan now carries your name, on your screen only.</div>
+      <button class="go" id="h-close">Back to the plan</button></div>`,
+  ]
+  function pen(p, ms, delay) { const L = p.getTotalLength(); p.style.strokeDasharray = `${L} ${L}`; p.style.strokeDashoffset = L; p.getBoundingClientRect(); p.style.transition = `stroke-dashoffset ${ms}ms cubic-bezier(.45,.05,.25,1) ${delay}ms`; p.style.strokeDashoffset = 0 }
+  function show(i, dir) {
+    const old = body.querySelector('.hello-step:not(.away)'), h0 = body.offsetHeight
+    body.insertAdjacentHTML('beforeend', views[i]()); const nu = body.lastElementChild
+    if (old) {
+      old.classList.add('away'); old.setAttribute('aria-hidden', 'true')
+      nu.style.transform = `translateX(${dir * 48}px)`; nu.style.opacity = 0; body.style.height = h0 + 'px'
+      requestAnimationFrame(() => {
+        body.style.height = nu.offsetHeight + 'px'; nu.style.transform = 'none'; nu.style.opacity = 1
+        old.style.transform = `translateX(${-dir * 48}px)`; old.style.opacity = 0
+        setTimeout(() => { old.remove(); body.style.height = 'auto' }, 440)
+      })
+    }
+    at = i
+    card.querySelector('.back').disabled = i === 0 || i === 3
+    card.querySelector('.hello-skip').style.visibility = i === 3 ? 'hidden' : 'visible'
+    prog.forEach((p, k) => p.classList.toggle('on', k < i))
+    wire(nu, i)
+  }
+  const next = () => show(at + 1, 1)
+  function wire(n, i) {
+    if (i === 0) {
+      const inp = n.querySelector('#h-name'), go = n.querySelector('#h-go1')
+      inp.focus({ preventScroll: true }); inp.setSelectionRange(inp.value.length, inp.value.length)
+      inp.addEventListener('input', () => { who.name = inp.value.trim(); go.disabled = !who.name })
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && who.name) { e.preventDefault(); next() } }) // consumed, or the next step's focused button would take the Enter too
+      go.addEventListener('click', next)
+    } else if (i === 1) {
+      const other = n.querySelector('.other'), oin = n.querySelector('#h-other'), go2 = n.querySelector('#h-go2'), btns = [...n.querySelectorAll('.opt-btn')]
+      btns.forEach((b) => b.addEventListener('click', () => {
+        btns.forEach((x) => x.classList.toggle('on', x === b))
+        if (b.dataset.role === 'other') { who.role = 'other'; other.classList.add('open'); oin.focus({ preventScroll: true }); return }
+        other.classList.remove('open'); who.role = b.dataset.role
+        clearTimeout(n._t); n._t = setTimeout(next, 420) // long enough to see the tick land
+      }))
+      oin.addEventListener('input', () => { who.roleOther = oin.value.trim(); go2.disabled = !who.roleOther })
+      oin.addEventListener('keydown', (e) => { if (e.key === 'Enter' && who.roleOther) { e.preventDefault(); next() } })
+      go2.addEventListener('click', next)
+      n.addEventListener('keydown', (e) => { const k = +e.key; if (k >= 1 && k <= 7 && e.target.tagName !== 'INPUT') { e.preventDefault(); btns[k - 1].focus(); btns[k - 1].click() } })
+      ;(btns.find((b) => b.classList.contains('on')) || btns[0]).focus({ preventScroll: true })
+    } else if (i === 2) {
+      const ways = n.querySelector('#h-ways'), go = n.querySelector('#h-go3')
+      const valid = { email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), phone: (v) => /^\+?[\d\s()-]{8,}$/.test(v) }
+      const value = () => who.way === 'email' ? who.email : who.phone
+      const sync = () => { go.disabled = !(who.way === 'email' || who.way === 'phone') || !value() }
+      n.querySelectorAll('[data-way]').forEach((b) => b.addEventListener('click', () => {
+        const w = b.dataset.way
+        if (who.way === w) { who.way = ''; ways.className = 'ways'; sync(); b.focus(); return } // tap again to pick the other
+        who.way = w; ways.className = 'ways ' + w; sync()
+        n.querySelector(w === 'email' ? '#h-email' : '#h-phone').focus({ preventScroll: true })
+      }))
+      n.querySelector('#h-email').addEventListener('input', (e) => { e.target.parentElement.classList.remove('bad'); who.email = e.target.value.trim(); sync() })
+      n.querySelector('#h-phone').addEventListener('input', (e) => { e.target.parentElement.classList.remove('bad'); who.phone = e.target.value.trim(); sync() })
+      const send = () => {
+        const inp = n.querySelector(who.way === 'email' ? '#h-email' : '#h-phone'), f = inp.parentElement
+        if (!valid[who.way](value())) { f.classList.remove('shake'); void f.offsetWidth; f.classList.add('bad', 'shake'); inp.focus(); return }
+        next()
+      }
+      go.addEventListener('click', send)
+      n.querySelectorAll('.way input').forEach((inp) => inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && value()) { e.preventDefault(); send() } }))
+      n.querySelector('#h-none').addEventListener('click', () => { who.way = 'none'; next() })
+      sync()
+      if (who.way === 'email' || who.way === 'phone') n.querySelector(who.way === 'email' ? '#h-email' : '#h-phone').focus({ preventScroll: true })
+      else n.querySelector('[data-way=email]').focus({ preventScroll: true })
+    } else {
+      ;['d-1', 'd-2', 'd-3'].forEach((id, k) => pen(n.querySelector('#' + id), reduced ? 1 : 600, reduced ? 0 : 200 + k * 220))
+      n.querySelector('#h-close').addEventListener('click', close)
+      n.querySelector('#h-close').focus({ preventScroll: true })
+      try { localStorage.setItem('hello', 'done') } catch {}
+    }
+  }
+  let opener = null
+  function open(phone) {
+    opener = document.activeElement
+    veil = document.createElement('div'); veil.className = 'hello-veil' + (phone ? ' phone' : '')
+    veil.innerHTML = `<div class="hello" role="dialog" aria-modal="true" aria-label="Say hello"><div class="grab"></div><div class="hello-top"><button class="icon-btn back" aria-label="Back">←</button><div class="hello-prog"><span><i></i></span><span><i></i></span><span><i></i></span></div><button class="hello-skip">skip</button></div><div class="hello-body"></div></div>`
+    document.body.appendChild(veil)
+    card = veil.querySelector('.hello'); body = veil.querySelector('.hello-body'); prog = [...veil.querySelectorAll('.hello-prog span')]
+    card.querySelector('.back').addEventListener('click', () => show(at - 1, -1))
+    card.querySelector('.hello-skip').addEventListener('click', () => show(at + 1, 1))
+    veil.addEventListener('pointerdown', (e) => { if (e.target === veil) close() })
+    veil.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close()
+      if (e.key === 'Tab') {
+        const f = [...card.querySelectorAll('button:not([disabled]), input')].filter((x) => x.offsetParent && !x.closest('.away') && getComputedStyle(x).visibility !== 'hidden')
+        if (!f.length) return
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus() }
+        else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus() }
+      }
+    })
+    if (phone) sheetDrag()
+    show(0, 1)
+    requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.add('in')))
+  }
+  /** the phone sheet: drag down to close; a flick keeps its speed into a spring, dragging up meets resistance */
+  function sheetDrag() {
+    const grab = card.querySelector('.grab'), top = card.querySelector('.hello-top')
+    let y0 = 0, y = 0, lastY = 0, lastT = 0, vy = 0, on = false
+    const start = (e) => { if (e.target.closest('button')) return; on = true; y0 = e.clientY - y; lastY = e.clientY; lastT = performance.now(); veil.classList.add('dragging'); e.currentTarget.setPointerCapture(e.pointerId) }
+    const move = (e) => {
+      if (!on) return
+      const raw = e.clientY - y0
+      y = raw < 0 ? -Math.pow(-raw, .7) : raw // past the top, resistance grows the further you pull
+      const now = performance.now(); vy = (e.clientY - lastY) / Math.max(1, now - lastT) * 1000; lastY = e.clientY; lastT = now
+      card.style.setProperty('--drag', y + 'px')
+    }
+    const end = () => {
+      if (!on) return; on = false; veil.classList.remove('dragging')
+      const shut = y > card.offsetHeight * .35 || vy > 700
+      spring(y, shut ? card.offsetHeight + 40 : 0, vy, shut)
+    }
+    for (const h of [grab, top]) { h.addEventListener('pointerdown', start); h.addEventListener('pointermove', move); h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end) }
+    function spring(from, to, v, shut) {
+      // critically damped spring (bounce 0) that starts with the release velocity
+      let x = from, vel = v, t0 = performance.now(), last = t0
+      const k = 170, c = 2 * Math.sqrt(k)
+      const step = () => {
+        const now = performance.now(), dt = Math.min(.032, (now - last) / 1000); last = now
+        vel += (-k * (x - to) - c * vel) * dt; x += vel * dt
+        card.style.setProperty('--drag', x + 'px')
+        if (shut && x > to - 2) { y = 0; return close(true) }
+        if (!shut && Math.abs(x - to) < .3 && Math.abs(vel) < 4) { card.style.setProperty('--drag', '0px'); y = 0; return }
+        requestAnimationFrame(step)
+      }
+      step()
+    }
+  }
+  function close(instant) {
+    if (!veil) return
+    const v = veil; veil = null
+    if (instant === true) v.querySelector('.hello').style.transition = 'none'
+    v.classList.remove('in'); setTimeout(() => v.remove(), 340)
+    try { localStorage.setItem('hello', 'seen') } catch {}
+    opener?.focus?.({ preventScroll: true })
+  }
+  document.getElementById('hello-open').addEventListener('click', () => open(false))
+  document.getElementById('hello-phone').addEventListener('click', () => open(true))
+}
+</script>
+</body>
+</html>
