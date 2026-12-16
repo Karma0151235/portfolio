@@ -37,7 +37,7 @@
 .step.away { position: absolute; inset: 0 0 auto 0; pointer-events: none; animation: stepOut .36s var(--sheet) both; }
 @keyframes stepIn { from { transform: translateX(calc(var(--dir) * 48px)); opacity: 0; } }
 @keyframes stepOut { to { transform: translateX(calc(var(--dir) * -48px)); opacity: 0; } }
-.h { font: 500 27px/1.12 var(--serif); letter-spacing: -.01em; font-variation-settings: 'opsz' 9; margin-top: 8px; }
+.h { font: 500 27px/1.12 var(--serif); letter-spacing: -.01em; margin-top: 8px; }
 .sub { font: 300 14.5px/1.5 var(--sans); color: var(--mute); margin-top: 6px; }
 
 .field { position: relative; margin-top: 22px; }
@@ -115,3 +115,4 @@
 @media (prefers-reduced-motion: reduce) {
   .veil, .card, .body, .prog i, .ways, .other, .way .field { transition-duration: 1ms !important; }
 }
+.private a { color: var(--ink); text-underline-offset: 2px; }

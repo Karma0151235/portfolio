@@ -1,6 +1,6 @@
 .main { max-width: 1120px; margin: 0 auto; padding: 0 24px 120px; }
 .head { padding: 96px 0 12px; }
-.title { font: 500 clamp(42px, 6.2vw, 60px)/1.04 var(--serif); letter-spacing: -.02em; font-variation-settings: 'opsz' 9; margin-top: 12px; }
+.title { font: 500 clamp(42px, 6.2vw, 60px)/1.04 var(--serif); letter-spacing: -.02em; margin-top: 12px; }
 .lede { font: 300 18px/1.55 var(--sans); color: var(--mute); margin-top: 14px; max-width: 600px; }
 .list { margin-top: 56px; border-top: 1px solid var(--line); }
 .row { display: grid; grid-template-columns: 60px 1fr auto; gap: 18px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--line); text-decoration: none; transition: background .2s var(--ease-ui); }

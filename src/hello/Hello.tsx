@@ -234,7 +234,7 @@ export function Hello({ onClose, reduced }: { onClose(): void; reduced: boolean 
           </div>
           <button type="button" className={styles.go} disabled={!(who.way === 'email' || who.way === 'phone') || !value.trim()} onClick={() => send()}>Send to Stephen<kbd>↵</kbd></button>
           <button type="button" className={styles.quiet} onClick={() => send(true)}>No need, I&apos;m just looking →</button>
-          <p className={styles.private}>Only Stephen sees this. It&apos;s never shown on the site, and you can ask him to delete it.</p>
+          <p className={styles.private}>Only Stephen sees this. It&apos;s never shown on the site, and you can ask him to delete it. <a href="/privacy" target="_blank">Privacy</a></p>
         </>
       )
     }

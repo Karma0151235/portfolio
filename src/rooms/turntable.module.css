@@ -37,7 +37,7 @@
 @keyframes capIn { from { transform: translateX(calc(var(--dir) * 36px)); opacity: 0; } }
 @keyframes capOut { to { transform: translateX(calc(var(--dir) * -36px)); opacity: 0; } }
 .slide :global(.eyebrow) { display: inline-flex; align-items: center; gap: 8px; }
-.title { font: 500 32px/1.1 var(--serif); letter-spacing: -.015em; font-variation-settings: 'opsz' 9; margin-top: 8px; }
+.title { font: 500 32px/1.1 var(--serif); letter-spacing: -.015em; margin-top: 8px; }
 .org { font: 300 15px/1.4 var(--sans); color: var(--mute); margin-top: 4px; }
 .num { font: 300 13.5px var(--sans); color: var(--mute); margin-top: 6px; }
 .num b { font-weight: 500; color: var(--red); font-variant-numeric: tabular-nums; }

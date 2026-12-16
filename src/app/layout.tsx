@@ -1,15 +1,16 @@
 import { site } from '@/content/site'
 import type { Metadata } from 'next'
-import { Bodoni_Moda, Hanken_Grotesk } from 'next/font/google'
+import { Analytics } from '@vercel/analytics/next'
+import { Hanken_Grotesk, Newsreader } from 'next/font/google'
 import { Ambient } from '@/ui/Ambient'
 import { CommandPalette } from '@/ui/CommandPalette'
 import { Footer } from '@/ui/Footer'
 import { Recorder } from '@/visits/Recorder'
 import './globals.css'
 
-// headings in a high-contrast serif, in the spirit of the consulting house style (McKinsey's Bower); everything else in Hanken Grotesk
+// headings in Newsreader, a calm editorial serif with optical sizes; everything else in Hanken Grotesk
 const sans = Hanken_Grotesk({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--font-sans' })
-const serif = Bodoni_Moda({ subsets: ['latin'], axes: ['opsz'], variable: '--font-serif' })
+const serif = Newsreader({ subsets: ['latin'], weight: ['500'], variable: '--font-serif' })
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <CommandPalette />
         <Ambient />
         <Recorder />
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   )

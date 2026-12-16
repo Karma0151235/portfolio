@@ -52,7 +52,7 @@ function drawLogos(logos: LogoDef[], aw: number, ah: number): CanvasTexture {
       l.colors.forEach((c, i) => g.addColorStop(i / (l.colors.length - 1), c))
       stroke = g
     }
-    ctx.strokeStyle = stroke; ctx.lineWidth = 4.5 / s; ctx.lineJoin = 'round'
+    ctx.strokeStyle = stroke; ctx.lineWidth = 2.4 / s; ctx.lineJoin = 'round'
     for (const d of l.paths) ctx.stroke(new Path2D(d))
     ctx.restore()
   })

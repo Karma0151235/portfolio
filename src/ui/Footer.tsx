@@ -6,7 +6,7 @@ import { FooterSheet } from './FooterSheet'
 const ROOMS: Record<string, [string, string]> = {
   experience: ['A', 'Experience'], projects: ['B', 'Projects'], education: ['C', 'Education'], treasury: ['D', 'Treasury'],
   repository: ['E', 'Repository'], contact: ['F', 'Contact'], 'song-school': ['G', 'Song School'], 'tracing-floor': ['H', 'Tracing Floor'],
-  resume: ['R', 'Résumé'], drawings: ['S', 'Drawing set'],
+  resume: ['R', 'Résumé'], drawings: ['S', 'Drawing set'], privacy: ['P', 'Privacy'],
 }
 
 /** The quiet footer on every page but the plan: a hairline, the links, and one title-block line naming the sheet. */

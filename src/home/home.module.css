@@ -5,7 +5,7 @@
 .hovering { cursor: pointer; }
 
 .copy { position: absolute; left: clamp(24px, 4vw, 56px); top: clamp(28px, 7vh, 64px); z-index: 3; pointer-events: none; transition: opacity .35s var(--ease-ui), transform .4s var(--ease-ui); max-width: 440px; }
-.copy h1 { font: 500 clamp(36px, 4.8vw, 58px)/1.04 var(--serif); letter-spacing: -.02em; font-variation-settings: 'opsz' 9; margin-top: 14px; }
+.copy h1 { font: 500 clamp(36px, 4.8vw, 58px)/1.04 var(--serif); letter-spacing: -.02em; margin-top: 14px; }
 .copy p { font: 300 16px/1.5 var(--sans); color: var(--mute); margin-top: 12px; }
 .nav { position: absolute; left: clamp(24px, 4vw, 56px); bottom: clamp(24px, 5vh, 44px); z-index: 3; display: flex; flex-wrap: wrap; gap: 4px 8px; transition: opacity .35s var(--ease-ui); }
 .nav a { font: 12.5px var(--mono); color: var(--ink); text-decoration: none; padding: 10px 8px; margin-left: -8px; border-radius: 6px; transition: background .2s var(--ease-ui); }
@@ -47,6 +47,12 @@
 .flying .set { pointer-events: none; }
 .links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; margin-top: 14px; }
 .links .set { margin-top: 0; }
+/* the one call to action above the fold: a quiet ink pill, the same shape as the room's "Read the story" */
+.cta { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--ink); color: #fff; text-decoration: none; font: 500 13px var(--sans); transition: background .2s var(--ease-ui), scale 150ms ease-out; }
+.cta:hover { background: #1a37ad; }
+.cta span { display: inline-block; transition: transform .25s var(--ease-ui); }
+.cta:hover span { transform: translateX(3px); }
+.flying .cta { pointer-events: none; }
 /* the sun-path drawing over the model */
 .hour, .sunMark, .north { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; will-change: transform; color: var(--ink); }
 .hour i { display: block; width: 4px; height: 4px; border-radius: 50%; background: var(--paper-home, #f7f8fa); border: 1px solid var(--ink); }

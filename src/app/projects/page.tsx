@@ -7,7 +7,7 @@ import { Turntable, type TurntableItem } from '@/rooms/Turntable'
 import { TopBar } from '@/ui/TopBar'
 import styles from '@/rooms/room.module.css'
 
-export const metadata: Metadata = { title: 'Projects' }
+export const metadata: Metadata = { title: 'Projects', description: 'Six projects, from a multi-agent analyst for a bank to a public-works transparency portal, sorted by the industry they serve.' }
 
 const fmt = (o: (typeof work)[number]['outcomes'][number]) => `${o.prefix ?? ''}${o.value}${o.suffix ?? ''}`
 

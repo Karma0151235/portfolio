@@ -5,7 +5,7 @@ import { RoomHeader } from '@/rooms/RoomHeader'
 import { TopBar } from '@/ui/TopBar'
 import styles from '@/rooms/room.module.css'
 
-export const metadata: Metadata = { title: 'Experience' }
+export const metadata: Metadata = { title: 'Experience', description: 'Three internships: moving a consultancy onto one HR platform, redesigning how a bank governs its biggest projects, and building AI proofs of concept for conglomerates.' }
 
 export default function ExperienceRoom() {
   return (

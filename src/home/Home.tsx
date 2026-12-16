@@ -88,6 +88,7 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
         <h1>{site.headline}</h1>
         <p>I turn a business problem into a working product, and measure what it changed.</p>
         <div className={styles.links}>
+          <Link href="/contact" className={styles.cta} onClick={(e) => go('contact')(e)}>Get in touch <span aria-hidden="true">→</span></Link>
           <TourLink />
           <Link href="/drawings" className={styles.set}>download the drawing set →</Link>
         </div>

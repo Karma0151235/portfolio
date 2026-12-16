@@ -10,7 +10,7 @@
   --ease-ui: cubic-bezier(.23, 1, .32, 1);
   --ease-page: cubic-bezier(.77, 0, .175, 1);
   --sans: var(--font-sans), system-ui, sans-serif;
-  /* headings: a Bodoni-style serif in the consulting house manner (McKinsey's Bower), pinned to a small optical size (opsz 9) so hairlines stay sturdy at display sizes */
+  /* headings: Newsreader, set at its display optical size by the browser */
   --serif: var(--font-serif), Georgia, serif;
   /* labels, sheet numbers and callouts: the same grotesk in spaced capitals (the name is historical) */
   --mono: var(--font-sans), system-ui, sans-serif;
@@ -45,9 +45,9 @@ button { font: inherit; color: inherit; }
 
 .press { transition: transform .16s var(--ease-ui); }
 .press:active { transform: scale(.97); }
-/* every button gives under the finger: scale (not transform) so it never fights a component's own transforms */
-:where(button, [role='button'], summary):not(:disabled):active { scale: .97; }
-:where(button, [role='button'], summary) { transition: scale 150ms ease-out; }
+/* everything clickable gives under the finger (inline text links can't scale, so only buttons, cards and block links move): scale (not transform) so it never fights a component's own transforms */
+:where(button, [role='button'], summary, a):not(:disabled):active { scale: .97; }
+:where(button, [role='button'], summary, a) { transition: scale 150ms ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
