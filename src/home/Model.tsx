@@ -32,6 +32,9 @@ type Spring = { x: number; v: number; t: number; k: number; d: number }
 const spring = (x = 0, k = 0.14, d = 0.7): Spring => ({ x, v: 0, t: x, k, d })
 /** ease-out: moving on the first frame after a click, then a soft landing */
 const ease = (t: number) => 1 - Math.pow(1 - t, 4)
+/** lifting off: slow out of the room, slow into the rest pose */
+const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+const smooth = (a: number, b: number, t: number) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k) }
 const flat = (g: BufferGeometry) => { g.rotateX(-Math.PI / 2); return g }
 
 type Props = {
@@ -43,6 +46,8 @@ type Props = {
   /** room we just came back from: start inside it and climb out */
   from: RoomId | null
   onFlying(on: boolean): void
+  /** the model has its first frame up (and has taken over the paper, when climbing out of a room) */
+  onReady?(): void
   /** lets the plain nav links trigger the same flight */
   bindEnter(fn: (id: RoomId) => boolean): void
   /** the renderer couldn't start: show the flat plan instead */
@@ -71,7 +76,7 @@ const hourNow = (s: Sky) => {
   return (+m[1] % 12) + (m[3] === 'pm' ? 12 : 0) + +m[2] / 60
 }
 
-export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, onFail, visitors }: Props) {
+export default function Model({ reduced, sky, from, lit, onFlying, onReady, bindEnter, onFail, visitors }: Props) {
   const visitorsRef = useRef(visitors)
   useEffect(() => { visitorsRef.current = visitors }, [visitors])
   const labelEl = useRef<HTMLDivElement>(null)
@@ -247,13 +252,13 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
     let tweenRaf = 0
     let settle: ((done: boolean) => void) | null = null
     /** resolves true when it finishes, false if a newer tween replaced it */
-    const tween = (to: Partial<typeof view>, ms: number) => {
+    const tween = (to: Partial<typeof view>, ms: number, curve = ease) => {
       const fromV = { ...view }, t0 = performance.now()
       cancelAnimationFrame(tweenRaf); settle?.(false)
       return new Promise<boolean>((res) => {
         settle = res
         const step = () => {
-          const k = Math.min(1, (performance.now() - t0) / ms), e = ease(k)
+          const k = Math.min(1, (performance.now() - t0) / ms), e = curve(k)
           for (const key in to) (view as Record<string, number>)[key] = (fromV as Record<string, number>)[key] + ((to as Record<string, number>)[key] - (fromV as Record<string, number>)[key]) * e
           if (k < 1) tweenRaf = requestAnimationFrame(step); else { settle = null; res(true) }
         }
@@ -270,14 +275,29 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
       const c = roomCenter(L.r), [, , bw, bh] = roomBBox(L.r), a = el.clientWidth / el.clientHeight, f = FR * fit()
       return { rot: Math.round(view.rot / (Math.PI * 2)) * Math.PI * 2, elev: Math.PI / 2 - 0.001, az: 0, zoom: Math.min((f * a) / (bw * 1.08), f / (bh * 1.08)), tx: pivot.position.x + c.x, tz: -c.y }
     }
-    const floorRect = (L: Live) => {
+    /** the room's floor on screen, as insets from each edge: top, right, bottom, left */
+    const floorBox = (L: Live) => {
       const [a, b, w, h] = roomBBox(L.r)
       const pts = [[a, b], [a + w, b], [a, b + h], [a + w, b + h]].map(([x, y]) => {
         const p = W(x, y), v = new Vector3(p.x, L.r.h, -p.y); pivot.localToWorld(v); v.project(cam)
         return [((v.x + 1) / 2) * el.clientWidth, ((1 - v.y) / 2) * el.clientHeight]
       })
       const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1])
-      return `inset(${Math.min(...ys)}px ${el.clientWidth - Math.max(...xs)}px ${el.clientHeight - Math.max(...ys)}px ${Math.min(...xs)}px round 2px)`
+      return [Math.min(...ys), el.clientWidth - Math.max(...xs), el.clientHeight - Math.max(...ys), Math.min(...xs)]
+    }
+    const inset = (b: number[], r: number) => `inset(${b[0]}px ${b[1]}px ${b[2]}px ${b[3]}px round ${r}px)`
+    const floorRect = (L: Live) => inset(floorBox(L), 2)
+    // climbing out of a room: the page's paper shrinks onto that room's floor, following it as the camera lifts
+    // (measured each frame, so it stays glued to the room instead of aiming at where the room was), then fades into it
+    let rise: { L: Live; t0: number } | null = null
+    const RISE_MS = 1000
+    const riseStep = () => {
+      if (!rise) return
+      const p = (performance.now() - rise.t0) / RISE_MS
+      if (p >= 1 || flown()) { floor.style.visibility = 'hidden'; floor.style.opacity = '1'; rise = null; return }
+      const k = inOut(Math.min(1, p / 0.5)), b = floorBox(rise.L)
+      floor.style.clipPath = inset(b.map((v) => v * k), 2 * k)
+      floor.style.opacity = String(1 - smooth(0.38, 0.75, p))
     }
 
     const enter = (id: RoomId) => {
@@ -311,12 +331,15 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
     } else if (back) {
       Object.assign(view, framed(back)); back.sp.x = back.sp.t = 1; mode = 'flying'; onFlying(true)
       placeCam()
-      floor.style.visibility = 'visible'; floor.style.clipPath = 'inset(0px round 0px)'
-      requestAnimationFrame(() => {
-        floor.style.transition = 'clip-path .3s var(--ease-page)'; floor.style.clipPath = floorRect(back)
-        later(() => { floor.style.visibility = 'hidden'; rebuild() }, 300)
-        later(() => { if (!flown()) void tween({ ...REST, zoom: 1, tx: 0, tz: 0 }, 600).then((done) => { if (done && !flown()) { mode = 'model'; onFlying(false) } }) }, 150)
-      })
+      floor.style.transition = 'none'; floor.style.visibility = 'visible'; floor.style.opacity = '1'; floor.style.clipPath = 'inset(0px round 0px)'
+      // wait for the first frame to be drawn under the paper, then lift off: paper, camera and the other rooms together
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (flown()) return
+        rise = { L: back, t0: performance.now() }
+        later(rebuild, 260)
+        void tween({ ...REST, zoom: 1, tx: 0, tz: 0 }, 1100, inOut).then((done) => { if (done && !flown()) { mode = 'model'; onFlying(false) } })
+        later(() => onFlying(false), 700) // the copy comes back as the model settles, not after
+      }))
     } else {
       later(() => { if (flown()) return; rebuild(); void tween(REST, 800).then((done) => { if (done && !flown()) mode = 'model' }) }, 20)
     }
@@ -442,6 +465,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
       sunRay.visible = up
       if (up) { sunRay.geometry.attributes.position.setXYZ(0, sunPos.x, sunPos.y, sunPos.z); sunRay.geometry.attributes.position.needsUpdate = true; sunRay.computeLineDistances(); rayMat.opacity = 0.35 * shown }
       placeCam()
+      riseStep()
       const put = (node: HTMLElement | null, v: Vector3 | null, o: number) => {
         if (!node) return
         if (!v || o <= 0) { node.style.opacity = '0'; return }
@@ -483,6 +507,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, bindEnter, on
       renderer.render(scene, cam)
     }
     loop()
+    onReady?.()
 
     return () => {
       cancelAnimationFrame(raf); cancelAnimationFrame(tweenRaf); timers.forEach(clearTimeout); ro.disconnect()

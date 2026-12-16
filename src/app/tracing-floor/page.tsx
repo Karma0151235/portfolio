@@ -3,9 +3,9 @@ import { tracing } from '@/content/tracing'
 import { Figure } from '@/sketch/Figure'
 import { SketchStage } from '@/sketch/SketchStage'
 import { RichText } from '@/ui/RichText'
-import { NoteLink } from '@/ui/NoteLink'
 import { VisitorOutcomes } from '@/visits/counts'
 import { TopBar } from '@/ui/TopBar'
+import { PlanLink } from '@/home/PlanLink'
 import story from '@/story/story.module.css'
 import styles from './tracing.module.css'
 
@@ -55,7 +55,7 @@ export default function TracingFloor() {
         </section>
 
         <nav className={story.nav} aria-label="Back">
-          <NoteLink href="/?from=tracingfloor" note={0} kind="back" className={story.back}>← the plan</NoteLink>
+          <PlanLink room="tracingfloor" note={0} className={story.back}>← the plan</PlanLink>
         </nav>
       </main>
     </SketchStage>

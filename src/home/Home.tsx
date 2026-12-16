@@ -10,6 +10,7 @@ import { subscribeNever, webGLServerSnapshot, webGLSnapshot } from '@/sketch/has
 import { SoundToggle } from '@/ui/SoundToggle'
 import { useReducedMotion } from '@/ui/useReducedMotion'
 import { PlanFallback } from './PlanFallback'
+import { takeReturn } from './PlanLink'
 import { ROOMS, type RoomId } from './plan'
 import { klTime, skyAt, type Sky } from './sky'
 import { Verger } from '@/verger/Verger'
@@ -22,7 +23,8 @@ const Model = dynamic(() => import('./Model'), { ssr: false })
 let fromCache: RoomId | null | undefined
 function readFrom(): RoomId | null {
   if (fromCache === undefined) {
-    const f = new URLSearchParams(window.location.search).get('from')
+    // the link we came by says which room (the URL isn't updated yet mid-navigation); ?from= covers a fresh load
+    const f = takeReturn() ?? new URLSearchParams(window.location.search).get('from')
     fromCache = f && ROOMS.some((r) => r.id === f) ? (f as RoomId) : null
   }
   return fromCache
@@ -49,7 +51,9 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
   const gl = failed ? false : glOk
   const from = useSyncExternalStore(subscribeNever, readFrom, () => null)
   const sky = useSyncExternalStore(everyHalfMinute, skyNow, () => null)
-  const [flying, setFlying] = useState(false)
+  // coming back from a room: the copy stays hidden and the page stays paper until the model can climb out
+  const [flying, setFlying] = useState(() => !!from && !reduced)
+  const [ready, setReady] = useState(false)
   // past visitors, to walk the plan; none (or a failed fetch) just means an empty building
   const visitors = useVisits()?.visits ?? NO_VISITS
   const enter = useRef<((id: RoomId) => boolean) | null>(null)
@@ -67,8 +71,9 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
 
   return (
     <main id="main" className={`${styles.home} ${flying ? styles.flying : ''}`} data-sky={!sky ? 'day' : sky.night ? 'night' : sky.warm > 0.35 ? 'golden' : 'day'}>
-      {gl === true && <Model reduced={reduced} sky={sky} from={from} lit={lit} onFlying={setFlying} bindEnter={(fn) => { enter.current = fn }} onFail={() => { enter.current = null; setFailed(true) }} visitors={visitors} />}
+      {gl === true && <Model reduced={reduced} sky={sky} from={from} lit={lit} onFlying={setFlying} onReady={() => setReady(true)} bindEnter={(fn) => { enter.current = fn }} onFail={() => { enter.current = null; setFailed(true) }} visitors={visitors} />}
       {gl === false && <div className={styles.fallbackWrap}><PlanFallback /></div>}
+      {from && gl === true && !ready && !reduced && <div className={styles.cover} aria-hidden="true" />}
       <div className={styles.copy}>
         <div className="eyebrow">{site.name} · Kuala Lumpur</div>
         <h1>{site.headline}</h1>

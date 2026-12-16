@@ -250,3 +250,15 @@ test('on a phone, the tour fits the screen and can be closed', async ({ page }) 
   await page.getByRole('button', { name: 'Close' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
+
+test('leaving a room climbs out of it: the plan never flashes its copy over an empty model on the way back', async ({ page }) => {
+  await page.goto('/experience')
+  await page.waitForTimeout(600)
+  await page.getByRole('link', { name: '← plan' }).click()
+  await page.waitForURL((u) => u.pathname === '/')
+  // straight after the click the copy is held back (the old path showed it at once and played the intro instead)
+  const copy = page.getByRole('heading', { level: 1, name: /business case/ })
+  expect(Number(await copy.evaluate((h) => getComputedStyle(h.parentElement!).opacity))).toBeLessThan(0.5)
+  // and once the model has landed it comes back
+  await expect.poll(async () => Number(await copy.evaluate((h) => getComputedStyle(h.parentElement!).opacity)), { timeout: 15_000 }).toBeGreaterThan(0.95)
+})
