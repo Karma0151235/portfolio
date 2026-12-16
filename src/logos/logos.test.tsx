@@ -13,9 +13,9 @@ describe('logo library', () => {
     for (const id of used) expect(LOGOS, id).toHaveProperty(id)
   })
 
-  it('every logo has paths, a viewBox and at least one colour', () => {
+  it('every logo has paths (or is one of our seals), a viewBox and at least one colour', () => {
     for (const [id, l] of Object.entries(LOGOS)) {
-      expect(l.paths.length, id).toBeGreaterThan(0)
+      expect(l.paths.length || (l.seal?.glyph ? 1 : 0), id).toBeGreaterThan(0)
       expect(l.viewBox, id).toMatch(/^0 0 \d+ \d+$/)
       expect(l.colors.length, id).toBeGreaterThan(0)
     }
@@ -49,5 +49,13 @@ describe('<Logo draw="scroll">', () => {
     expect(root).toHaveAttribute('data-drawn')
     expect(container.querySelector('path')!.style.getPropertyValue('--i')).toBe('0')
     vi.unstubAllGlobals()
+  })
+})
+
+describe('our seals', () => {
+  it('draw their ring text and glyph, labelled with the work rather than a ministry', () => {
+    const { container, getByRole } = render(<Logo id="seal-health" />)
+    expect(container.querySelector('textPath')?.textContent).toContain('EMERGENCY')
+    expect(getByRole('img', { name: 'Emergency care' })).toBeInTheDocument()
   })
 })

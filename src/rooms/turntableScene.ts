@@ -46,6 +46,7 @@ function drawLogos(logos: LogoDef[], aw: number, ah: number): CanvasTexture {
     ctx.save()
     ctx.translate((cw - w * s) / 2, k * (rowH + gap) + (rowH - h * s) / 2)
     ctx.scale(s, s)
+    if (l.seal) { drawSeal(ctx, l, s); ctx.restore(); return }
     let stroke: string | CanvasGradient = l.colors[0]
     if (l.colors.length > 1) {
       const g = ctx.createLinearGradient(0, 0, w, 0)
@@ -58,6 +59,20 @@ function drawLogos(logos: LogoDef[], aw: number, ah: number): CanvasTexture {
   })
   const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; t.anisotropy = 4
   return t
+}
+
+/** our own seal on canvas: rings, the ring text a letter at a time round the circle, the glyph */
+function drawSeal(ctx: CanvasRenderingContext2D, l: LogoDef, s: number) {
+  const c = l.colors[0], { text, glyph } = l.seal!
+  ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.4 / s; ctx.lineJoin = 'round'; ctx.lineCap = 'round'
+  for (const r of [44, 26]) { ctx.beginPath(); ctx.arc(50, 50, r, 0, Math.PI * 2); ctx.stroke() }
+  ctx.font = '500 8.2px "Hanken Grotesk", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+  const step = (Math.PI * 2) / text.length
+  ;[...text].forEach((ch, i) => {
+    const a = -Math.PI / 2 + i * step
+    ctx.save(); ctx.translate(50 + Math.cos(a) * 35, 50 + Math.sin(a) * 35); ctx.rotate(a + Math.PI / 2); ctx.fillText(ch, 0, 0); ctx.restore()
+  })
+  ctx.save(); ctx.translate(50, 50); ctx.scale(1.6, 1.6); ctx.lineWidth = 2.4 / s / 1.6; ctx.stroke(new Path2D(glyph)); ctx.restore()
 }
 
 /** a line on the floor, drawn in by growing its draw range towards userData.t */

@@ -6,4 +6,6 @@ export type LogoDef = {
   colors: string[]
   /** closed outline paths, traced from the official artwork */
   paths: string[]
+  /** our own seal: ring text and a centre glyph, drawn rather than traced */
+  seal?: { text: string; glyph: string }
 }

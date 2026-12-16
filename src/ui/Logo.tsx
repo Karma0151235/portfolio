@@ -20,6 +20,7 @@ export function Logo({ id, draw = 'none', className, decorative, strokeWidth = 0
   const [, , w] = logo.viewBox.split(' ').map(Number)
   const multi = logo.colors.length > 1
   const stroke = multi ? `url(#g${uid})` : logo.colors[0]
+  if (logo.seal) return <Seal logo={logo} uid={uid} draw={draw} className={className} decorative={decorative} strokeWidth={strokeWidth} />
   const svg = (
     <svg viewBox={logo.viewBox} className={`${styles.logo} ${draw === 'scroll' ? styles.draw : ''} ${className ?? ''}`}
       role={decorative ? undefined : 'img'} aria-label={decorative ? undefined : logo.name} aria-hidden={decorative || undefined}
@@ -34,6 +35,24 @@ export function Logo({ id, draw = 'none', className, decorative, strokeWidth = 0
       <g fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinejoin="round" vectorEffect="non-scaling-stroke">
         {logo.paths.map((d, i) => <path key={i} d={d} pathLength={1} vectorEffect="non-scaling-stroke" style={draw === 'scroll' ? ({ '--i': i } as React.CSSProperties) : undefined} />)}
       </g>
+    </svg>
+  )
+  return draw === 'scroll' ? <DrawIn className={styles.wrap}>{svg}</DrawIn> : svg
+}
+
+/** our own seal: two rings, the ring text set round the inner one, and the glyph in the middle */
+function Seal({ logo, uid, draw, className, decorative, strokeWidth }: { logo: (typeof LOGOS)[LogoId]; uid: string; draw: Props['draw']; className?: string; decorative?: boolean; strokeWidth: number }) {
+  const c = logo.colors[0], s = logo.seal!
+  const svg = (
+    <svg viewBox="0 0 100 100" className={`${styles.logo} ${draw === 'scroll' ? styles.draw : ''} ${className ?? ''}`}
+      role={decorative ? undefined : 'img'} aria-label={decorative ? undefined : logo.name} aria-hidden={decorative || undefined}>
+      <defs><path id={`r${uid}`} d="M50 50 m-34 0 a34 34 0 1 1 68 0 a34 34 0 1 1 -68 0" /></defs>
+      <g fill="none" stroke={c} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke">
+        <circle cx="50" cy="50" r="44" pathLength={1} vectorEffect="non-scaling-stroke" />
+        <circle cx="50" cy="50" r="26" pathLength={1} vectorEffect="non-scaling-stroke" style={{ '--i': 1 } as React.CSSProperties} />
+        <path d={s.glyph} transform="translate(50 50) scale(1.6)" pathLength={1} vectorEffect="non-scaling-stroke" style={{ '--i': 2 } as React.CSSProperties} />
+      </g>
+      <text fontSize="8.2" letterSpacing="2.4" fill={c} fontFamily="var(--sans)"><textPath href={`#r${uid}`}>{s.text}</textPath></text>
     </svg>
   )
   return draw === 'scroll' ? <DrawIn className={styles.wrap}>{svg}</DrawIn> : svg

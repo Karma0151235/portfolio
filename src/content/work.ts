@@ -14,7 +14,7 @@ export const work: Story[] = [
     flow: { category: 'Finance', outcome: 'Award-winning' },
     vertical: 'Finance',
     status: 'award',
-    logo: ['ambank'],
+    logo: ['ambank', 'microsoft'],
     media: { video: 'ABiwPSwpz3g', repo: GH + 'Hacklab2.0' },
     architecture: {
       caption: 'FinIntel, as built',
@@ -65,7 +65,7 @@ export const work: Story[] = [
     flow: { category: 'Public sector', outcome: 'Prototype' },
     vertical: 'Public sector', publicGood: true,
     status: 'prototype',
-    logo: ['nvidia', 'gigabyte', 'alphv'],
+    logo: ['nvidia', 'gigabyte', 'seal-health'],
     media: { repo: GH + 'Hackermen_GIGABYTExNvidia_Hackathon' },
     architecture: {
       caption: 'Aegis, as built',
@@ -129,7 +129,7 @@ export const work: Story[] = [
     flow: { category: 'Public sector', outcome: 'Live & shipped' },
     vertical: 'Public sector', publicGood: true,
     status: 'live',
-    logo: ['alibaba'],
+    logo: ['alibaba', 'seal-works'],
     media: { live: 'https://terang4u.vercel.app', repo: GH + 'terang-alibaba', repoPrivate: true },
     architecture: {
       caption: 'Terang, as built',
@@ -190,7 +190,7 @@ export const work: Story[] = [
     flow: { category: 'Retail ops', outcome: 'Live & shipped' },
     vertical: 'Consumer & retail',
     status: 'live',
-    logo: ['shopee'],
+    logo: ['shopee', 'openai'],
     media: { live: 'https://minto-iota.vercel.app', repo: GH + 'minto_HACKERMEN', repoPrivate: true },
     architecture: {
       caption: 'Minto, as built',
@@ -246,7 +246,7 @@ export const work: Story[] = [
     flow: { category: 'Education', outcome: 'Live & shipped' },
     vertical: 'Education', publicGood: true,
     status: 'playable',
-    logo: ['ilmu'],
+    logo: ['ilmu', 'seal-education'],
     media: {
       live: 'https://maustudyspm.vercel.app/',
       video: '5dh3dlTItR8',
