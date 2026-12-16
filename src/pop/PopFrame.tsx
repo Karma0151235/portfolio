@@ -17,8 +17,7 @@ export function PopFrame() {
       const a = (e.target as Element).closest?.('a[data-pop]') as HTMLAnchorElement | null
       if (!a || a.target || a.origin !== location.origin) return
       e.preventDefault()
-      const { rect, radius } = shapeOf(a)
-      popTo(router.push, a.pathname + a.search + a.hash, rect, radius)
+      popTo(router.push, a.pathname + a.search + a.hash, shapeOf(a))
     }
     // capture: runs before Next's Link, which then sees the click handled and stands aside (its onClick, e.g. the note, still runs)
     document.addEventListener('click', click, true)

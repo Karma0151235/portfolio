@@ -11,7 +11,7 @@ import { sound } from '@/ui/sound'
 import { CONTEXT_WALLS, columns, outlineShape, ROOMS, roomBBox, roomCenter, W, type Room, type RoomId } from './plan'
 import type { Sky } from './sky'
 import { useRoomFlight } from './useRoomFlight'
-import { BACK_SHRINK_MS, popTo, takeBack } from '@/pop/pop'
+import { BACK_SHRINK_MS, popTo, roomShapes, takeBack } from '@/pop/pop'
 import { archedWalls } from './arches'
 import { FIGURE_H, Walker, figureMesh, setPose } from './figures'
 import { VisitorLabel } from './VisitorLabel'
@@ -303,6 +303,23 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     // going in: a slow settle over the room before its page lifts off the floor
     const HOVER_MS = 420
 
+    /** a room's outline on screen, from the pose the camera takes over it (kept for the pop-up in and out of it) */
+    const outlineOnScreen = (L: Live): [number, number][] => {
+      const v = new Vector3()
+      return outlineShape(L.r).getSpacedPoints(72).slice(0, -1).map((p) => {
+        v.set(p.x, L.r.h * L.g.scale.y, -p.y); pivot.localToWorld(v); v.project(cam)
+        return [((v.x + 1) / 2) * el.clientWidth, ((1 - v.y) / 2) * el.clientHeight]
+      })
+    }
+    const keepShapes = () => {
+      const saved = { ...view }, rot = pivot.rotation.y
+      for (const L of live) {
+        Object.assign(view, framed(L)); pivot.rotation.y = view.rot
+        placeCam(); pivot.updateMatrixWorld()
+        roomShapes.set(L.r.href, outlineOnScreen(L))
+      }
+      Object.assign(view, saved); pivot.rotation.y = rot; placeCam(); pivot.updateMatrixWorld()
+    }
     const enter = (id: RoomId) => {
       const L = live.find((x) => x.r.id === id)!
       if (!flight.start(id)) return false
@@ -315,12 +332,13 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       later(() => { ctxSp.t = 0 }, 30)
       L.hov.t = 0.35
       // the camera settles over the room, then its page opens straight out of the room's floor (a pop-up, see pop.ts)
-      void tween(framed(L), HOVER_MS, inOut).then((done) => { if (done) popTo(router.push, L.r.href, floorBox(L), 3, 1000) })
+      void tween(framed(L), HOVER_MS, inOut).then((done) => { if (done) popTo(router.push, L.r.href, { poly: outlineOnScreen(L) }, 760) })
       return true
     }
     bindEnter(enter)
     // every room is fetched ahead, so entering one never waits on the network
     later(() => ROOMS.forEach((r) => router.prefetch(r.href)), 600)
+    later(keepShapes, 900)
 
     // intro, or climbing out of the room we came from
     const flown = () => flight.room.current !== null

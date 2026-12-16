@@ -90,7 +90,7 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
         <div className={styles.links}>
           <Link href="/contact" className={styles.cta} onClick={(e) => go('contact')(e)}>Get in touch <span aria-hidden="true">→</span></Link>
           <TourLink />
-          <Link href="/drawings" className={styles.set}><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1v6M2.4 4.6 5 7.2l2.6-2.6M1.5 9h7" /></svg>Portfolio PDF</Link>
+          <Link href="/drawings" className={styles.set} data-pop><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1v6M2.4 4.6 5 7.2l2.6-2.6M1.5 9h7" /></svg>Portfolio PDF</Link>
         </div>
       </div>
       {verger.length > 0 && (

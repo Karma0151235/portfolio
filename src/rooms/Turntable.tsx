@@ -39,7 +39,7 @@ export function Turntable({ items, filters, fallback, name, layout = 'ring' }: {
     if (!r) { router.push(items[i].href); return }
     const w = r.width * (layout === 'row' ? 0.2 : 0.16), h = r.height * 0.62, top = r.top + r.height * 0.16
     const cx = r.left + r.width * (layout === 'row' ? 0.5 + (i - (items.length - 1) / 2) * 0.27 : 0.5)
-    popTo(router.push, items[i].href, insetsOf({ top, bottom: top + h, left: cx - w / 2, right: cx + w / 2 }), 4)
+    popTo(router.push, items[i].href, { rect: insetsOf({ top, bottom: top + h, left: cx - w / 2, right: cx + w / 2 }), radius: 4 })
   }
   const labels = useRef<HTMLDivElement>(null)
   const scene = useRef<Scene | null>(null)
@@ -58,7 +58,8 @@ export function Turntable({ items, filters, fallback, name, layout = 'ring' }: {
         pillars: items.map((it) => ({ title: it.title, color: it.color, logos: it.logos, date: it.date })),
         onFront: (i, dir) => setCap((c) => (c.i === i ? c : { i, dir, n: c.n + 1, prev: c.i })),
         onHover: () => {},
-        onOpen: (i) => { sound.note(i, 'open'); openAt(i) },
+        // a pillar only comes forward; Read the story (or Enter) is the way in
+        onOpen: () => {},
       })
       scene.current.arrive()
     })
@@ -113,7 +114,7 @@ export function Turntable({ items, filters, fallback, name, layout = 'ring' }: {
           <Caption key={`f${cap.n}`} it={items[cap.i]} i={cap.i} dir={cap.dir} />
         </div>
         <NoteLink href={items[cap.i].href} note={cap.i} className={styles.open}>Read the story <span aria-hidden="true">→</span></NoteLink>
-        <p className={styles.hint} aria-hidden="true">{layout === 'row' ? 'Click a pillar to choose it, again to open' : 'Drag to turn · click a pillar to bring it forward'}</p>
+        <p className={styles.hint} aria-hidden="true">{layout === 'row' ? 'Click a pillar to choose it' : 'Drag to turn · click a pillar to bring it forward'}</p>
       </div>
 
       <ol className={styles.index}>
