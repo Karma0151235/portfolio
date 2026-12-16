@@ -148,7 +148,7 @@ export const experience: Story[] = [
       },
       {
         heading: 'From proofs to a pipeline, and a way to scale it.',
-        body: 'The PoCs earned Group C-level buy-in and supported a ==USD 10M+ enterprise pipeline== to drive firm valuation. I then standardised the firm\'s operating model for enterprise scale: commercial positioning, resource allocation and executive onboarding.',
+        body: 'The PoCs earned Group C-level buy-in and supported a ==USD 10M+ enterprise pipeline==. I then standardised the firm\'s operating model for enterprise scale: commercial positioning, resource allocation and executive onboarding.',
         figure: {
           builder: 'bridge',
           params: { towers: 12, spans: 11 },
