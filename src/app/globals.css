@@ -9,8 +9,11 @@
   --line: rgba(31, 63, 191, .14);
   --ease-ui: cubic-bezier(.23, 1, .32, 1);
   --ease-page: cubic-bezier(.77, 0, .175, 1);
-  --sans: var(--font-sans), Inter, system-ui, sans-serif;
-  --mono: var(--font-mono), 'JetBrains Mono', ui-monospace, monospace;
+  --sans: var(--font-sans), system-ui, sans-serif;
+  /* headings: a Bodoni-style serif in the consulting house manner (McKinsey's Bower), pinned to a small optical size (opsz 9) so hairlines stay sturdy at display sizes */
+  --serif: var(--font-serif), Georgia, serif;
+  /* labels, sheet numbers and callouts: the same grotesk in spaced capitals (the name is historical) */
+  --mono: var(--font-sans), system-ui, sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -36,6 +39,7 @@ button { font: inherit; color: inherit; }
 .skip:focus { top: 12px; }
 
 .mono { font-family: var(--mono); }
+.eyebrow, .tag { font-variant-numeric: tabular-nums; }
 .eyebrow { font: 11px/1.4 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--ink); }
 .red { color: var(--red); }
 

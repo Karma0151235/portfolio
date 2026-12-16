@@ -1,13 +1,14 @@
 import { site } from '@/content/site'
 import type { Metadata } from 'next'
-import { Inter, JetBrains_Mono } from 'next/font/google'
+import { Bodoni_Moda, Hanken_Grotesk } from 'next/font/google'
 import { Ambient } from '@/ui/Ambient'
 import { CommandPalette } from '@/ui/CommandPalette'
 import { Recorder } from '@/visits/Recorder'
 import './globals.css'
 
-const sans = Inter({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--font-sans' })
-const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400'], variable: '--font-mono' })
+// headings in a high-contrast serif, in the spirit of the consulting house style (McKinsey's Bower); everything else in Hanken Grotesk
+const sans = Hanken_Grotesk({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--font-sans' })
+const serif = Bodoni_Moda({ subsets: ['latin'], axes: ['opsz'], variable: '--font-serif' })
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body>
         <a href="#main" className="skip">Skip to content</a>
         {children}
