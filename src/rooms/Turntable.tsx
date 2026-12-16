@@ -80,7 +80,8 @@ export function Turntable({ items, filters, fallback, name, layout = 'ring' }: {
     return () => window.removeEventListener('resize', measure)
   }, [filter])
 
-  const pick = (k: number) => { setFilter(k); scene.current?.select(filters[k].ids) }
+  // a second press on the chosen chip lets it go, back to all
+  const pick = (k: number) => { const n = k === filter && k !== 0 ? 0 : k; setFilter(n); scene.current?.select(filters[n].ids) }
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight') { e.preventDefault(); scene.current?.step(1) }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); scene.current?.step(-1) }
