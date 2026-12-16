@@ -1,5 +1,3 @@
-import { Shape, Vector2 } from 'three'
-
 export type RoomId = 'contact' | 'experience' | 'projects' | 'education' | 'treasury' | 'repository' | 'songschool' | 'tracingfloor'
 export type Room = {
   id: RoomId; label: string; index: string; href: string; h: number
@@ -37,38 +35,6 @@ export function columns(): [number, number][] {
   for (let x = 11; x < 50; x += 5) out.push([x, 22], [x, 54])
   for (let y = 10; y < 70; y += 6) if (y < 22 || y > 54) out.push([50, y], [62, y])
   return out
-}
-
-/** plan coords → shape coords (shape y becomes −z once rotated flat) */
-export const W = (x: number, y: number) => new Vector2(x - 50, -(y - 38))
-
-export function outlineShape(r: Pick<Room, 'rect' | 'oct' | 'apse'>, inset = 0): Shape {
-  const s = new Shape()
-  if (r.oct) {
-    const [cx, cy, R] = r.oct
-    for (let i = 0; i < 8; i++) {
-      const a = (i * Math.PI) / 4 + Math.PI / 8, p = W(cx + Math.cos(a) * (R - inset), cy + Math.sin(a) * (R - inset))
-      if (i) s.lineTo(p.x, p.y); else s.moveTo(p.x, p.y)
-    }
-    s.closePath(); return s
-  }
-  const [a, b, w, h] = r.rect!
-  let q = W(a + inset, b + inset); s.moveTo(q.x, q.y)
-  if (r.apse) {
-    q = W(a + w, b + inset); s.lineTo(q.x, q.y)
-    const c = W(a + w, b + h / 2); s.absarc(c.x, c.y, h / 2 - inset, Math.PI / 2, -Math.PI / 2, true)
-  } else {
-    q = W(a + w - inset, b + inset); s.lineTo(q.x, q.y)
-    q = W(a + w - inset, b + h - inset); s.lineTo(q.x, q.y)
-  }
-  q = W(a + inset, b + h - inset); s.lineTo(q.x, q.y)
-  s.closePath(); return s
-}
-
-export function roomCenter(r: Room): Vector2 {
-  if (r.oct) return W(r.oct[0], r.oct[1])
-  const [a, b, w, h] = r.rect!
-  return W(a + w / 2 + (r.apse ? h / 4 : 0), b + h / 2)
 }
 
 export function roomBBox(r: Room): [number, number, number, number] {

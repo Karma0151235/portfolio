@@ -21,7 +21,7 @@ export const roomShapes = new Map<string, [number, number][]>()
 export const landed = () => { arrived.forEach((f) => f()); arrived = [] }
 /** the plan asks whether it was reached by a pop-back (it then skips its own paper and climbs out as the page lands) */
 export const takeBack = () => { const b = back; back = false; return b }
-export const BACK_SHRINK_MS = 360
+export const BACK_SHRINK_MS = 280
 
 /** insets of a rectangle from each viewport edge: top, right, bottom, left */
 export const insetsOf = (r: { top: number; left: number; right: number; bottom: number }) =>
@@ -106,7 +106,8 @@ export function popBack(push: Push, href: string, { toPlan = false, ms = 460 } =
   const o = opened.get(location.pathname)
   const shape: Shape = (toPlan && roomOnPlan(location.pathname)) || (o?.shape ?? { rect: [innerHeight * 0.22, innerWidth * 0.3, innerHeight * 0.22, innerWidth * 0.3], radius: 12 })
   // the opening, mirrored; the page lets go in the last few frames, already in its place
-  const frames = boxFrames(shape, innerWidth, innerHeight, 28, true).map((f, i, all) => ({ ...f, opacity: i < all.length - 4 ? 1 : 1 - (i - (all.length - 4)) / 3 }))
+  // the page dissolves into the room over the second half, so it is never seen sitting still in its place
+  const frames = boxFrames(shape, innerWidth, innerHeight, 28, true).map((f, i, all) => { const x = i / (all.length - 1); return { ...f, opacity: x < 0.45 ? 1 : Math.max(0, 1 - (x - 0.45) / 0.5) } })
   back = toPlan
   // returning to the page it was opened from: put that page back where it was scrolled, so the shape is there to land in
   const y = o && path(href) === o.from ? o.y : null

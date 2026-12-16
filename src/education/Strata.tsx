@@ -1,10 +1,9 @@
 'use client'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { FIELDS, education } from '@/content/education'
-import { LOGOS } from '@/logos'
+import type { LogoDef } from '@/logos'
 import tt from '@/rooms/turntable.module.css'
 import { subscribeNever, webGLServerSnapshot, webGLSnapshot } from '@/sketch/hasWebGL'
-import { Logo } from '@/ui/Logo'
 import { sound } from '@/ui/sound'
 import { useReducedMotion } from '@/ui/useReducedMotion'
 import type { Strata as Scene } from './strataScene'
@@ -22,8 +21,9 @@ const CHIPS: Chip[] = [
  * Education as layers, one per school, as thick as the time spent there, earliest at the bottom. A chip pushes its
  * layers out a little (Degree: all three degrees; Computer Science: the degree and 42); a layer, or its name in the
  * card, slides it out like a drawer and opens it in the card. Without WebGL, the plain sections stand in.
+ * The crests arrive from the server (path data for the canvas, drawn marks for the card), so no logo library ships here.
  */
-export function Strata({ fallback }: { fallback: React.ReactNode }) {
+export function Strata({ fallback, logos, marks }: { fallback: React.ReactNode; logos: LogoDef[][]; marks: React.ReactNode[][] }) {
   const gl = useSyncExternalStore(subscribeNever, webGLSnapshot, webGLServerSnapshot)
   const reduced = useReducedMotion()
   const host = useRef<HTMLDivElement>(null)
@@ -45,13 +45,13 @@ export function Strata({ fallback }: { fallback: React.ReactNode }) {
       if (gone || !host.current) return
       scene.current = createStrata({
         host: host.current, reduced,
-        layers: education.map((e) => ({ color: FIELDS[e.field], thickness: e.thickness, logos: (e.logo ?? []).map((id) => LOGOS[id]) })),
+        layers: education.map((e, i) => ({ color: FIELDS[e.field], thickness: e.thickness, logos: logos[i] })),
         onPick: (i) => show(i),
       })
       scene.current.arrive()
     })
     return () => { gone = true; scene.current?.dispose(); scene.current = null }
-  }, [gl, reduced])
+  }, [gl, reduced, logos])
 
   const bar = useRef<HTMLDivElement>(null)
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null)
@@ -95,7 +95,7 @@ export function Strata({ fallback }: { fallback: React.ReactNode }) {
               <p className={styles.cred}>{e.credential}</p>
               <div className={`eyebrow ${styles.when}`}>{e.dates}</div>
               <ul className={styles.points}>{e.points.map((p) => <li key={p}>{p}</li>)}</ul>
-              {!!e.logo?.length && <div className={styles.marks}>{e.logo.map((l) => <Logo key={l} id={l} strokeWidth={0.7} />)}</div>}
+              {!!marks[open]?.length && <div className={styles.marks}>{marks[open]}</div>}
               <button type="button" className={styles.close} onClick={() => show(open)}>Close <span aria-hidden="true">↑</span></button>
             </div>
           ) : (

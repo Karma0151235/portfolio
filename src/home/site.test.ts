@@ -1,5 +1,6 @@
 import { siteCircle, siteReach } from './site'
-import { CONTEXT_WALLS, ROOMS, outlineShape } from './plan'
+import { CONTEXT_WALLS, ROOMS } from './plan'
+import { outlineShape } from './planShapes'
 import { BELFRY_AT } from './belfry'
 
 describe('the sun study ring', () => {

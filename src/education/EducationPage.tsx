@@ -1,6 +1,7 @@
 import { education } from '@/content'
 import type { Outcome } from '@/content/types'
 import { Logo } from '@/ui/Logo'
+import { LOGOS } from '@/logos'
 import { Outcomes } from '@/ui/Outcomes'
 import s from '@/story/story.module.css'
 import styles from './education.module.css'
@@ -23,7 +24,10 @@ export function EducationPage() {
         <p className={s.org}>Computer science, theology and statistics</p>
       </header>
 
-      <Strata fallback={<>
+      <Strata
+        logos={education.map((e) => (e.logo ?? []).map((id) => LOGOS[id]))}
+        marks={education.map((e) => (e.logo ?? []).map((l) => <Logo key={l} id={l} strokeWidth={0.7} />))}
+        fallback={<>
         {education.map((e, i) => (
           <section key={e.id} data-school={e.id} className={`${s.row} ${styles.row}`} aria-labelledby={`edu-${e.id}`}>
             <div className={s.copy}>

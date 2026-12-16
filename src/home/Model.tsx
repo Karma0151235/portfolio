@@ -8,7 +8,8 @@ import {
 } from 'three'
 import { INK } from '@/styles/tokens'
 import { sound } from '@/ui/sound'
-import { CONTEXT_WALLS, columns, outlineShape, ROOMS, roomBBox, roomCenter, W, type Room, type RoomId } from './plan'
+import { CONTEXT_WALLS, columns, ROOMS, roomBBox, type Room, type RoomId } from './plan'
+import { outlineShape, roomCenter, W } from './planShapes'
 import type { Sky } from './sky'
 import { useRoomFlight } from './useRoomFlight'
 import { BACK_SHRINK_MS, popTo, roomShapes, takeBack } from '@/pop/pop'
@@ -527,10 +528,12 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       }
       renderer.render(scene, cam)
     }
-    loop()
-    onReady?.()
+    // shaders compile in parallel where the browser can, so the first frame doesn't stall the page
+    let running = true
+    renderer.compileAsync(scene, cam).catch(() => {}).then(() => { if (!running) return; loop(); onReady?.() })
 
     return () => {
+      running = false
       cancelAnimationFrame(raf); cancelAnimationFrame(tweenRaf); timers.forEach(clearTimeout); ro.disconnect()
       el.removeEventListener('pointerdown', onDown); el.removeEventListener('pointermove', onMove)
       el.removeEventListener('pointerup', onUp); el.removeEventListener('pointercancel', onUp); el.removeEventListener('pointerleave', onLeave)

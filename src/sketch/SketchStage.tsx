@@ -41,6 +41,7 @@ export function SketchStage({ children }: { children: React.ReactNode }) {
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = PCFSoftShadowMap
     let raf = 0
+    const compiled = new WeakMap<FigureHandle, boolean>()
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
       if (document.hidden) return
@@ -56,6 +57,9 @@ export function SketchStage({ children }: { children: React.ReactNode }) {
         let sl = r.left, st = r.top, sr = r.right, sb = r.bottom
         if (f.clip) { const c = f.clip.getBoundingClientRect(); sl = Math.max(sl, c.left); st = Math.max(st, c.top); sr = Math.min(sr, c.right); sb = Math.min(sb, c.bottom) }
         if (sr - sl < 1 || sb - st < 1) continue
+        // each drawing's shaders compile in parallel the first time it comes into view; it draws once they're ready
+        if (!compiled.has(f)) { compiled.set(f, false); renderer.compileAsync(f.scene, f.cam).catch(() => {}).then(() => compiled.set(f, true)) }
+        if (!compiled.get(f)) continue
         const tr = f.track ? f.track.getBoundingClientRect() : r
         const p = f.reduced ? 1 : computeProgress(tr.top, tr.height, H)
         const a = r.width / r.height, fr = f.frustum * Math.max(1, 1.15 / a) // portrait boxes: zoom out so the drawing keeps its width

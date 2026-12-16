@@ -191,9 +191,12 @@ export default function Turntable({ reduced, labels, onFail }: { reduced: boolea
       cam.lookAt(0, 10, -5) // aimed above the deck, so the lid has room to open in frame
       renderer.render(scene, cam)
     }
-    loop()
+    // shaders compile in parallel where the browser can, so the first frame doesn't stall the page
+    let live = true
+    renderer.compileAsync(scene, cam).catch(() => {}).then(() => { if (live) loop() })
 
     return () => {
+      live = false
       cancelAnimationFrame(raf); ro.disconnect(); offNote(); offHymn()
       el.removeEventListener('pointerdown', onDown); el.removeEventListener('pointermove', onMove)
       el.removeEventListener('pointerup', onUp); el.removeEventListener('pointercancel', onUp)
