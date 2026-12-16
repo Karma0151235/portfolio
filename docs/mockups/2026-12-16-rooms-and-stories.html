@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drafts: arriving in a room, reading a story, details</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #FAFAF7; --ink: #1F3FBF; --text: #0E1A33; --mute: #4A5570; --red: #B4361C; --floor: #EDF0F8;
+  --line: rgba(31, 63, 191, .14); --ease-ui: cubic-bezier(.23, 1, .32, 1); --ease-page: cubic-bezier(.77, 0, .175, 1);
+  --sans: Inter, system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+  interpolate-size: allow-keywords;
+}
+* { box-sizing: border-box; margin: 0; padding: 0 }
+body { background: var(--paper); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 56px 28px 0; }
+.eyebrow { font: 11px/1.4 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--ink); }
+h1 { font: 500 44px/1.05 var(--sans); letter-spacing: -.04em; margin-top: 12px; }
+h2 { font: 500 30px/1.1 var(--sans); letter-spacing: -.03em; margin-top: 10px; }
+h3 { font: 500 19px/1.25 var(--sans); letter-spacing: -.02em; }
+p { font: 300 16px/1.55 var(--sans); color: var(--mute); max-width: 680px; }
+p + p { margin-top: 10px }
+.intro p { margin-top: 14px }
+section.part { margin-top: 88px; padding-top: 28px; border-top: 1px solid var(--line); }
+.opt { margin-top: 44px; }
+.opt-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.opt-head .eyebrow b { color: var(--red); font-weight: 500 }
+.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 16px; }
+.notes div p { font-size: 14px; margin-top: 4px }
+@media (max-width: 760px) { .notes { grid-template-columns: 1fr } h1 { font-size: 34px } }
+.stage { position: relative; margin-top: 18px; background: #fff; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.stage svg { display: block; width: 100%; height: auto; }
+.btn { font: 11.5px var(--mono); color: var(--ink); background: #fff; border: 1px solid rgba(31,63,191,.35); border-radius: 6px; padding: 7px 11px; cursor: pointer; transition: scale 150ms ease-out, background-color .2s var(--ease-ui); }
+.btn:hover { background: rgba(31,63,191,.05) }
+.btn:active { scale: .97 }
+.pick { display: inline-block; margin-left: 8px; padding: 2px 6px 1px; border: 1px solid var(--red); border-radius: 4px; color: var(--red); font: 9.5px/1.4 var(--mono); letter-spacing: .06em; }
+
+/* ink conventions shared by every drawing */
+.ink { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round }
+.ink.thin { stroke-width: .8; opacity: .55 }
+.ink.dash { stroke-dasharray: 4 4; opacity: .5 }
+.redl { fill: none; stroke: var(--red); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round }
+.t-mono { font: 10px var(--mono); letter-spacing: .05em; fill: var(--ink) }
+.t-name { font: 500 15px var(--sans); letter-spacing: -.02em; fill: var(--text) }
+.t-num { font: 500 20px var(--sans); letter-spacing: -.03em; fill: var(--red) }
+.t-small { font: 9px var(--mono); letter-spacing: .05em; fill: var(--red) }
+
+/* A1: pen from the door */
+.a1-bays { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); padding: 9.5% 6% 16% 6%; pointer-events: none }
+.a1-bay { padding: 18px 20px; opacity: 0; transform: scale(.97); transition: opacity .45s var(--ease-ui), transform .45s var(--ease-ui) }
+.a1-bay.on { opacity: 1; transform: none }
+.a1-bay .eyebrow { font-size: 10px }
+.a1-bay h3 { margin-top: 10px }
+.a1-bay .org { font: 300 13px/1.4 var(--sans); color: var(--mute); margin-top: 4px }
+.a1-bay .n { font: 500 30px var(--sans); letter-spacing: -.04em; color: var(--red); margin-top: 26px }
+.a1-bay .n small { display: block; font: 9.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; margin-top: 4px }
+
+/* A2: chevet */
+.chapel { cursor: pointer; outline: none }
+.chapel .shape { fill: #fff; stroke: var(--ink); stroke-width: 1.4; transition: fill .25s var(--ease-ui), stroke-width .25s var(--ease-ui) }
+.chapel:hover .shape, .chapel:focus-visible .shape, .chapel.on .shape { fill: rgba(31,63,191,.07); stroke-width: 2.2 }
+.chapel .lift { transition: transform .35s var(--ease-ui) }
+.chapel:hover .lift, .chapel.on .lift { transform: translate(var(--dx), var(--dy)) }
+.pop { opacity: 0; transform: scale(.97); transform-box: fill-box; transform-origin: center; transition: opacity .4s var(--ease-ui), transform .4s var(--ease-ui) }
+.pop.in { opacity: 1; transform: none }
+.crossing { position: absolute; left: 50%; top: 72%; width: 300px; transform: translate(-50%, -50%); text-align: center; pointer-events: none; overflow: hidden; height: 120px }
+.crossing .slide { position: absolute; inset: 0; transition: transform .35s var(--ease-ui), opacity .35s var(--ease-ui) }
+.crossing h3 { font-size: 22px; margin-top: 8px }
+.crossing .org { font: 300 13px/1.4 var(--sans); color: var(--mute); margin-top: 4px }
+.crossing .n { font: 500 22px var(--sans); color: var(--red); letter-spacing: -.03em; margin-top: 8px }
+.you { fill: var(--ink) }
+.ring { fill: none; stroke: var(--ink); opacity: .4; transform-box: fill-box; transform-origin: center; animation: ring 2.4s var(--ease-ui) infinite }
+@keyframes ring { from { transform: scale(.6); opacity: .5 } to { transform: scale(2.4); opacity: 0 } }
+
+/* A3: site plan */
+.bld { cursor: pointer }
+.bld rect.card { fill: #fff; stroke: var(--ink); stroke-width: 1.4 }
+.bld, .path-g { transition: opacity .3s var(--ease-ui) }
+.path { fill: none; stroke: var(--ink); stroke-width: 1.1; opacity: .35; transition: opacity .3s var(--ease-ui), stroke-width .3s var(--ease-ui) }
+.path.hot { opacity: 1; stroke-width: 1.8 }
+.plabel { font: 9.5px var(--mono); letter-spacing: .05em; fill: var(--ink); cursor: pointer }
+.plabel-bg { fill: #fff }
+.dim .bld:not(.hot) { opacity: .25 }
+.dim .path-g:not(.hot) { opacity: .15 }
+
+/* B: story frames, scrolled inside the stage */
+.scroller { height: 540px; overflow-y: auto; overscroll-behavior: contain; position: relative; scroll-behavior: smooth }
+.split { display: grid; grid-template-columns: 1fr 1.25fr; }
+.steps .step { min-height: 470px; padding: 40px 30px; display: flex; flex-direction: column; justify-content: center }
+.steps .step:last-child { min-height: 540px }
+.step .k { font: 500 13px var(--mono); color: var(--ink) }
+.step h3 { margin-top: 10px; font-size: 22px }
+.step p { font-size: 15px; margin-top: 10px }
+.step p b { color: var(--text); font-weight: 500 }
+.sticky { position: sticky; top: 0; height: 540px; border-left: 1px solid var(--line); background: #fff }
+.stepper { position: absolute; left: 22px; top: 18px; display: flex; gap: 14px; align-items: center; z-index: 2 }
+.stepper span { font: 11px var(--mono); color: var(--mute); position: relative; padding: 4px 2px; transition: color .25s }
+.stepper span.on { color: var(--ink) }
+.stepper i { position: absolute; left: 0; bottom: -2px; height: 1.5px; background: var(--ink); transition: transform .35s var(--ease-ui), width .35s var(--ease-ui) }
+.big { position: absolute; right: 24px; top: 10px; height: 64px; width: 48px; overflow: hidden; z-index: 2 }
+.big b { position: absolute; inset: 0; font: 500 56px/64px var(--sans); letter-spacing: -.05em; color: var(--ink); text-align: right; transition: transform .4s var(--ease-ui), opacity .4s var(--ease-ui) }
+.mv { transition: transform .8s var(--ease-page), opacity .5s var(--ease-ui) }
+.draw { transition: stroke-dashoffset .9s var(--ease-ui), opacity .4s var(--ease-ui) }
+@media (max-width: 760px) { .split { grid-template-columns: 1fr } .sticky { position: sticky; height: 300px; order: -1; border-left: 0; border-bottom: 1px solid var(--line) } }
+
+/* B2: one sheet, the camera moves */
+.sheet-wrap { position: sticky; top: 0; height: 540px; margin-bottom: -540px; background: #fff; z-index: 0 }
+.sheet-wrap svg { width: 100%; height: 100% }
+.cards { position: relative; z-index: 1; pointer-events: none }
+.cards .card { height: 540px; display: flex; align-items: flex-end; padding: 22px }
+.cards .card > div { pointer-events: auto; width: min(360px, 100%); background: rgba(255,255,255,.94); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; backdrop-filter: blur(6px) }
+.cards .card p { font-size: 14px; margin-top: 6px }
+.bubble { cursor: pointer }
+.bubble circle.b { fill: #fff; stroke: var(--ink); stroke-width: 2 }
+.bubble:hover circle.b { fill: #F5F7FD }
+
+/* C: details */
+.row { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line) }
+.row > div { padding: 22px 22px 26px; border-right: 1px solid var(--line) }
+.row > div:last-child { border-right: 0 }
+.row .v { font: 500 44px/1 var(--sans); letter-spacing: -.045em; color: var(--red); font-variant-numeric: tabular-nums }
+.row .c { font: 10px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--red); margin-top: 8px; opacity: .85 }
+.pair { display: flex; gap: 28px; padding: 28px; align-items: center; flex-wrap: wrap }
+.pair .col { display: flex; flex-direction: column; gap: 8px; align-items: flex-start }
+.bay-demo { width: 220px; height: 120px; border: 1px dashed rgba(31,63,191,.4); background: var(--paper); border-radius: 2px; padding: 14px; font: 500 15px var(--sans); cursor: pointer; user-select: none }
+.bay-demo.old:active { transform: scale(.985) }
+.bay-demo.new { transition: scale 150ms ease-out, background-color .2s var(--ease-ui) }
+.bay-demo.new:hover { background: #F3F5FC }
+.bay-demo.new:active { scale: .97 }
+
+footer.tb { margin-top: 120px; border-top: 1px solid var(--line); background: #fff }
+.tb-inner { max-width: 1040px; margin: 0 auto; padding: 0 28px }
+.tb-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; border-left: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink) }
+.tb-grid > div { padding: 12px 14px; border-right: 1px solid rgba(31,63,191,.35); border-top: 1px solid rgba(31,63,191,.35) }
+.tb-grid > div:nth-child(4n) { border-right: 0 }
+.tb-grid .k { font: 9px var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--mute) }
+.tb-grid .v { font: 13px var(--mono); color: var(--ink); margin-top: 4px }
+.tb-grid a { color: var(--ink); text-decoration: none }
+.tb-grid a:hover { text-decoration: underline }
+.tb-grid .name { font: 500 22px var(--sans); letter-spacing: -.03em; color: var(--text) }
+@media (max-width: 760px) { .tb-grid { grid-template-columns: 1fr 1fr } .tb-grid > div:nth-child(2n) { border-right: 0 } }
+
+/* paper grain, off by default */
+.grain { position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: 0; transition: opacity .3s; mix-blend-mode: multiply }
+body.grainy .grain { opacity: .07 }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .001ms !important; animation: none !important } }
+
+/* D: the hello. Apple's sheet curve for anything that arrives; a spring-like overshoot only on the check */
+:root { --ease-sheet: cubic-bezier(.32, .72, 0, 1); --ease-snap: cubic-bezier(.34, 1.4, .64, 1) }
+.hello-veil { position: fixed; inset: 0; z-index: 80; background: rgba(14, 26, 51, .16); backdrop-filter: blur(7px) saturate(1.1); -webkit-backdrop-filter: blur(7px); opacity: 0; transition: opacity .32s var(--ease-sheet); display: grid; place-items: center; padding: 20px }
+.hello-veil.in { opacity: 1 }
+.hello { width: min(460px, 100%); background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 1px 2px rgba(14,26,51,.04), 0 24px 60px -20px rgba(14,26,51,.25); opacity: 0; transform: scale(.97) translateY(8px); transition: opacity .42s var(--ease-sheet), transform .42s var(--ease-sheet); overflow: hidden }
+.hello-veil.in .hello { opacity: 1; transform: none }
+.hello-top { display: flex; align-items: center; gap: 12px; padding: 16px 18px 0 }
+.hello-back { width: 28px; height: 28px; border: 0; background: none; border-radius: 8px; color: var(--ink); cursor: pointer; transition: opacity .2s, scale 150ms ease-out, background-color .2s; font: 15px var(--mono) }
+.hello-back:hover { background: rgba(31,63,191,.06) } .hello-back:active { scale: .97 }
+.hello-back[disabled] { opacity: 0; pointer-events: none }
+.hello-prog { flex: 1; display: flex; gap: 6px }
+.hello-prog svg { flex: 1; height: 6px; overflow: visible }
+.hello-prog .base { stroke: rgba(31,63,191,.14); stroke-width: 3; stroke-linecap: round }
+.hello-prog .fill { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset .55s var(--ease-sheet) }
+.hello-skip { font: 11px var(--mono); color: var(--mute); background: none; border: 0; cursor: pointer; padding: 6px 4px; letter-spacing: .03em }
+.hello-skip:hover { color: var(--ink) }
+.hello-body { position: relative; height: auto; transition: height .42s var(--ease-sheet); overflow: hidden }
+.hello-step { padding: 22px 26px 26px; transition: transform .42s var(--ease-sheet), opacity .3s var(--ease-sheet) }
+.hello-step.away { position: absolute; inset: 0 0 auto 0 }
+.hello-step h3 { font: 500 24px/1.15 var(--sans); letter-spacing: -.03em; margin-top: 8px }
+.hello-step .sub { font: 300 14px/1.5 var(--sans); color: var(--mute); margin-top: 6px }
+.field { position: relative; margin-top: 22px }
+.field input { width: 100%; font: 400 19px var(--sans); letter-spacing: -.01em; color: var(--text); border: 0; outline: 0; padding: 8px 0 10px; border-bottom: 1px solid rgba(31,63,191,.25); background: linear-gradient(var(--ink), var(--ink)) left bottom / 0% 1.5px no-repeat; transition: background-size .45s var(--ease-sheet) }
+.field input:focus { background-size: 100% 1.5px }
+.field.bad input { background-image: linear-gradient(var(--red), var(--red)); background-size: 100% 1.5px }
+.field.bad input { color: var(--red) }
+.field .err { font: 11px var(--mono); color: var(--red); height: 0; overflow: hidden; transition: height .25s var(--ease-sheet); margin-top: 6px }
+.field.bad .err { height: auto }
+@keyframes shake { 0% { translate: 0 } 17% { translate: -10px } 33% { translate: 10px } 50% { translate: -6px } 67% { translate: 6px } 83% { translate: -3px } 100% { translate: 0 } }
+.shake { animation: shake 360ms ease-out }
+.go { margin-top: 22px; width: 100%; height: 46px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font: 500 15px var(--sans); letter-spacing: -.01em; cursor: pointer; transition: scale 150ms ease-out, opacity .25s, background-color .2s }
+.go:active { scale: .97 }
+.go[disabled] { opacity: .28; cursor: default }
+.go[disabled]:active { scale: 1 }
+.opts { list-style: none; margin-top: 18px; display: grid; gap: 8px }
+.opt-btn { position: relative; width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 13px 14px; border: 1px solid rgba(31,63,191,.2); border-radius: 12px; background: #fff; font: 400 15px var(--sans); color: var(--text); cursor: pointer; transition: scale 150ms ease-out, border-color .2s, background-color .2s }
+.opt-btn:hover { border-color: rgba(31,63,191,.45); background: #FAFBFE }
+.opt-btn:active { scale: .97 }
+.opt-btn .key { font: 10.5px var(--mono); color: var(--mute); width: 16px }
+.opt-btn .tick { margin-left: auto; width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(31,63,191,.25); display: grid; place-items: center; transition: background-color .25s var(--ease-sheet), border-color .25s }
+.opt-btn .tick path { stroke: #fff; stroke-width: 2; fill: none; stroke-dasharray: 14; stroke-dashoffset: 14; transition: stroke-dashoffset .3s var(--ease-sheet) .05s }
+.opt-btn.on { border-color: var(--ink); background: rgba(31,63,191,.05) }
+.opt-btn.on .tick { background: var(--ink); border-color: var(--ink); animation: pop .35s var(--ease-snap) }
+.opt-btn.on .tick path { stroke-dashoffset: 0 }
+@keyframes pop { from { scale: .6 } to { scale: 1 } }
+.other { height: 0; overflow: hidden; transition: height .38s var(--ease-sheet) }
+.other.open { height: auto }
+.other .field { margin: 6px 2px 4px }
+.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; transition: grid-template-columns .42s var(--ease-sheet) }
+.ways.email { grid-template-columns: 1fr 0fr; column-gap: 0 } .ways.phone { grid-template-columns: 0fr 1fr; column-gap: 0 }
+.ways { transition: grid-template-columns .42s var(--ease-sheet), column-gap .42s var(--ease-sheet) }
+.way { min-width: 0; overflow: hidden; border: 1px solid rgba(31,63,191,.2); border-radius: 12px; background: #fff; transition: border-color .2s, opacity .25s, scale 150ms ease-out }
+.ways.email .way.p, .ways.phone .way.e { opacity: 0; border-color: transparent; pointer-events: none }
+.way button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 14px; border: 0; background: none; font: 400 15px var(--sans); color: var(--text); cursor: pointer; white-space: nowrap }
+.way:active { scale: .97 }
+.ways.email .way.e, .ways.phone .way.p { border-color: var(--ink) }
+.way .field { margin: 0 14px 12px; height: 0; overflow: hidden; transition: height .38s var(--ease-sheet) .08s }
+.ways.email .way.e .field, .ways.phone .way.p .field { height: auto; overflow: visible }
+.quiet { margin-top: 14px; font: 12px var(--mono); color: var(--mute); background: none; border: 0; cursor: pointer; padding: 4px 0 }
+.quiet:hover { color: var(--ink) }
+.private { display: flex; gap: 8px; margin-top: 16px; font: 11px/1.5 var(--mono); color: var(--mute) }
+.done { text-align: center; padding-top: 34px }
+.done svg { width: 120px; height: 120px; overflow: visible }
+.done .tag-l { font: 11px var(--mono); fill: var(--ink) }
+@media (max-width: 520px) { .hello-veil { place-items: end center; padding: 0 } .hello { border-radius: 16px 16px 0 0 } .hello-veil .hello { transform: translateY(24px) } .hello-veil.in .hello { transform: none } }
+</style>
+</head>
+<body>
+<svg class="grain" aria-hidden="true"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>
+
+<div class="wrap intro">
+  <div class="eyebrow">Drafts for review · 16 Dec 2026</div>
+  <h1>Arriving in a room, reading a story, and the details</h1>
+  <p>Each option below is a working demo with real entries from the site. Hover, click and scroll inside the white frames, and use replay to watch an arrival again. My pick in each part is marked. Nothing here is on the live site yet.</p>
+</div>
+
+<!-- ============ PART A ============ -->
+<section class="part wrap">
+  <div class="eyebrow">Part A</div>
+  <h2>Arriving in a room</h2>
+  <p>A room today is a row of bays you read left to right. These options change what you see when the camera lands, and how you choose where to go next.</p>
+
+  <!-- A1 -->
+  <div class="opt" id="a1">
+    <div class="opt-head"><div class="eyebrow">A1 · <b>Pen from the door</b> · Experience</div><button class="btn" data-replay="a1">replay</button></div>
+    <div class="stage">
+      <svg viewBox="0 0 900 400" aria-hidden="true">
+        <g id="a1-walls"></g>
+        <text class="t-mono" x="450" y="378" text-anchor="middle" opacity=".7">you came in here</text>
+        <path class="ink" d="M440 352 L450 362 L460 352" opacity=".6"/>
+      </svg>
+      <div class="a1-bays">
+        <div class="a1-bay"><div class="eyebrow">01 · Jan – Apr 2025</div><h3>Digital Transformation</h3><div class="org">Junzo Sdn. Bhd.</div><div class="n">95%<small>platform adoption</small></div></div>
+        <div class="a1-bay"><div class="eyebrow">02 · Apr – Aug 2026</div><h3>Strategic Transformation</h3><div class="org">AmBank Group · Enterprise PMO</div><div class="n">~60%<small>faster phase-gate compliance</small></div></div>
+        <div class="a1-bay"><div class="eyebrow">03 · Oct – Dec 2026</div><h3>AI Forward Deployed Engineer</h3><div class="org">Axium Industries Group</div><div class="n">USD 10M+<small>enterprise pipeline</small></div></div>
+      </div>
+    </div>
+    <div class="notes">
+      <div><div class="eyebrow">What happens</div><p>The walls draw out from the door you came through, the bay lines follow, and each bay settles in once its walls are up.</p></div>
+      <div><div class="eyebrow">Fit</div><p>It continues the camera's descent and uses the same pen as the story sketches. Cheap to build on the current bay plan.</p></div>
+      <div><div class="eyebrow">The catch</div><p>It's still a row you read left to right. It improves the arrival and leaves the layout alone.</p></div>
+    </div>
+  </div>
+
+  <!-- A2 -->
+  <div class="opt" id="a2">
+    <div class="opt-head"><div class="eyebrow">A2 · <b>Chapels round an apse</b> · Projects<span class="pick">MY PICK</span></div><button class="btn" data-replay="a2">replay</button></div>
+    <div class="stage">
+      <svg viewBox="0 0 900 470" id="a2-svg"></svg>
+      <div class="crossing"><div class="slide" id="a2-panel"></div></div>
+    </div>
+    <div class="notes">
+      <div><div class="eyebrow">What happens</div><p>You land at the crossing. The ambulatory draws round you and the chapels open one by one, each one a project. Hover a chapel and it leans in, and the crossing tells you what's in it.</p></div>
+      <div><div class="eyebrow">Fit</div><p>A chevet is the east end of a real cathedral, so it belongs in the building. Every chapel is the same distance from where you stand, so nothing reads as first or last.</p></div>
+      <div><div class="eyebrow">The catch</div><p>It works best with 3 to 7 entries. Experience has 3 (a small apse), Projects 6. On a phone it becomes a half-circle you swipe round.</p></div>
+    </div>
+  </div>
+
+  <!-- A3 -->
+  <div class="opt" id="a3">
+    <div class="opt-head"><div class="eyebrow">A3 · <b>A site plan, laid out by meaning</b> · Projects</div><button class="btn" data-replay="a3">replay</button></div>
+    <div class="stage">
+      <svg viewBox="0 0 900 480" id="a3-svg"></svg>
+    </div>
+    <div class="notes">
+      <div><div class="eyebrow">What happens</div><p>The survey grid draws first, then each project goes up as a building, placed by who it serves. Footpaths join projects that share a thread. Hover a building to light its paths, or a path to light its buildings.</p></div>
+      <div><div class="eyebrow">Fit</div><p>It's the most non-linear option. A recruiter can follow "AI copilots" or "every figure sourced" across projects, which tells them something the list never could.</p></div>
+      <div><div class="eyebrow">The catch</div><p>The threads and placements need your judgement; the ones here are my guesses from the ledes. It suits Projects and the Repository more than the 3 jobs.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PART B ============ -->
+<section class="part wrap">
+  <div class="eyebrow">Part B</div>
+  <h2>Reading a story</h2>
+  <p>Today each step has its own drawing and you scroll past them in turn. Both options keep the 1 · 2 · 3 shape without naming it. Scroll inside the frames.</p>
+
+  <!-- B1 -->
+  <div class="opt" id="b1">
+    <div class="opt-head"><div class="eyebrow">B1 · <b>One drawing, revised</b> · AmBank<span class="pick">MY PICK</span></div></div>
+    <div class="stage">
+      <div class="scroller" id="b1-scroll">
+        <div class="split">
+          <div class="steps">
+            <div class="step" data-step="1"><div class="k">1</div><h3>Fifty initiatives a year</h3><p>The Enterprise PMO oversees <b>~50 initiatives a year</b>, headlined by <b>10+ flagships above RM100M</b> in CapEx each. Every one runs through the same operating model.</p></div>
+            <div class="step" data-step="2"><div class="k">2</div><h3>Ninety documents per project</h3><p>The model asked for <b>90+ artefacts per project</b>, and the <b>65+ delivery teams</b> each filled them in their own way. Architects mark a change like this with a revision cloud, so the problems are clouded in red.</p></div>
+            <div class="step" data-step="3"><div class="k">3</div><h3>One spine</h3><p>I cut the set to <b>50 artefacts on one spine</b>, with an XL gate for anything over RM5M CapEx, RM1M OpEx or 75% risk. The Group CFTO signed it off. The red clouds stay on the drawing, closed with a revision mark.</p></div>
+            <div class="step" data-step="4"><div class="k">→</div><h3>What it changed</h3><p>Phase-gate compliance got faster, by about <b>60%</b> on my estimate.</p></div>
+          </div>
+          <div class="sticky">
+            <div class="stepper" id="b1-stepper"><span>1</span><span>2</span><span>3</span><i></i></div>
+            <div class="big" id="b1-big"><b>1</b></div>
+            <svg viewBox="0 0 560 540" id="b1-svg"></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <div><div class="eyebrow">What happens</div><p>The drawing stays put while the text scrolls. Step 2 marks it up in red, and step 3 moves the same pieces into their new places, so you watch one situation get fixed.</p></div>
+      <div><div class="eyebrow">Fit</div><p>Revision clouds and revision marks are how architects show what changed. Nothing is overwritten, which keeps your rule from the first round.</p></div>
+      <div><div class="eyebrow">The catch</div><p>Each story needs one drawing designed to change, where today it has three separate ones. That's more design work per page.</p></div>
+    </div>
+  </div>
+
+  <!-- B2 -->
+  <div class="opt" id="b2">
+    <div class="opt-head"><div class="eyebrow">B2 · <b>One sheet, the camera moves</b> · Junzo</div></div>
+    <div class="stage">
+      <div class="scroller" id="b2-scroll">
+        <div class="sheet-wrap"><svg id="b2-svg" preserveAspectRatio="xMidYMid meet"></svg></div>
+        <div class="cards">
+          <div class="card"><div><div class="eyebrow">The whole sheet</div><p>The story on one drawing sheet. Scroll to walk through it, or click a detail bubble to go straight there.</p></div></div>
+          <div class="card"><div><div class="k eyebrow">Detail 1</div><h3 style="margin-top:6px">Every team, its own paperwork</h3><p>50+ executives and consultants, with HR handled differently by every team.</p></div></div>
+          <div class="card"><div><div class="k eyebrow">Detail 2</div><h3 style="margin-top:6px">One sprint, one step</h3><p>The move to one HRMS ran in Agile sprints. Each team crossed one short, reversible step at a time.</p></div></div>
+          <div class="card"><div><div class="k eyebrow">Detail 3</div><h3 style="margin-top:6px">Everyone inside</h3><p>95% platform adoption, and 90% less time on manual processing.</p></div></div>
+          <div class="card"><div><div class="eyebrow">Back to the sheet</div><p>The camera pulls out and the outcome sits in the title block.</p></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <div><div class="eyebrow">What happens</div><p>You see the whole story on one sheet first. Scrolling moves the camera into each detail bubble in turn, then back out. The bubbles also work as links.</p></div>
+      <div><div class="eyebrow">Fit</div><p>Detail callouts are how a drawing set points from the whole to a part. It pairs with the drawing set you already publish.</p></div>
+      <div><div class="eyebrow">The catch</div><p>Camera moves on scroll can feel like a slideshow if overdone. It also needs bespoke layout per story.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PART C ============ -->
+<section class="part wrap">
+  <div class="eyebrow">Part C</div>
+  <h2>Details</h2>
+  <p>From your two lists, the ones that suit a drawing set. I left out the mouse spotlight and magnetic buttons, since cursor tricks don't belong on a drawing.</p>
+
+  <div class="opt" id="c1">
+    <div class="opt-head"><div class="eyebrow">C1 · <b>Outcome numbers count up</b> as they draw in</div><button class="btn" data-replay="c1">replay</button></div>
+    <div class="stage">
+      <div class="row" id="c1-row">
+        <div><div class="v" data-to="95" data-suffix="%">0%</div><div class="c">platform adoption</div></div>
+        <div><div class="v" data-to="90" data-prefix="−" data-suffix="%">0%</div><div class="c">manual processing time</div></div>
+        <div><div class="v" data-to="50" data-suffix="+">0</div><div class="c">executives and consultants migrated</div></div>
+      </div>
+    </div>
+    <div class="notes"><div><p>Counts with an ease-out curve so it lands softly. Words like "CFTO" or "Live" just draw in.</p></div></div>
+  </div>
+
+  <div class="opt" id="c2">
+    <div class="opt-head"><div class="eyebrow">C2 · <b>Press feedback</b> · bays and buttons</div></div>
+    <div class="stage">
+      <div class="pair">
+        <div class="col"><div class="eyebrow">Now</div><div class="bay-demo old">Hold me down</div></div>
+        <div class="col"><div class="eyebrow">Proposed</div><div class="bay-demo new">Hold me down</div></div>
+      </div>
+    </div>
+    <div class="notes"><div><p>Press to 0.97 over 150ms with ease-out, on the scale property so it never fights a hover transform. Applied to every bay, button and link card.</p></div></div>
+  </div>
+
+  <div class="opt" id="c3">
+    <div class="opt-head"><div class="eyebrow">C3 · <b>Paper grain</b></div><button class="btn" id="grain-btn">grain: off</button></div>
+    <div class="notes"><div><p>A faint paper texture over the whole page, at 7%. Turn it on and scroll this page to judge it. I'd keep it off the home model, where it would muddy the hairlines.</p></div></div>
+  </div>
+
+  <div class="opt" id="c4">
+    <div class="opt-head"><div class="eyebrow">C4 · <b>A footer that's a title block</b> · see the bottom of this page</div></div>
+    <div class="notes">
+      <div><p>Every drawing sheet ends in a title block: project, drawn by, scale, sheet number. The footer becomes one, with the building's west front drawn above it in engraving hatch, and the links sit in its cells.</p></div>
+      <div><p>On each room the sheet number changes (A-01 Experience, A-02 Projects), so the footer quietly tells you where you are in the set.</p></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ PART D ============ -->
+<section class="part wrap" id="d">
+  <div class="eyebrow">Part D</div>
+  <h2>A short hello</h2>
+  <p>Three questions, one at a time: a name, who they are, and how you can reach them. Every step can be skipped, and the whole thing takes about ten seconds.</p>
+  <div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="hello-open">open the hello</button><button class="btn" id="hello-mobile">see it as a phone sheet</button></div>
+  <div class="notes">
+    <div><div class="eyebrow">When it appears</div><p>Not on landing, where it would block the plan and the headline. I'd show it the first time someone comes back out of a room: they've seen something they liked, and the question feels earned.</p></div>
+    <div><div class="eyebrow">What it gives you</div><p>Their visit gets a name and a role, so the bell's push to your phone can say "Aisha, recruiter, looked at AmBank". On their own screen, their figure on the plan carries their name. Other visitors never see it.</p></div>
+    <div><div class="eyebrow">Motion</div><p>The card arrives on Apple's sheet curve, from 0.97. Steps slide in from the direction you're going, the height follows the content, a bad email shakes, and choices tick with a small overshoot.</p></div>
+  </div>
+</section>
+
+<section class="part wrap" id="e">
+  <div class="eyebrow">Part E</div>
+  <h2>Search</h2>
+  <p>The site already has two ways to search: ⌘K jumps to a page, and the verger answers a question in words from the site and cites where it found them. A third box would compete with both. I'd merge them into one field. Typing "AmBank" shows matching pages at once, the way Google's suggestions do. Pressing enter on a question like "has he shipped anything with LLMs?" gets the verger's answer, with links to the sources.</p>
+  <p>On the plan it stays where the verger sits now. In rooms it opens from a small search mark in the top bar, or with ⌘K or "/". I'd make it smarter by searching synonyms and numbers too, so "gen AI", "agents" or "RM100M" find the right story.</p>
+</section>
+
+<footer class="tb">
+  <div class="tb-inner">
+    <svg viewBox="0 0 1000 180" style="display:block;width:100%;height:auto" aria-hidden="true" id="elev"></svg>
+    <div class="tb-grid">
+      <div><div class="k">Project</div><div class="v name">Stephen Tee</div><div class="v" style="color:var(--mute)">From the business case to the build.</div></div>
+      <div><div class="k">Sheet</div><div class="v">A-02 · Projects</div></div>
+      <div><div class="k">Scale</div><div class="v">1:500</div></div>
+      <div><div class="k">Drawn</div><div class="v">ST · Kuala Lumpur</div></div>
+      <div><div class="k">Contact</div><div class="v"><a href="#">email</a> · <a href="#">LinkedIn</a> · <a href="#">GitHub</a></div></div>
+      <div><div class="k">Issue</div><div class="v"><a href="#">résumé (PDF)</a></div></div>
+      <div><div class="k">Set</div><div class="v"><a href="#">drawing set ↓</a></div></div>
+      <div><div class="k">Revision</div><div class="v">R12 · 16.12.26</div></div>
+    </div>
+    <div style="height:28px"></div>
+  </div>
+</footer>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg'
+const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n }
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms))
+/** draw a path with the pen: from nothing to whole over ms */
+function pen(p, ms, delay = 0) {
+  const L = p.getTotalLength()
+  p.style.transition = 'none'; p.style.strokeDasharray = `${L} ${L}`; p.style.strokeDashoffset = L
+  p.getBoundingClientRect()
+  p.style.transition = `stroke-dashoffset ${reduced ? 1 : ms}ms cubic-bezier(.45,.05,.25,1) ${reduced ? 0 : delay}ms`
+  p.style.strokeDashoffset = 0
+}
+const easeOut = (t) => 1 - Math.pow(1 - t, 4)
+const replays = {}
+document.querySelectorAll('[data-replay]').forEach((b) => b.addEventListener('click', () => replays[b.dataset.replay]()))
+/** play each demo the first time it scrolls into view */
+function onView(node, fn) {
+  const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); fn() } }, { threshold: .4 })
+  io.observe(node)
+}
+
+/* ---------- A1: pen from the door ---------- */
+{
+  const g = document.getElementById('a1-walls')
+  const L = 40, R = 860, T = 30, B = 340, D0 = 430, D1 = 470
+  const half = (inset, left) => {
+    const l = L + inset, r = R - inset, t = T + inset, b = B - inset
+    return left ? `M${D0} ${b} L${l} ${b} L${l} ${t} L450 ${t}` : `M${D1} ${b} L${r} ${b} L${r} ${t} L450 ${t}`
+  }
+  const walls = [half(0, 1), half(0, 0), half(10, 1), half(10, 0)].map((d) => el('path', { d, class: 'ink' }, g))
+  const xs = [L + 10 + (R - L - 20) / 3, L + 10 + 2 * (R - L - 20) / 3]
+  const divs = xs.map((x) => el('path', { d: `M${x} ${B - 10} L${x} ${T + 10}`, class: 'ink dash' }, g))
+  const cols = xs.flatMap((x) => [el('rect', { x: x - 7, y: T + 3, width: 14, height: 14, fill: '#fff', class: 'ink' }, g), el('rect', { x: x - 7, y: B - 17, width: 14, height: 14, fill: '#fff', class: 'ink' }, g)])
+  const dim = el('path', { d: `M${L} ${B + 22} L${R} ${B + 22} M${L} ${B + 16} L${L} ${B + 28} M${R} ${B + 16} L${R} ${B + 28}`, class: 'ink thin' }, g)
+  const bays = [...document.querySelectorAll('.a1-bay')]
+  replays.a1 = async () => {
+    bays.forEach((b) => b.classList.remove('on')); cols.forEach((c) => { c.style.opacity = 0 })
+    walls.forEach((w) => pen(w, 900)); pen(dim, 700, 300)
+    divs.forEach((d) => { d.style.opacity = 0 })
+    await wait(650)
+    divs.forEach((d, i) => { d.style.transition = 'opacity .4s'; d.style.opacity = .5 })
+    cols.forEach((c, i) => { c.style.transition = `opacity .3s ${i * 40}ms`; c.style.opacity = 1 })
+    // nearest the door first: the middle bay, then its neighbours
+    for (const i of [1, 0, 2]) { bays[i].classList.add('on'); await wait(110) }
+  }
+  onView(document.getElementById('a1'), replays.a1)
+}
+
+/* ---------- A2: chapels round an apse ---------- */
+{
+  const svg = document.getElementById('a2-svg'), panel = document.getElementById('a2-panel')
+  const P = [
+    { t: 'FinIntel', o: 'Multi-agent market intelligence', n: '60%', c: 'manual analysis automated' },
+    { t: 'Aegis', o: 'AI copilot for 999 ambulance dispatch', n: '1 min', c: 'the golden minute' },
+    { t: 'Terang', o: 'Public-works transparency portal', n: '100%', c: 'figures cited to a source' },
+    { t: 'Minto', o: 'Decision copilot for retail operations', n: '1 brief', c: 'approval-ready, per question' },
+    { t: 'MauStudy', o: 'SPM revision game', n: 'Tested', c: 'by a real SPM student' },
+    { t: 'MST Onboarding', o: 'First five minutes at MST Golf Arena', n: 'Top 3', c: 'and both Sponsors\' Choice awards' },
+  ]
+  const cx = 450, cy = 440, R1 = 178, R2 = 244, RC = 300, rc = 48
+  const arc = (r) => `M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}`
+  const gArc = el('g', {}, svg)
+  // the ambulatory: two walls drawn from both ends towards the top
+  const halfArc = (r, left) => left ? `M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx} ${cy - r}` : `M${cx + r} ${cy} A${r} ${r} 0 0 0 ${cx} ${cy - r}`
+  const ambul = [R1, R1 + 8, R2, R2 + 8].flatMap((r) => [el('path', { d: halfArc(r, 1), class: 'ink' }, gArc), el('path', { d: halfArc(r, 0), class: 'ink' }, gArc)])
+  const base = el('path', { d: `M${cx - R2 - 60} ${cy} L${cx - R1} ${cy} M${cx + R1} ${cy} L${cx + R2 + 60} ${cy}`, class: 'ink' }, gArc)
+  // columns between the chapels
+  const N = P.length, angle = (i) => Math.PI - (Math.PI * (i + 0.5)) / N
+  const colsG = el('g', {}, svg)
+  for (let i = 0; i <= N; i++) { const a = Math.PI - (Math.PI * i) / N; el('circle', { cx: cx + Math.cos(a) * (R1 + 4), cy: cy - Math.sin(a) * (R1 + 4), r: 4.5, fill: '#fff', class: 'ink pop' }, colsG) }
+  const chapels = P.map((p, i) => {
+    const a = angle(i), ux = Math.cos(a), uy = -Math.sin(a)
+    const mx = cx + ux * RC, my = cy + uy * RC
+    const g = el('g', { class: 'chapel pop', tabindex: 0, role: 'button', 'aria-label': p.t }, svg)
+    g.style.setProperty('--dx', `${ux * 8}px`); g.style.setProperty('--dy', `${uy * 8}px`)
+    const lift = el('g', { class: 'lift' }, g)
+    // a small apse, open towards the crossing
+    const px = -uy, py = ux, w = rc
+    const a0x = cx + ux * (R2 + 8) + px * w, a0y = cy + uy * (R2 + 8) + py * w
+    const a1x = cx + ux * (R2 + 8) - px * w, a1y = cy + uy * (R2 + 8) - py * w
+    el('path', { class: 'shape', d: `M${a0x} ${a0y} L${a0x + ux * 30} ${a0y + uy * 30} A${w} ${w} 0 0 0 ${a1x + ux * 30} ${a1y + uy * 30} L${a1x} ${a1y}` }, lift)
+    const tx = cx + ux * (RC + 18), ty = cy + uy * (RC + 18)
+    const label = el('text', { x: tx, y: ty - 2, 'text-anchor': 'middle', class: 't-mono' }, lift); label.textContent = String(i + 1).padStart(2, '0')
+    const nm = el('text', { x: tx, y: ty + 13, 'text-anchor': 'middle', class: 't-mono', style: 'font-size:9px;fill:var(--text)' }, lift); nm.textContent = p.t.toUpperCase().replace(' ONBOARDING', '')
+    const show = () => select(i)
+    g.addEventListener('pointerenter', show); g.addEventListener('focus', show); g.addEventListener('click', show)
+    return g
+  })
+  el('circle', { cx, cy: cy - 30, r: 5, class: 'you pop' }, svg)
+  el('circle', { cx, cy: cy - 30, r: 5, class: 'ring' }, svg)
+  const youT = el('text', { x: cx, y: cy - 8, 'text-anchor': 'middle', class: 't-mono pop' }, svg); youT.textContent = 'YOU ARE HERE'
+  let cur = -1, panelRef = panel
+  const fill = (i) => i < 0
+    ? `<div class="eyebrow">02 · Projects</div><h3>Six chapels</h3><div class="org">Hover one to look inside</div>`
+    : `<div class="eyebrow">Chapel ${String(i + 1).padStart(2, '0')}</div><h3>${P[i].t}</h3><div class="org">${P[i].o}</div><div class="n">${P[i].n} <span class="t-small" style="font:9.5px var(--mono);letter-spacing:.05em;text-transform:uppercase">${P[i].c}</span></div>`
+  function select(i) {
+    if (i === cur) return
+    const dir = i > cur ? 1 : -1 // slide in from the side you moved towards
+    chapels.forEach((c, k) => c.classList.toggle('on', k === i))
+    const old = panelRef, nu = old.cloneNode(false); nu.innerHTML = fill(i)
+    nu.style.transform = `translateX(${dir * 40}px)`; nu.style.opacity = 0
+    old.parentNode.appendChild(nu); nu.getBoundingClientRect()
+    nu.style.transform = 'none'; nu.style.opacity = 1
+    old.style.transform = `translateX(${-dir * 40}px)`; old.style.opacity = 0
+    setTimeout(() => old.remove(), 360)
+    panelRef = nu; cur = i
+  }
+  panel.innerHTML = fill(-1)
+  const pops = [...svg.querySelectorAll('.pop')]
+  replays.a2 = async () => {
+    pops.forEach((p) => p.classList.remove('in')); chapels.forEach((c) => c.classList.remove('on'))
+    ambul.forEach((a) => pen(a, 900)); pen(base, 600)
+    svg.querySelectorAll('.you, .t-mono.pop').forEach((n) => n.classList.add('in'))
+    await wait(500)
+    colsG.querySelectorAll('.pop').forEach((c, i) => setTimeout(() => c.classList.add('in'), reduced ? 0 : i * 30))
+    // the chapels open in a sweep, left to right round the apse
+    for (const c of chapels) { c.classList.add('in'); await wait(70) }
+  }
+  onView(document.getElementById('a2'), replays.a2)
+}
+
+/* ---------- A3: a site plan, laid out by meaning ---------- */
+{
+  const svg = document.getElementById('a3-svg')
+  const grid = el('g', {}, svg), paths = el('g', {}, svg), blds = el('g', {}, svg)
+  const gridLines = []
+  for (let x = 50; x < 900; x += 50) gridLines.push(el('path', { d: `M${x} 20 L${x} 420`, stroke: '#1F3FBF', 'stroke-width': .5, opacity: .12, fill: 'none' }, grid))
+  for (let y = 20; y <= 420; y += 50) gridLines.push(el('path', { d: `M50 ${y} L850 ${y}`, stroke: '#1F3FBF', 'stroke-width': .5, opacity: .12, fill: 'none' }, grid))
+  const axis = el('path', { d: 'M90 452 L810 452 M90 446 L90 458 M810 446 L810 458', class: 'ink thin' }, svg)
+  const ax1 = el('text', { x: 90, y: 474, class: 't-mono' }, svg); ax1.textContent = '← SERVES A COMPANY'
+  const ax2 = el('text', { x: 810, y: 474, 'text-anchor': 'end', class: 't-mono' }, svg); ax2.textContent = 'SERVES THE PUBLIC →'
+  const B = {
+    finintel: { t: 'FinIntel', n: '60%', x: 80, y: 50 },
+    minto: { t: 'Minto', n: '1 brief', x: 230, y: 250 },
+    mst: { t: 'MST Onboarding', n: 'Top 3', x: 380, y: 340 },
+    aegis: { t: 'Aegis', n: '1 min', x: 470, y: 60 },
+    maustudy: { t: 'MauStudy', n: 'Tested', x: 690, y: 330 },
+    terang: { t: 'Terang', n: '100%', x: 690, y: 160 },
+  }
+  const W = 128, H = 62
+  const threads = [
+    { name: 'AI COPILOTS', ids: ['finintel', 'minto', 'aegis'], at: 1 },
+    { name: 'EVERY FIGURE SOURCED', ids: ['finintel', 'minto', 'terang'], at: 0 },
+    { name: 'FOR THE PUBLIC GOOD', ids: ['aegis', 'terang', 'maustudy'], at: 1 },
+    { name: 'FIRST-TIME USERS', ids: ['mst', 'maustudy'], at: 0 },
+  ]
+  const ctr = (id) => [B[id].x + W / 2, B[id].y + H / 2]
+  const tEls = threads.map((th, ti) => {
+    const g = el('g', { class: 'path-g' }, paths)
+    const segs = []
+    for (let k = 0; k < th.ids.length - 1; k++) {
+      const [x0, y0] = ctr(th.ids[k]), [x1, y1] = ctr(th.ids[k + 1]), off = (ti - 1.5) * 6
+      // footpaths run along the grid: across, then up or down
+      segs.push(el('path', { class: 'path', d: `M${x0} ${y0 + off} L${(x0 + x1) / 2 + off} ${y0 + off} L${(x0 + x1) / 2 + off} ${y1 + off} L${x1} ${y1 + off}` }, g))
+    }
+    const [x0, y0] = ctr(th.ids[th.at]), [x1, y1] = ctr(th.ids[th.at + 1]), off = (ti - 1.5) * 6
+    const lx = (x0 + x1) / 2 + off, ly = (y0 + y1) / 2
+    const lw = th.name.length * 6.1 + 12
+    const lg = el('g', {}, g)
+    el('rect', { class: 'plabel-bg', x: lx - lw / 2, y: ly - 9, width: lw, height: 16, rx: 3 }, lg)
+    const tx = el('text', { class: 'plabel', x: lx, y: ly + 3, 'text-anchor': 'middle' }, lg); tx.textContent = th.name
+    lg.addEventListener('pointerenter', () => light({ thread: ti })); lg.addEventListener('pointerleave', () => light(null))
+    return { g, segs, lg }
+  })
+  const bEls = Object.entries(B).map(([id, b]) => {
+    const g = el('g', { class: 'bld' }, blds)
+    const inner = el('g', { class: 'pop' }, g)
+    el('rect', { class: 'card', x: b.x, y: b.y, width: W, height: H }, inner)
+    el('rect', { x: b.x + 5, y: b.y + 5, width: W - 10, height: H - 10, class: 'ink thin', fill: 'none' }, inner)
+    const t = el('text', { x: b.x + 14, y: b.y + 28, class: 't-name', style: 'font-size:13.5px' }, inner); t.textContent = b.t
+    const n = el('text', { x: b.x + 14, y: b.y + 48, class: 't-small', style: 'font-size:11px' }, inner); n.textContent = b.n
+    g.addEventListener('pointerenter', () => light({ id })); g.addEventListener('pointerleave', () => light(null))
+    return { id, g, inner }
+  })
+  function light(on) {
+    svg.classList.toggle('dim', !!on)
+    const hotThreads = !on ? [] : on.thread !== undefined ? [on.thread] : threads.map((t, i) => t.ids.includes(on.id) ? i : -1).filter((i) => i >= 0)
+    const hotIds = new Set(hotThreads.flatMap((i) => threads[i].ids)); if (on?.id) hotIds.add(on.id)
+    tEls.forEach((t, i) => { const h = hotThreads.includes(i); t.g.classList.toggle('hot', h); t.segs.forEach((s) => s.classList.toggle('hot', h)) })
+    bEls.forEach((b) => b.g.classList.toggle('hot', hotIds.has(b.id)))
+  }
+  replays.a3 = async () => {
+    bEls.forEach((b) => b.inner.classList.remove('in')); tEls.forEach((t) => { t.lg.style.opacity = 0 })
+    gridLines.forEach((l, i) => pen(l, 700, i * 12)); pen(axis, 600, 200)
+    tEls.forEach((t) => t.segs.forEach((s) => { s.style.opacity = 0 }))
+    await wait(500)
+    // buildings go up in order of the axis, company side first
+    for (const b of [...bEls].sort((p, q) => B[p.id].x - B[q.id].x)) { b.inner.classList.add('in'); await wait(90) }
+    await wait(150)
+    tEls.forEach((t, i) => t.segs.forEach((s) => { s.style.opacity = ''; pen(s, 700, i * 120) }))
+    await wait(700)
+    tEls.forEach((t, i) => { t.lg.style.transition = `opacity .4s ${i * 80}ms`; t.lg.style.opacity = 1 })
+  }
+  onView(document.getElementById('a3'), replays.a3)
+}
+
+/* ---------- B1: one drawing, revised ---------- */
+{
+  const svg = document.getElementById('b1-svg'), scroller = document.getElementById('b1-scroll')
+  const stepper = document.getElementById('b1-stepper'), big = document.getElementById('b1-big')
+  // fifty initiatives, scattered; three flagships among them
+  const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647 })()
+  const blocks = []
+  const SPINE = 300
+  for (let i = 0; i < 24; i++) {
+    const flag = i % 8 === 0, s = flag ? 26 : 12
+    const x = 60 + rnd() * 420, y = 110 + rnd() * 330
+    const g = el('g', { class: 'mv' }, svg)
+    const r = el('rect', { x: -s / 2, y: -s / 2, width: s, height: s, fill: '#fff', class: 'ink', 'stroke-width': flag ? 1.6 : 1.1 }, g)
+    // its paperwork: a little pile that only shows once the problem is marked up
+    const pile = el('g', { class: 'mv', opacity: 0 }, g)
+    for (let k = 0; k < (flag ? 5 : 3); k++) el('path', { d: `M${-s / 2 + 1} ${-s / 2 - 4 - k * 3} l${s - 2 + (k % 2) * 3} ${-(k % 2)}`, class: 'ink thin' }, pile)
+    const row = Math.floor(i / 2), side = i % 2 ? 1 : -1
+    blocks.push({ g, pile, flag, at: [x, y], to: [SPINE + side * (26 + (flag ? 10 : 0)), 120 + row * 31] })
+  }
+  const place = (b, [x, y]) => { b.g.style.transform = `translate(${x}px, ${y}px)` }
+  blocks.forEach((b) => place(b, b.at))
+  const flagLbl = el('g', { class: 'mv' }, svg)
+  const f0 = blocks.find((b) => b.flag)
+  el('path', { d: `M${f0.at[0] + 14} ${f0.at[1] - 14} L${f0.at[0] + 50} ${f0.at[1] - 50} L${f0.at[0] + 120} ${f0.at[1] - 50}`, class: 'ink thin' }, flagLbl)
+  const fl1 = el('text', { x: f0.at[0] + 54, y: f0.at[1] - 56, class: 't-num', style: 'font-size:16px' }, flagLbl); fl1.textContent = '10+ flagships'
+  const fl2 = el('text', { x: f0.at[0] + 54, y: f0.at[1] - 40, class: 't-small' }, flagLbl); fl2.textContent = '>RM100M CAPEX EACH'
+  const count = el('text', { x: 40, y: 500, class: 't-mono' }, svg); count.textContent = '~50 INITIATIVES A YEAR'
+  // step 2: revision clouds
+  const cloud = (x, y, w, h) => {
+    let d = `M${x} ${y}`, n = Math.round(w / 18)
+    for (let i = 0; i < n; i++) d += ` a9 9 0 0 1 ${w / n} 0`
+    n = Math.round(h / 18); for (let i = 0; i < n; i++) d += ` a9 9 0 0 1 0 ${h / n}`
+    n = Math.round(w / 18); for (let i = 0; i < n; i++) d += ` a9 9 0 0 1 ${-w / n} 0`
+    n = Math.round(h / 18); for (let i = 0; i < n; i++) d += ` a9 9 0 0 1 0 ${-h / n}`
+    return d
+  }
+  const clouds = [[50, 100, 200, 150], [300, 260, 200, 190]].map(([x, y, w, h]) => el('path', { d: cloud(x, y, w, h), class: 'redl draw', opacity: 0 }, svg))
+  const c2 = el('g', { class: 'mv', opacity: 0 }, svg)
+  const t1 = el('text', { x: 60, y: 92, class: 't-num', style: 'font-size:16px' }, c2); t1.textContent = '90+ artefacts'
+  const t1b = el('text', { x: 172, y: 92, class: 't-small' }, c2); t1b.textContent = 'PER PROJECT'
+  const t2 = el('text', { x: 310, y: 470, class: 't-num', style: 'font-size:16px' }, c2); t2.textContent = '65+ teams'
+  const t2b = el('text', { x: 395, y: 470, class: 't-small' }, c2); t2b.textContent = 'EACH THEIR OWN WAY'
+  const deltas = [[250, 100], [500, 260]].map(([x, y]) => { const g = el('g', { class: 'mv', opacity: 0 }, svg); el('path', { d: `M${x} ${y - 9} l9 15 l-18 0 z`, class: 'redl', fill: '#fff' }, g); const t = el('text', { x, y: y + 3, 'text-anchor': 'middle', class: 't-small', style: 'font-size:8px' }, g); t.textContent = '1'; return g })
+  // step 3: one spine, gates
+  const spine = el('path', { d: `M${SPINE} 92 L${SPINE} 500`, class: 'ink draw', 'stroke-width': 2.4 }, svg)
+  const gates = [180, 300, 420].map((y) => el('path', { d: `M${SPINE - 60} ${y} L${SPINE + 60} ${y}`, class: 'ink draw', 'stroke-dasharray': '2 0' }, svg))
+  const s3 = el('g', { class: 'mv', opacity: 0 }, svg)
+  const s3a = el('text', { x: SPINE + 76, y: 140, class: 't-num', style: 'font-size:16px' }, s3); s3a.textContent = '50 artefacts'
+  const s3b = el('text', { x: SPINE + 76, y: 156, class: 't-small' }, s3); s3b.textContent = 'ONE SPINE'
+  const s3c = el('text', { x: SPINE + 76, y: 304, class: 't-mono' }, s3); s3c.textContent = 'XL GATE'
+  const s3d = el('text', { x: SPINE + 76, y: 318, class: 't-small', style: 'fill:var(--mute)' }, s3); s3d.textContent = '>RM5M CAPEX · >RM1M OPEX'
+  const s3e = el('text', { x: SPINE - 76, y: 520, 'text-anchor': 'end', class: 't-mono' }, s3); s3e.textContent = 'SIGNED OFF · GROUP CFTO'
+  const out = el('g', { class: 'mv', opacity: 0 }, svg)
+  const o1 = el('text', { x: 40, y: 370, class: 't-num', style: 'font-size:40px' }, out); o1.textContent = '~0%'
+  const o2 = el('text', { x: 40, y: 390, class: 't-small' }, out); o2.textContent = 'FASTER PHASE-GATE'
+  const o3 = el('text', { x: 40, y: 403, class: 't-small' }, out); o3.textContent = 'COMPLIANCE (EST.)'
+  const hide = (p) => { const L = p.getTotalLength(); p.style.strokeDasharray = `${L} ${L}`; p.style.strokeDashoffset = L }
+  ;[spine, ...gates, ...clouds].forEach(hide)
+
+  let cur = 0
+  function go(step) {
+    if (step === cur) return
+    const dir = step > cur ? 1 : -1
+    // the big step number slides in from the way you're scrolling
+    const old = big.querySelector('b:last-child'), nu = document.createElement('b')
+    nu.textContent = step >= 4 ? '→' : step; nu.style.transform = `translateY(${dir * 100}%)`; nu.style.opacity = 0
+    big.appendChild(nu); nu.getBoundingClientRect(); nu.style.transform = 'none'; nu.style.opacity = 1
+    old.style.transform = `translateY(${-dir * 100}%)`; old.style.opacity = 0; setTimeout(() => old.remove(), 420)
+    const spans = [...stepper.querySelectorAll('span')], bar = stepper.querySelector('i')
+    spans.forEach((s, k) => s.classList.toggle('on', k === Math.min(step, 3) - 1))
+    const on = spans[Math.min(step, 3) - 1]; bar.style.width = on.offsetWidth + 'px'; bar.style.transform = `translateX(${on.offsetLeft}px)`
+    const s2 = step >= 2, s3on = step >= 3
+    blocks.forEach((b) => { b.pile.style.opacity = s2 && !s3on ? 1 : 0; place(b, s3on ? b.to : b.at) })
+    flagLbl.style.opacity = s3on ? 0 : 1; count.style.opacity = s3on ? 0 : 1
+    clouds.forEach((c) => { c.style.opacity = s2 ? (s3on ? .22 : 1) : 0; c.style.strokeDashoffset = s2 ? 0 : c.getTotalLength() })
+    c2.style.opacity = s2 && !s3on ? 1 : 0
+    deltas.forEach((d) => { d.style.opacity = s3on ? 1 : 0 }) // closed revisions keep their mark
+    ;[spine, ...gates].forEach((p, i) => { p.style.transitionDelay = s3on ? `${200 + i * 120}ms` : '0ms'; p.style.strokeDashoffset = s3on ? 0 : p.getTotalLength() })
+    s3.style.opacity = s3on ? 1 : 0
+    out.style.opacity = step >= 4 ? 1 : 0
+    if (step >= 4 && cur < 4) countUp(o1, 60, '~', '%', 900)
+    cur = step
+  }
+  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) go(+e.target.dataset.step) }, { root: scroller, threshold: .55 })
+  scroller.querySelectorAll('.step').forEach((s) => io.observe(s))
+  big.innerHTML = '<b>1</b>'; requestAnimationFrame(() => { cur = 0; go(1) })
+}
+
+/* ---------- B2: one sheet, the camera moves ---------- */
+{
+  const svg = document.getElementById('b2-svg'), scroller = document.getElementById('b2-scroll')
+  const S = { w: 1600, h: 1000 }
+  svg.setAttribute('viewBox', `0 0 ${S.w} ${S.h}`)
+  el('rect', { x: 20, y: 20, width: S.w - 40, height: S.h - 40, class: 'ink', 'stroke-width': 2.5 }, svg)
+  el('rect', { x: 34, y: 34, width: S.w - 68, height: S.h - 68, class: 'ink thin' }, svg)
+  // title block
+  const tb = el('g', {}, svg)
+  el('rect', { x: 1180, y: 820, width: 386, height: 146, class: 'ink', fill: '#fff' }, tb)
+  el('path', { d: 'M1180 870 L1566 870 M1373 870 L1373 966', class: 'ink thin' }, tb)
+  const tt = el('text', { x: 1196, y: 856, class: 't-name', style: 'font-size:24px' }, tb); tt.textContent = 'Junzo · Digital Transformation'
+  const tr1 = el('text', { x: 1196, y: 900, class: 't-mono', style: 'font-size:14px' }, tb); tr1.textContent = 'A-01.1 · 2025'
+  const tOut = el('text', { x: 1390, y: 930, class: 't-num', style: 'font-size:40px' }, tb); tOut.textContent = '95%'
+  const tOut2 = el('text', { x: 1390, y: 952, class: 't-small', style: 'font-size:12px' }, tb); tOut2.textContent = 'PLATFORM ADOPTION'
+  // three details, joined by the reading path
+  const D = [{ x: 330, y: 380, r: 230 }, { x: 800, y: 560, r: 230 }, { x: 1270, y: 380, r: 230 }]
+  el('path', { d: `M${D[0].x + D[0].r} ${D[0].y + 60} Q 560 620 ${D[1].x - D[1].r} ${D[1].y} M${D[1].x + D[1].r} ${D[1].y} Q 1040 620 ${D[2].x - D[2].r} ${D[2].y + 60}`, class: 'ink dash', 'stroke-width': 2 }, svg)
+  D.forEach((d, i) => {
+    const g = el('g', { class: 'bubble' }, svg)
+    el('circle', { class: 'b', cx: d.x, cy: d.y, r: d.r }, g)
+    el('circle', { cx: d.x + d.r * .72, cy: d.y - d.r * .72, r: 30, fill: '#fff', class: 'ink', 'stroke-width': 2 }, g)
+    el('path', { d: `M${d.x + d.r * .72 - 30} ${d.y - d.r * .72} L${d.x + d.r * .72 + 30} ${d.y - d.r * .72}`, class: 'ink' }, g)
+    const n1 = el('text', { x: d.x + d.r * .72, y: d.y - d.r * .72 - 7, 'text-anchor': 'middle', class: 't-mono', style: 'font-size:18px' }, g); n1.textContent = i + 1
+    const n2 = el('text', { x: d.x + d.r * .72, y: d.y - d.r * .72 + 20, 'text-anchor': 'middle', class: 't-mono', style: 'font-size:12px' }, g); n2.textContent = 'A-01'
+    const art = el('g', {}, g)
+    if (i === 0) { // every team, its own pile
+      for (let t = 0; t < 6; t++) { const ox = d.x - 130 + (t % 3) * 110, oy = d.y - 70 + Math.floor(t / 3) * 110
+        for (let k = 0; k < 4; k++) el('rect', { x: ox + (k % 2) * 24, y: oy + Math.floor(k / 2) * 22, width: 18, height: 12, class: 'ink', fill: '#fff' }, art)
+        for (let k = 0; k < 2 + (t % 3); k++) el('path', { d: `M${ox + 50} ${oy + 30 - k * 6} l${16 + (t + k) % 3 * 4} ${(k % 2) * 2 - 1}`, class: 'ink thin' }, art) }
+      const v = el('text', { x: d.x - 150, y: d.y + 150, class: 't-num', style: 'font-size:34px' }, art); v.textContent = '50+'
+      const c = el('text', { x: d.x - 150, y: d.y + 172, class: 't-small', style: 'font-size:12px;fill:var(--ink)' }, art); c.textContent = 'EXECUTIVES & CONSULTANTS'
+    } else if (i === 1) { // stepping slabs to one platform
+      for (let k = 0; k < 5; k++) el('rect', { x: d.x - 170 + k * 62, y: d.y + 60 - k * 28, width: 58, height: 16 + k * 28, class: 'ink', fill: '#fff' }, art)
+      const v = el('text', { x: d.x - 160, y: d.y - 90, class: 't-num', style: 'font-size:34px' }, art); v.textContent = 'HRMS'
+      const c = el('text', { x: d.x - 160, y: d.y - 68, class: 't-small', style: 'font-size:12px' }, art); c.textContent = 'ONE PLATFORM · SPRINT BY SPRINT'
+    } else { // everyone inside
+      el('rect', { x: d.x - 150, y: d.y - 60, width: 300, height: 150, class: 'ink', fill: '#fff', 'stroke-width': 2 }, art)
+      el('rect', { x: d.x - 140, y: d.y - 50, width: 280, height: 130, class: 'ink thin' }, art)
+      for (let k = 0; k < 19; k++) el('circle', { cx: d.x - 120 + (k % 10) * 26, cy: d.y - 20 + Math.floor(k / 10) * 50, r: 6, class: 'ink' }, art)
+      el('circle', { cx: d.x + 190, cy: d.y + 30, r: 6, class: 'ink thin' }, art)
+      const v = el('text', { x: d.x - 150, y: d.y + 150, class: 't-num', style: 'font-size:34px' }, art); v.textContent = '95%  −90%'
+      const c = el('text', { x: d.x - 150, y: d.y + 172, class: 't-small', style: 'font-size:12px' }, art); c.textContent = 'ADOPTION · MANUAL PROCESSING TIME'
+    }
+    g.addEventListener('click', () => { scroller.scrollTo({ top: (i + 1) * 540 }) })
+  })
+  // camera keyframes: whole sheet, each detail, whole sheet again
+  const whole = [0, 0, S.w, S.h]
+  const zoomOn = (d) => { const s = d.r * 2.5, w = s * 1.6; return [d.x - w * 0.6, d.y - s / 2, w, s] } // the detail sits right of the caption card
+  const K = [whole, zoomOn(D[0]), zoomOn(D[1]), zoomOn(D[2]), whole]
+  const inOut = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+  const frame = () => {
+    const p = scroller.scrollTop / 540, i = Math.min(K.length - 2, Math.floor(p)), f = inOut(Math.min(1, Math.max(0, (p - i - .25) / .75)))
+    const v = K[i].map((a, k) => a + (K[i + 1][k] - a) * f)
+    svg.setAttribute('viewBox', v.join(' '))
+  }
+  scroller.addEventListener('scroll', () => requestAnimationFrame(frame), { passive: true }); frame()
+}
+
+/* ---------- C: counters, grain, the footer's elevation ---------- */
+function countUp(node, to, prefix = '', suffix = '', ms = 1100) {
+  const t0 = performance.now()
+  const step = () => { const k = Math.min(1, (performance.now() - t0) / (reduced ? 1 : ms)); node.textContent = prefix + Math.round(to * easeOut(k)) + suffix; if (k < 1) requestAnimationFrame(step) }
+  step()
+}
+replays.c1 = () => document.querySelectorAll('#c1-row .v').forEach((v, i) => setTimeout(() => countUp(v, +v.dataset.to, v.dataset.prefix || '', v.dataset.suffix || ''), i * 120))
+onView(document.getElementById('c1'), replays.c1)
+
+const gb = document.getElementById('grain-btn')
+gb.addEventListener('click', () => { const on = document.body.classList.toggle('grainy'); gb.textContent = `grain: ${on ? 'on' : 'off'}` })
+
+{
+  const svg = document.getElementById('elev')
+  const g = el('g', {}, svg)
+  // the west front: two towers, the nave gable between, a rose window, the door; engraving hatch for shade
+  const parts = [
+    'M300 170 L300 60 L340 30 L380 60 L380 170', 'M620 170 L620 60 L660 30 L700 60 L700 170',
+    'M380 170 L380 90 L500 40 L620 90 L620 170', 'M470 170 L470 125 A30 30 0 0 1 530 125 L530 170',
+    'M140 170 L860 170',
+  ]
+  const lines = parts.map((d) => el('path', { d, class: 'ink' }, g))
+  const rose = el('circle', { cx: 500, cy: 92, r: 18, class: 'ink' }, g)
+  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; el('path', { d: `M500 92 L${500 + Math.cos(a) * 18} ${92 + Math.sin(a) * 18}`, class: 'ink thin' }, g) }
+  // hatch: the shaded side of each tower, in fine diagonal lines
+  for (const x0 of [300, 620]) for (let k = 0; k < 14; k++) el('path', { d: `M${x0 + 2} ${70 + k * 7} l14 -10`, class: 'ink thin', opacity: .45 }, g)
+  for (let k = 0; k < 7; k++) el('path', { d: `M${474 + k * 8} 170 l0 ${-30 + Math.abs(3 - k) * 3}`, class: 'ink thin', opacity: .4 }, g)
+  for (const x of [200, 240, 760, 800]) el('path', { d: `M${x} 170 L${x} 150 M${x - 8} 158 L${x} 140 L${x + 8} 158`, class: 'ink thin' }, g)
+  onView(svg, () => lines.forEach((l, i) => pen(l, 1100, i * 90)))
+}
+
+/* ---------- D: the hello ---------- */
+{
+  const ROLES = ['Recruiter', 'Hiring manager', 'Founder, or building something', 'Engineer or designer', 'Student', 'Just having a look']
+  const who = { name: '', role: '', way: '', reach: '' }
+  let veil, body, steps, at = 0, prog
+  const step1 = () => `<div class="hello-step"><div class="eyebrow">Hello</div><h3>What's your name?</h3><div class="sub">So Stephen knows who stopped by.</div>
+    <div class="field"><input id="h-name" autocomplete="given-name" placeholder="First name is fine" value="${who.name}"></div>
+    <button class="go" id="h-go1" ${who.name ? '' : 'disabled'}>Continue</button></div>`
+  const step2 = () => `<div class="hello-step"><div class="eyebrow">Nice to meet you${who.name ? ', ' + who.name : ''}</div><h3>Which of these is closest?</h3>
+    <ul class="opts">${ROLES.map((r, i) => `<li><button class="opt-btn${who.role === r ? ' on' : ''}" data-role="${r}"><span class="key">${i + 1}</span>${r}<span class="tick"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.4 2.4 4.6-5"/></svg></span></button></li>`).join('')}
+    <li><button class="opt-btn" data-role="other"><span class="key">7</span>Something else<span class="tick"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.4 2.4 4.6-5"/></svg></span></button>
+      <div class="other"><div class="field"><input id="h-other" placeholder="What brings you here?"></div><button class="go" id="h-go2" disabled>Continue</button></div></li></ul></div>`
+  const step3 = () => `<div class="hello-step"><div class="eyebrow">Last one</div><h3>How should Stephen reach you?</h3>
+    <div class="ways" id="h-ways">
+      <div class="way e"><button data-way="email"><svg width="18" height="18" viewBox="0 0 18 18" class="ink"><rect x="2" y="4" width="14" height="10" rx="1.5"/><path d="M2.5 4.5l6.5 5 6.5-5"/></svg>Email</button><div class="field"><input id="h-email" type="email" inputmode="email" placeholder="you@company.com"><div class="err">That doesn't look like an email yet</div></div></div>
+      <div class="way p"><button data-way="phone"><svg width="18" height="18" viewBox="0 0 18 18" class="ink"><rect x="5" y="2" width="8" height="14" rx="1.5"/><path d="M8 13.5h2"/></svg>Phone</button><div class="field"><input id="h-phone" type="tel" inputmode="tel" placeholder="+60 12 345 6789"><div class="err">Add a number with its country code</div></div></div>
+    </div>
+    <button class="go" id="h-go3" disabled>Send to Stephen</button>
+    <button class="quiet" id="h-none">No need, I'm just looking →</button>
+    <div class="private"><span>◦</span><span>Only Stephen sees this. It's never shown on the site.</span></div></div>`
+  const done = () => `<div class="hello-step done"><svg viewBox="0 0 120 120" aria-hidden="true" style="overflow:visible">
+      <circle cx="60" cy="30" r="9" class="ink" id="d-1"/><path id="d-2" class="ink" d="M60 39 L60 76 M60 50 L44 64 M60 50 L76 62 M60 76 L48 102 M60 76 L72 102"/>
+      <path id="d-3" class="ink thin" d="M70 24 L92 10 L118 10"/><text x="94" y="7" class="tag-l">${(who.name || 'you').toUpperCase().slice(0, 10)}</text></svg>
+    <h3>Thanks${who.name ? ', ' + who.name : ''}.</h3><div class="sub">Your figure on the plan now carries your name, on your screen only.</div>
+    <button class="go" id="h-close">Back to the plan</button></div>`
+  const VIEWS = [step1, step2, step3, done]
+  function show(i, dir) {
+    const old = body.querySelector('.hello-step:not(.away)')
+    const h0 = body.offsetHeight
+    body.insertAdjacentHTML('beforeend', VIEWS[i]())
+    const nu = body.lastElementChild
+    if (old) {
+      old.classList.add('away')
+      nu.style.transform = `translateX(${dir * 48}px)`; nu.style.opacity = 0
+      body.style.height = h0 + 'px'
+      requestAnimationFrame(() => {
+        body.style.height = nu.offsetHeight + 'px'
+        nu.style.transform = 'none'; nu.style.opacity = 1
+        old.style.transform = `translateX(${-dir * 48}px)`; old.style.opacity = 0
+        setTimeout(() => { old.remove(); body.style.height = 'auto' }, 430)
+      })
+    }
+    at = i
+    veil.querySelector('.hello-back').disabled = i === 0 || i === 3
+    veil.querySelector('.hello-skip').style.visibility = i === 3 ? 'hidden' : 'visible'
+    prog.forEach((p, k) => { p.style.strokeDashoffset = k < i ? 0 : 100 })
+    wire(nu, i)
+  }
+  const next = () => show(at + 1, 1)
+  function wire(n, i) {
+    if (i === 0) {
+      const inp = n.querySelector('#h-name'), go = n.querySelector('#h-go1')
+      inp.focus({ preventScroll: true })
+      inp.addEventListener('input', () => { who.name = inp.value.trim().slice(0, 40); go.disabled = !who.name })
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && who.name) next() })
+      go.addEventListener('click', next)
+    } else if (i === 1) {
+      const other = n.querySelector('.other'), oin = n.querySelector('#h-other'), go2 = n.querySelector('#h-go2')
+      n.querySelectorAll('.opt-btn').forEach((b) => b.addEventListener('click', () => {
+        n.querySelectorAll('.opt-btn').forEach((x) => x.classList.toggle('on', x === b))
+        if (b.dataset.role === 'other') { other.classList.add('open'); oin.focus({ preventScroll: true }); return }
+        other.classList.remove('open'); who.role = b.dataset.role
+        setTimeout(next, 420) // long enough to see the tick land
+      }))
+      oin.addEventListener('input', () => { who.role = oin.value.trim(); go2.disabled = !who.role })
+      oin.addEventListener('keydown', (e) => { if (e.key === 'Enter' && who.role) next() })
+      go2.addEventListener('click', next)
+      n.addEventListener('keydown', (e) => { const k = +e.key; if (k >= 1 && k <= 7 && e.target.tagName !== 'INPUT') n.querySelectorAll('.opt-btn')[k - 1].click() })
+      setTimeout(() => n.querySelector('.opt-btn').focus({ preventScroll: true }), 350)
+    } else if (i === 2) {
+      const ways = n.querySelector('#h-ways'), go = n.querySelector('#h-go3')
+      const valid = { email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), phone: (v) => /^\+?[\d\s-]{8,}$/.test(v) }
+      n.querySelectorAll('[data-way]').forEach((b) => b.addEventListener('click', () => {
+        const w = b.dataset.way
+        if (who.way === w) { who.way = ''; ways.className = 'ways'; go.disabled = true; return } // tap again to choose the other
+        who.way = w; ways.className = 'ways ' + w
+        n.querySelector(w === 'email' ? '#h-email' : '#h-phone').focus({ preventScroll: true }) // at once, so fast typing isn't lost
+      }))
+      n.querySelectorAll('.way input').forEach((inp) => inp.addEventListener('input', () => { inp.parentElement.classList.remove('bad'); who.reach = inp.value.trim(); go.disabled = !who.reach }))
+      const send = () => {
+        const inp = n.querySelector(who.way === 'email' ? '#h-email' : '#h-phone'), f = inp.parentElement
+        if (!valid[who.way](who.reach)) { f.classList.remove('shake'); void f.offsetWidth; f.classList.add('bad', 'shake'); inp.focus(); return }
+        next()
+      }
+      go.addEventListener('click', send)
+      n.querySelectorAll('.way input').forEach((inp) => inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && who.reach) send() }))
+      n.querySelector('#h-none').addEventListener('click', () => { who.way = 'none'; next() })
+    } else {
+      ;['d-1', 'd-2', 'd-3'].forEach((id, k) => pen(n.querySelector('#' + id), 600, 200 + k * 220))
+      n.querySelector('#h-close').addEventListener('click', close)
+      setTimeout(() => n.querySelector('#h-close').focus({ preventScroll: true }), 400)
+    }
+  }
+  let opener = null
+  function open(phone) {
+    opener = document.activeElement
+    veil = document.createElement('div'); veil.className = 'hello-veil'
+    veil.innerHTML = `<div class="hello" role="dialog" aria-modal="true" aria-label="Say hello" style="${phone ? 'width:390px' : ''}"><div class="hello-top"><button class="hello-back" aria-label="Back">←</button><div class="hello-prog">${[0, 1, 2].map(() => '<svg viewBox="0 0 100 6" preserveAspectRatio="none"><path class="base" d="M2 3 L98 3"/><path class="fill" d="M2 3 L98 3" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>').join('')}</div><button class="hello-skip">skip</button></div><div class="hello-body"></div></div>`
+    if (phone) { veil.style.placeItems = 'end center' }
+    document.body.appendChild(veil)
+    body = veil.querySelector('.hello-body'); prog = [...veil.querySelectorAll('.fill')]
+    veil.querySelector('.hello-back').addEventListener('click', () => show(at - 1, -1))
+    veil.querySelector('.hello-skip').addEventListener('click', () => at < 2 ? show(at + 1, 1) : close())
+    veil.addEventListener('pointerdown', (e) => { if (e.target === veil) close() })
+    veil.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close()
+      if (e.key === 'Tab') { // keep focus inside the card
+        const f = [...veil.querySelectorAll('button:not([disabled]), input')].filter((x) => x.offsetParent && !x.closest('.away'))
+        if (!f.length) return
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus() }
+        else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus() }
+      }
+    })
+    show(0, 1)
+    requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.add('in')))
+  }
+  function close() {
+    if (!veil) return
+    const v = veil; veil = null
+    v.classList.remove('in'); setTimeout(() => v.remove(), 340)
+    opener?.focus?.({ preventScroll: true })
+  }
+  document.getElementById('hello-open').addEventListener('click', () => open(false))
+  document.getElementById('hello-mobile').addEventListener('click', () => open(true))
+}
+</script>
+</body>
+</html>
