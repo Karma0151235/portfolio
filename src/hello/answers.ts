@@ -22,6 +22,8 @@ export function parseHello(body: unknown): Hello | null {
 }
 
 export const LIST = 'hello:list', KEEP = 500, PER_DAY = 5
+/** hellos that may buzz the phone in a day, from everyone together */
+const ALL_PER_DAY = 60
 
 /**
  * Keep a hello for Stephen and tell his phone. A visitor may send a few a day; past that it is dropped quietly.
@@ -33,6 +35,10 @@ export async function saveHello(kv: Kv | null, h: Hello, visitor: string, now: n
     const n = await kv.incr(day)
     if (n === 1) await kv.expire(day, 86_400)
     if (n > PER_DAY) return { status: 429, body: { ok: false } }
+    const all = `hello:all:${new Date(now).toISOString().slice(0, 10)}`
+    const m = await kv.incr(all)
+    if (m === 1) await kv.expire(all, 2 * 86_400)
+    if (m > ALL_PER_DAY) return { status: 429, body: { ok: false } }
     await kv.lpush(LIST, JSON.stringify({ t: now, ...h }))
     await kv.ltrim(LIST, 0, KEEP - 1)
   }

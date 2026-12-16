@@ -1,6 +1,6 @@
 'use client'
 import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
-import { OrthographicCamera, PCFSoftShadowMap, Scene, Group, WebGLRenderer } from 'three'
+import type { OrthographicCamera, Scene, Group, WebGLRenderer } from 'three'
 import { computeProgress } from './progress'
 import { hasWebGL } from './hasWebGL'
 
@@ -35,20 +35,23 @@ export function SketchStage({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const cv = canvas.current
     if (!cv || !hasWebGL()) return
-    let renderer: WebGLRenderer
+    let renderer: WebGLRenderer | null = null, raf = 0, gone = false
+    // three.js arrives beside the page; the drawings start once it has
+    void import('three').then(({ WebGLRenderer, PCFSoftShadowMap }) => {
+    if (gone) return
     try { renderer = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true }) } catch { return }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-    renderer.shadowMap.enabled = true
-    renderer.shadowMap.type = PCFSoftShadowMap
-    let raf = 0
+    const r3 = renderer
+    r3.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    r3.shadowMap.enabled = true
+    r3.shadowMap.type = PCFSoftShadowMap
     const compiled = new WeakMap<FigureHandle, boolean>()
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
       if (document.hidden) return
       // size from the canvas box itself so mobile URL-bar changes can't skew the viewport mapping
-      const W = cv.clientWidth, H = cv.clientHeight, pr = renderer.getPixelRatio()
-      if (cv.width !== Math.floor(W * pr) || cv.height !== Math.floor(H * pr)) renderer.setSize(W, H, false)
-      renderer.setScissorTest(false); renderer.clear(); renderer.setScissorTest(true)
+      const W = cv.clientWidth, H = cv.clientHeight, pr = r3.getPixelRatio()
+      if (cv.width !== Math.floor(W * pr) || cv.height !== Math.floor(H * pr)) r3.setSize(W, H, false)
+      r3.setScissorTest(false); r3.clear(); r3.setScissorTest(true)
       const t = now / 1000
       for (const f of figures.current) {
         const r = f.el.getBoundingClientRect()
@@ -58,7 +61,7 @@ export function SketchStage({ children }: { children: React.ReactNode }) {
         if (f.clip) { const c = f.clip.getBoundingClientRect(); sl = Math.max(sl, c.left); st = Math.max(st, c.top); sr = Math.min(sr, c.right); sb = Math.min(sb, c.bottom) }
         if (sr - sl < 1 || sb - st < 1) continue
         // each drawing's shaders compile in parallel the first time it comes into view; it draws once they're ready
-        if (!compiled.has(f)) { compiled.set(f, false); renderer.compileAsync(f.scene, f.cam).catch(() => {}).then(() => compiled.set(f, true)) }
+        if (!compiled.has(f)) { compiled.set(f, false); r3.compileAsync(f.scene, f.cam).catch(() => {}).then(() => compiled.set(f, true)) }
         if (!compiled.get(f)) continue
         const tr = f.track ? f.track.getBoundingClientRect() : r
         const p = f.reduced ? 1 : computeProgress(tr.top, tr.height, H)
@@ -67,14 +70,15 @@ export function SketchStage({ children }: { children: React.ReactNode }) {
         f.cam.top = fr / 2; f.cam.bottom = -fr / 2
         f.cam.position.set(18, 15, 18); f.cam.lookAt(0, f.lookY, 0); f.cam.updateProjectionMatrix()
         f.update(p, f.reduced ? 0 : t)
-        renderer.setViewport(r.left, H - r.bottom, r.width, r.height)
-        renderer.setScissor(sl, H - sb, sr - sl, sb - st)
-        renderer.render(f.scene, f.cam)
+        r3.setViewport(r.left, H - r.bottom, r.width, r.height)
+        r3.setScissor(sl, H - sb, sr - sl, sb - st)
+        r3.render(f.scene, f.cam)
         f.place(r.width, r.height, p)
       }
     }
     raf = requestAnimationFrame(frame)
-    return () => { cancelAnimationFrame(raf); renderer.dispose(); renderer.forceContextLoss() }
+    })
+    return () => { gone = true; cancelAnimationFrame(raf); renderer?.dispose(); renderer?.forceContextLoss() }
   }, [])
 
   return (

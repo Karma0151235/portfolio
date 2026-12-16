@@ -60,6 +60,12 @@ describe('the visit store', () => {
     expect(await shownVisits(kv)).toEqual([{ t: 1000, rooms: ['projects', 'contact'] }])
   })
 
+  it('lets one address start only a few new visits an hour', async () => {
+    const kv = fakeKv()
+    for (let i = 0; i < 30; i++) await recordVisit(kv, `visit-number-${i}xx`, null, i, 'same-address')
+    expect((kv.data.get('visits') as string[]).length).toBe(12)
+  })
+
   it('keeps every visit: none expires, and thousands stay listed', async () => {
     const kv = fakeKv()
     for (let i = 0; i < 2100; i++) await recordVisit(kv, `visit-number-${i}xx`, 'projects', i)

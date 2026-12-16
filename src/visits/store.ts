@@ -11,13 +11,21 @@ const POSTS_PER_HOUR = 40
 /** the day in Kuala Lumpur (UTC+8, no daylight saving), for "today" */
 const klDay = (t: number) => new Date(t + 8 * 3600_000).toISOString().slice(0, 10)
 
-export async function recordVisit(kv: Kv, id: string, room: RoomId | null, now: number): Promise<void> {
+/** new visitors one address may start in an hour (a script minting ids can't inflate the count past this) */
+const NEW_PER_HOUR = 12
+
+export async function recordVisit(kv: Kv, id: string, room: RoomId | null, now: number, from?: string): Promise<void> {
   const n = await kv.incr(`vr:${id}`)
   if (n === 1) await kv.expire(`vr:${id}`, 3600)
   if (n > POSTS_PER_HOUR) return
   const key = `visit:${id}`
   let v = await kv.get<Visit>(key)
   if (!v) {
+    if (from) {
+      const fresh = await kv.incr(`vn:${from}`)
+      if (fresh === 1) await kv.expire(`vn:${from}`, 3600)
+      if (fresh > NEW_PER_HOUR) return
+    }
     v = { t: now, rooms: [] }
     await kv.lpush('visits', id)
     await kv.ltrim('visits', 0, KEEP - 1)
