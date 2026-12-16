@@ -1,5 +1,4 @@
 import { NoteLink } from '@/ui/NoteLink'
-import { ViewTransition } from 'react'
 import type { Story } from '@/content/types'
 import type { LogoId } from '@/logos'
 import { Logo } from '@/ui/Logo'
@@ -29,7 +28,7 @@ const MARK: Record<string, string> = { live: '● LIVE', playable: '▶ PLAYABLE
 
 /**
  * The room drawn in plan, divided into bays between columns. Each bay is a drawing sheet:
- * logo, headline number, title block. It morphs into the story header on click (shared ViewTransition name).
+ * logo, headline number, title block.
  */
 export function BayPlan({ items, columns, years }: { items: BayItem[]; columns: number; years?: string[] }) {
   const rows = Math.ceil(items.length / columns)
@@ -39,7 +38,6 @@ export function BayPlan({ items, columns, years }: { items: BayItem[]; columns: 
         <ol className={styles.bays}>
           {items.map((b, i) => (
             <li key={b.id} className={styles.cell}>
-              <ViewTransition name={`bay-${b.id}`} share="morph" default="none">
                 <NoteLink href={b.href} note={i} className={styles.bay}>
                   <span className={styles.label}>{b.label}{b.status && MARK[b.status] && <span className={styles.mark}>{MARK[b.status]}</span>}</span>
                   <span className={styles.num}>{b.num}<small>{b.cap}</small></span>
@@ -53,7 +51,6 @@ export function BayPlan({ items, columns, years }: { items: BayItem[]; columns: 
                     <span className={styles.sheet}>SHEET<b>{b.sheet}</b></span>
                   </span>
                 </NoteLink>
-              </ViewTransition>
             </li>
           ))}
         </ol>

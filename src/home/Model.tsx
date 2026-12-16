@@ -312,16 +312,25 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       for (const o of live) if (o !== L) later(() => { o.sp.t = 0 }, roomCenter(o.r).distanceTo(c0) * 2)
       later(() => { ctxSp.t = 0 }, 30)
       L.hov.t = 0.35
-      void tween(framed(L), 420).then((done) => {
-        if (!done) return
+      // one 400ms move: the camera dives for 300ms, and the paper starts opening out of the room's floor at 150ms,
+      // carrying a faint outline of the room's page so the real one fills in where the outline was
+      void tween(framed(L), 300)
+      later(() => {
         floor.style.transition = 'none'; floor.style.visibility = 'visible'; floor.style.clipPath = floorRect(L)
+        floor.dataset.open = ''
         void floor.offsetHeight
-        floor.style.transition = 'clip-path .26s var(--ease-page)'; floor.style.clipPath = 'inset(0px round 0px)'
-        router.push(L.r.href) // render the room under the wipe, so it lands as the wipe ends
-      })
+        floor.style.transition = 'clip-path .25s var(--ease-page)'; floor.style.clipPath = 'inset(0px round 0px)'
+      }, 150)
+      later(() => {
+        const html = document.documentElement
+        html.dataset.arrive = ''; window.setTimeout(() => delete html.dataset.arrive, 900)
+        router.push(L.r.href)
+      }, 400)
       return true
     }
     bindEnter(enter)
+    // every room is fetched ahead, so entering one never waits on the network
+    later(() => ROOMS.forEach((r) => router.prefetch(r.href)), 600)
 
     // intro, or climbing out of the room we came from
     const flown = () => flight.room.current !== null
@@ -543,7 +552,10 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       <div ref={northEl} className={styles.north} aria-hidden="true">N</div>
       <VisitorLabel ref={labelEl} visit={label.visit} now={label.now} />
       <BellCard ref={bellEl} status={bell} onClose={closeBell} onNote={sendNote} />
-      <div ref={floorEl} className={styles.floor} aria-hidden="true" />
+      <div ref={floorEl} className={styles.floor} aria-hidden="true">
+        <div className={styles.skelBar} />
+        <div className={styles.skel}><i /><b /><span /><span /><span className={styles.short} /><em /></div>
+      </div>
     </>
   )
 }

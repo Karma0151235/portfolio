@@ -90,7 +90,7 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
         <div className={styles.links}>
           <Link href="/contact" className={styles.cta} onClick={(e) => go('contact')(e)}>Get in touch <span aria-hidden="true">→</span></Link>
           <TourLink />
-          <Link href="/drawings" className={styles.set}>download the drawing set →</Link>
+          <Link href="/drawings" className={styles.set}>Drawing set</Link>
         </div>
       </div>
       {verger.length > 0 && (

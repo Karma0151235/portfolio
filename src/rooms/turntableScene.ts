@@ -108,7 +108,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
   scene.add(new HemisphereLight(0xffffff, 0xe6e9f4, 2.6))
   const sun = new DirectionalLight(0xffffff, 1.2); sun.position.set(-30, 60, 25); sun.castShadow = true
   Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 200 })
-  sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; sun.shadow.bias = -0.0005
+  sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 4; sun.shadow.bias = -0.0005
   scene.add(sun)
   const groundGeo = new PlaneGeometry(120, 120), groundMat = new ShadowMaterial({ opacity: 0.07 })
   const ground = new Mesh(groundGeo, groundMat); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground)
@@ -273,7 +273,10 @@ export function createTurntable(o: TurntableOpts): Turntable {
     rings.forEach((r) => stepLine(r, dt)); if (chord) stepLine(chord, dt, 3.5)
     renderer.render(scene, cam)
   }
-  raf = requestAnimationFrame(frame)
+  // compile the shaders off the main thread where the browser can (KHR_parallel_shader_compile), then start drawing,
+  // so opening the room never locks the page while the GPU programs link
+  let alive = true
+  renderer.compileAsync(scene, cam).catch(() => {}).then(() => { if (alive) raf = requestAnimationFrame(frame) })
 
   const timers: number[] = []
   let arrived = false
@@ -298,7 +301,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
       })
     },
     dispose() {
-      cancelAnimationFrame(raf); timers.forEach(clearTimeout); ro.disconnect(); io.disconnect()
+      alive = false; cancelAnimationFrame(raf); timers.forEach(clearTimeout); ro.disconnect(); io.disconnect()
       host.removeEventListener('pointerdown', onDown); host.removeEventListener('pointermove', onMove)
       host.removeEventListener('pointerup', onUp); host.removeEventListener('pointercancel', onUp); host.removeEventListener('pointerleave', onLeave)
       if (chord) chord.geometry.dispose()

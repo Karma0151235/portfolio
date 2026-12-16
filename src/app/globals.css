@@ -53,7 +53,7 @@ button { font: inherit; color: inherit; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
 
-/* bay → story header morph (React ViewTransition, share="morph") */
+/* in-page morphs (treasury bay → panel) */
 ::view-transition-group(.morph) { animation-duration: 420ms; animation-timing-function: var(--ease-page); }
 ::view-transition-image-pair(.morph) { animation-name: via-blur; }
 @keyframes via-blur { 35% { filter: blur(2px); } }
@@ -63,8 +63,8 @@ button { font: inherit; color: inherit; }
 ::view-transition-new(.resume) { animation: 260ms var(--ease-ui) 90ms both vt-in; }
 @keyframes vt-out { to { opacity: 0; filter: blur(2px); } }
 @keyframes vt-in { from { opacity: 0; filter: blur(2px); } }
-::view-transition-old(root) { animation-duration: 160ms; }
-::view-transition-new(root) { animation-duration: 220ms; animation-delay: 40ms; }
+/* only named parts morph: the page itself never freezes into a whole-screen snapshot while the next one loads */
+:root { view-transition-name: none; }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
@@ -72,3 +72,10 @@ button { font: inherit; color: inherit; }
 /* a small label on a title: what kind of role it was */
 .tag { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 6px 1px; border: 1px solid rgba(31, 63, 191, .35); border-radius: 4px; font: 9.5px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* arriving from the plan: the room's page settles into the outline the paper carried in, a beat at a time */
+@keyframes settle { from { opacity: 0; transform: translateY(6px); } }
+html[data-arrive] #main > * { animation: settle .34s var(--ease-ui) both; }
+html[data-arrive] #main > *:nth-child(2) { animation-delay: 60ms; }
+html[data-arrive] #main > *:nth-child(n + 3) { animation-delay: 120ms; }
+@media (prefers-reduced-motion: reduce) { html[data-arrive] #main * { animation: none !important; } }

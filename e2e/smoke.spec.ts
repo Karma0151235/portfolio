@@ -203,7 +203,7 @@ test('the drawing set: twelve sheets on the page, the PDF served, and a way ther
   expect(pdf.status()).toBe(200)
   expect(pdf.headers()['content-type']).toContain('pdf')
   await page.goto('/')
-  await expect(page.getByRole('link', { name: /drawing set/ })).toHaveAttribute('href', '/drawings')
+  await expect(page.getByRole('link', { name: /drawing set/i })).toHaveAttribute('href', '/drawings')
 })
 
 test('the verger answers from the site, cites it, and admits what it does not know', async ({ page }) => {
@@ -230,7 +230,7 @@ test('film mode says where the bell is, for the tour capture; normal visits do n
 
 test('the one-minute tour opens from the plan, loads nothing until played, and closes', async ({ page, request }) => {
   await page.goto('/?me')
-  await page.getByRole('button', { name: /watch the one-minute tour/i }).click()
+  await page.getByRole('button', { name: /watch the tour/i }).click()
   const dialog = page.getByRole('dialog', { name: 'The tour' })
   await expect(dialog).toBeVisible()
   await expect(dialog.locator('video')).toHaveAttribute('preload', 'none')
@@ -243,7 +243,7 @@ test('the one-minute tour opens from the plan, loads nothing until played, and c
 test('on a phone, the tour fits the screen and can be closed', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/?me')
-  await page.getByRole('button', { name: /watch the one-minute tour/i }).click()
+  await page.getByRole('button', { name: /watch the tour/i }).click()
   const box = await page.getByRole('dialog', { name: 'The tour' }).boundingBox()
   expect(box!.x).toBeGreaterThanOrEqual(0)
   expect(box!.x + box!.width).toBeLessThanOrEqual(390)

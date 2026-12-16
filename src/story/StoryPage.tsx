@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { ViewTransition } from 'react'
 import { Logo } from '@/ui/Logo'
 import { NoteLink } from '@/ui/NoteLink'
 import type { Story } from '@/content/types'
@@ -22,16 +21,14 @@ export function StoryPage({ story, total, prev, next }: Props) {
     <SketchStage>
       <TopBar room={room} />
       <main id="main" className={styles.main}>
-        <ViewTransition name={`bay-${story.slug}`} share="morph" default="none">
         <header className={styles.head}>
-          {story.logo?.length ? <div className={styles.watermark} data-count={story.logo.length} aria-hidden="true">{story.logo.map((l) => <span key={l}><Logo id={l} decorative strokeWidth={1.2} /></span>)}</div> : null}
+          {story.logo?.length ? <div className={styles.watermark} data-count={story.logo.length} aria-hidden="true">{story.logo.map((l) => <span key={l}><Logo id={l} decorative strokeWidth={0.8} /></span>)}</div> : null}
           <div className="eyebrow">{room} · {story.index} / {String(total).padStart(2, '0')} · {story.dates ?? story.event}</div>
           <h1 className={styles.title}>{story.title}</h1>
           {story.term && <p className={styles.term}><span className="tag">{story.term}</span></p>}
           <p className={styles.org}>{story.org}</p>
           <p className={styles.lede}>{story.lede.text} <span className="red">{story.lede.highlight}</span></p>
         </header>
-        </ViewTransition>
 
         {story.steps.map((step, i) => (
           <section key={i} className={styles.row} aria-labelledby={`${story.slug}-step-${i}`}>

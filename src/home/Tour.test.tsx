@@ -12,13 +12,13 @@ describe('the tour', () => {
 
   it('loads nothing until it is asked for', () => {
     const { container } = render(<TourLink />)
-    expect(screen.getByRole('button', { name: /watch the one-minute tour/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /watch the tour/i })).toBeInTheDocument()
     expect(container.ownerDocument.querySelector('video')).toBeNull()
   })
 
   it('opens a player for the film, which only downloads on play', async () => {
     render(<TourLink />)
-    await userEvent.click(screen.getByRole('button', { name: /watch the one-minute tour/i }))
+    await userEvent.click(screen.getByRole('button', { name: /watch the tour/i }))
     const dialog = screen.getByRole('dialog', { name: 'The tour' })
     const video = dialog.querySelector('video')!
     expect(video).toHaveAttribute('src', '/tour/tour.mp4')
@@ -30,13 +30,13 @@ describe('the tour', () => {
 
   it('credits the music', async () => {
     render(<TourLink />)
-    await userEvent.click(screen.getByRole('button', { name: /watch the one-minute tour/i }))
+    await userEvent.click(screen.getByRole('button', { name: /watch the tour/i }))
     expect(screen.getByRole('dialog')).toHaveTextContent('Baldachin')
   })
 
   it('closes on Escape and on Close, giving focus back to the link', async () => {
     render(<TourLink />)
-    const open = screen.getByRole('button', { name: /watch the one-minute tour/i })
+    const open = screen.getByRole('button', { name: /watch the tour/i })
     await userEvent.click(open)
     await userEvent.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -50,14 +50,14 @@ describe('the tour', () => {
   it('does not start the film by itself under reduced motion', async () => {
     reduced(true)
     render(<TourLink />)
-    await userEvent.click(screen.getByRole('button', { name: /watch the one-minute tour/i }))
+    await userEvent.click(screen.getByRole('button', { name: /watch the tour/i }))
     expect(screen.getByRole('dialog').querySelector('video')).not.toHaveAttribute('autoplay')
   })
 
   it("quiets the site's own sound while the film plays, and brings it back after", async () => {
     sound.set(true)
     render(<TourLink />)
-    const open = screen.getByRole('button', { name: /watch the one-minute tour/i })
+    const open = screen.getByRole('button', { name: /watch the tour/i })
     await userEvent.click(open)
     expect(sound.enabled()).toBe(false)
     await userEvent.keyboard('{Escape}')

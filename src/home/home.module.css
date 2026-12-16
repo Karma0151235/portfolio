@@ -45,8 +45,9 @@
 .set { display: inline-block; margin-top: 14px; pointer-events: auto; font: 12px var(--mono); color: var(--ink); text-decoration: none; border-bottom: 1px solid rgba(31, 63, 191, .35); padding-bottom: 2px; }
 .set:hover { border-bottom-color: var(--ink); }
 .flying .set { pointer-events: none; }
-.links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; margin-top: 14px; }
-.links .set { margin-top: 0; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 22px; }
+.links .set { margin-top: 0; border-bottom: 0; padding-bottom: 0; font: 400 13px var(--sans); color: var(--mute); transition: color .2s var(--ease-ui); }
+.links .set:hover { color: var(--ink); }
 /* the one call to action above the fold: a quiet ink pill, the same shape as the room's "Read the story" */
 .cta { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--ink); color: #fff; text-decoration: none; font: 500 13px var(--sans); transition: background .2s var(--ease-ui), scale 150ms ease-out; }
 .cta:hover { background: #1a37ad; }
@@ -64,3 +65,14 @@
 .flying .vergerWrap { opacity: 0; pointer-events: none; }
 .vergerWrap { transition: opacity .35s var(--ease-ui); }
 .grab { cursor: grab; }
+
+/* the outline of a room's page, drawn on the paper as it opens: top bar, eyebrow, title, lede, then the room's body */
+.skelBar { height: 53px; border-bottom: 1px solid var(--line); opacity: 0; }
+.skel { max-width: 1120px; margin: 0 auto; padding: 96px 24px 0; display: grid; gap: 12px; justify-items: start; opacity: 0; }
+.floor[data-open] .skel, .floor[data-open] .skelBar { opacity: 1; transition: opacity .2s ease-out .12s; }
+.skel > * { display: block; border-radius: 4px; background: rgba(31, 63, 191, .055); }
+.skel i { width: 110px; height: 10px; }
+.skel b { width: min(340px, 60%); height: 52px; margin-top: 6px; }
+.skel span { width: min(600px, 88%); height: 13px; margin-top: 4px; }
+.skel .short { width: min(380px, 60%); }
+.skel em { width: 100%; height: min(46vh, 420px); margin-top: 44px; background: rgba(31, 63, 191, .03); }
