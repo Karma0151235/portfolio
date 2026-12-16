@@ -103,6 +103,8 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
         {ROOMS.filter((r) => !r.hidden && !r.aside).sort((a, b) => a.index.localeCompare(b.index)).map((r) => (
           <Link key={r.id} href={r.href} onClick={go(r.id)}>{r.label.toLowerCase()}</Link>
         ))}
+        <span className={styles.navSep} aria-hidden="true" />
+        <Link href="/privacy" data-pop className={styles.navQuiet}>privacy</Link>
       </nav>
       <div className={styles.corner}><SoundToggle /></div>
       {hello && <Hello reduced={reduced} onClose={() => setHello(false)} />}

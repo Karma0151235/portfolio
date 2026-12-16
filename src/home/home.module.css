@@ -77,3 +77,11 @@
 .skel span { width: min(600px, 88%); height: 13px; margin-top: 4px; }
 .skel .short { width: min(380px, 60%); }
 .skel em { width: 100%; height: min(46vh, 420px); margin-top: 44px; background: rgba(31, 63, 191, .03); }
+
+/* after the rooms, a hairline and the quieter pages */
+.navSep { align-self: center; width: 1px; height: 12px; background: var(--line); }
+.nav .navQuiet { color: var(--mute); }
+.nav .navQuiet:hover { color: var(--ink); }
+.navSep { margin: 0 8px 0 2px; }
+/* phones keep the five rooms on one line; privacy stays in the footer */
+@media (max-width: 480px) { .navSep, .nav .navQuiet { display: none; } }

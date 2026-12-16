@@ -1,7 +1,7 @@
 .room { margin-top: 28px; --sheet: cubic-bezier(.32, .72, 0, 1); }
 
 /* sort chips: verticals, then the public-good thread after a hairline */
-.chips { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; isolation: isolate; }
+.chips { --sheet: cubic-bezier(.32, .72, 0, 1); position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; isolation: isolate; }
 .chip {
   position: relative; display: inline-flex; align-items: center; gap: 7px;
   font: 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--mute);
