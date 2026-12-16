@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
+import { insetsOf, popTo } from '@/pop/pop'
 import type { LogoDef } from '@/logos'
 import { VERTICALS, VERTICAL_NAMES, type Vertical } from '@/content/verticals'
 import { subscribeNever, webGLServerSnapshot, webGLSnapshot } from '@/sketch/hasWebGL'
@@ -29,6 +30,13 @@ export function Turntable({ items, fallback }: { items: TurntableItem[]; fallbac
   const reduced = useReducedMotion()
   const router = useRouter()
   const host = useRef<HTMLDivElement>(null)
+  // a pillar opens its story out of the front of the ring, where the chosen pillar stands
+  const openAt = (i: number) => {
+    const r = host.current?.getBoundingClientRect()
+    if (!r) { router.push(items[i].href); return }
+    const w = r.width * 0.16, h = r.height * 0.62, cx = r.left + r.width / 2, top = r.top + r.height * 0.2
+    popTo(router.push, items[i].href, insetsOf({ top, bottom: top + h, left: cx - w / 2, right: cx + w / 2 }))
+  }
   const labels = useRef<HTMLDivElement>(null)
   const scene = useRef<Scene | null>(null)
   // the pillar facing you, and the one it replaced (its caption slides out the other way)
@@ -54,7 +62,7 @@ export function Turntable({ items, fallback }: { items: TurntableItem[]; fallbac
         pillars: items.map((it) => ({ title: it.title, color: VERTICALS[it.vertical], logos: it.logos })),
         onFront: (i, dir) => setCap((c) => (c.i === i ? c : { i, dir, n: c.n + 1, prev: c.i })),
         onHover: () => {},
-        onOpen: (i) => { sound.note(i, 'open'); router.push(items[i].href) },
+        onOpen: (i) => { sound.note(i, 'open'); openAt(i) },
       })
       scene.current.arrive()
     })
@@ -80,7 +88,7 @@ export function Turntable({ items, fallback }: { items: TurntableItem[]; fallbac
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight') { e.preventDefault(); scene.current?.step(1) }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); scene.current?.step(-1) }
-    else if (e.key === 'Enter') { e.preventDefault(); sound.note(front.i, 'open'); router.push(items[front.i].href) }
+    else if (e.key === 'Enter') { e.preventDefault(); sound.note(front.i, 'open'); openAt(front.i) }
   }
 
   if (gl === false) return <>{fallback}</>

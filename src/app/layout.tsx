@@ -25,10 +25,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body>
         <a href="#main" className="skip">Skip to content</a>
-        <PopFrame>
-          {children}
-          <Footer />
-        </PopFrame>
+        {children}
+        <Footer />
+        <PopFrame />
         <CommandPalette />
         <Ambient />
         <Recorder />

@@ -11,7 +11,7 @@ import { sound } from '@/ui/sound'
 import { CONTEXT_WALLS, columns, outlineShape, ROOMS, roomBBox, roomCenter, W, type Room, type RoomId } from './plan'
 import type { Sky } from './sky'
 import { useRoomFlight } from './useRoomFlight'
-import { setPop } from '@/pop/pop'
+import { popTo } from '@/pop/pop'
 import { archedWalls } from './arches'
 import { FIGURE_H, Walker, figureMesh, setPose } from './figures'
 import { VisitorLabel } from './VisitorLabel'
@@ -287,7 +287,6 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       return [Math.min(...ys), el.clientWidth - Math.max(...xs), el.clientHeight - Math.max(...ys), Math.min(...xs)]
     }
     const inset = (b: number[], r: number) => `inset(${b[0]}px ${b[1]}px ${b[2]}px ${b[3]}px round ${r}px)`
-    const floorRect = (L: Live) => inset(floorBox(L), 2)
     // climbing out of a room: the page's paper shrinks onto that room's floor, following it as the camera lifts
     // (measured each frame, so it stays glued to the room instead of aiming at where the room was), then fades into it
     let rise: { L: Live; t0: number } | null = null
@@ -315,24 +314,8 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       for (const o of live) if (o !== L) later(() => { o.sp.t = 0 }, roomCenter(o.r).distanceTo(c0) * 2)
       later(() => { ctxSp.t = 0 }, 30)
       L.hov.t = 0.35
-      // the camera settles over the room; a paper card lands on its floor with the page's outline for a beat; then the
-      // room page opens out of that card (PopFrame), over a still of the plan
-      void tween(framed(L), HOVER_MS, inOut).then((done) => {
-        if (!done) return
-        renderer.render(scene, cam)
-        const still = new Promise<string | null>((res) => renderer.domElement.toBlob((b) => res(b ? URL.createObjectURL(b) : null), 'image/webp', 0.85))
-        floor.style.transition = 'none'; floor.style.clipPath = floorRect(L); floor.style.opacity = '0'; floor.style.visibility = 'visible'
-        floor.dataset.open = ''; floor.dataset.wait = ''
-        void floor.offsetHeight
-        floor.style.transition = 'opacity .16s ease-out'; floor.style.opacity = '1'
-        const rect = floorBox(L)
-        void Promise.all([still, new Promise((r) => setTimeout(r, 200))]).then(([shot]) => {
-          setPop({ rect, shot })
-          const html = document.documentElement
-          html.dataset.arrive = ''; window.setTimeout(() => delete html.dataset.arrive, 1400)
-          router.push(L.r.href)
-        })
-      })
+      // the camera settles over the room, then its page opens straight out of the room's floor (a pop-up, see pop.ts)
+      void tween(framed(L), HOVER_MS, inOut).then((done) => { if (done) popTo(router.push, L.r.href, floorBox(L)) })
       return true
     }
     bindEnter(enter)
@@ -559,10 +542,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       <div ref={northEl} className={styles.north} aria-hidden="true">N</div>
       <VisitorLabel ref={labelEl} visit={label.visit} now={label.now} />
       <BellCard ref={bellEl} status={bell} onClose={closeBell} onNote={sendNote} />
-      <div ref={floorEl} className={styles.floor} aria-hidden="true">
-        <div className={styles.skelBar} />
-        <div className={styles.skel}><i /><b /><span /><span /><span className={styles.short} /><em /></div>
-      </div>
+      <div ref={floorEl} className={styles.floor} aria-hidden="true" />
     </>
   )
 }

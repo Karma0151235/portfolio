@@ -1,6 +1,0 @@
-.frame { position: relative; z-index: 1; min-height: 100vh; background: var(--paper); }
-.behind { position: fixed; inset: 0; z-index: 0; background: var(--paper-home); }
-.behind img { width: 100%; height: 100%; display: block; }
-/* the plan dims a little as the room lifts off it */
-.behind::after { content: ''; position: absolute; inset: 0; background: #0b1230; opacity: 0; animation: dim ease-out both; }
-@keyframes dim { to { opacity: .16; } }

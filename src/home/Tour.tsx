@@ -37,9 +37,9 @@ export function TourLink() {
 
   return (
     <>
-      <button ref={opener} type="button" className={styles.link} onClick={show}>
+      <button ref={opener} type="button" className={styles.link} onClick={show} aria-label="Watch the tour, one minute">
         <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 1.5v7l6-3.5z" /></svg>
-        Watch the tour <span className={styles.len}>1 min</span>
+        Tour <span className={styles.len}>1 min</span>
       </button>
       {open && createPortal(
         <div className={styles.backdrop} onClick={(e) => { if (e.target === e.currentTarget) hide() }}>

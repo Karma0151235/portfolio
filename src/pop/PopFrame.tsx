@@ -1,42 +1,27 @@
 'use client'
-import { usePathname } from 'next/navigation'
-import { useLayoutEffect, useRef, useState } from 'react'
-import { takePop } from './pop'
-import styles from './pop.module.css'
-
-const OPEN_MS = 720
+import { usePathname, useRouter } from 'next/navigation'
+import { useEffect, useLayoutEffect } from 'react'
+import { insetsOf, landed, popTo } from './pop'
 
 /**
- * Every page sits in this frame. Arriving from the plan, the page opens out of the room's floor like a card lifted
- * off the model: it starts clipped to the floor, already rendered, and grows to the full screen over the plan's still,
- * which dims behind it. Any other arrival is untouched.
+ * Lets every in-site card link (marked data-pop) open its page out of itself, and tells a pop-up in flight that the
+ * next page has committed so the browser can start growing it.
  */
-export function PopFrame({ children }: { children: React.ReactNode }) {
+export function PopFrame() {
   const path = usePathname()
-  const frame = useRef<HTMLDivElement>(null)
-  const [shot, setShot] = useState<string | null>(null)
-  useLayoutEffect(() => {
-    const p = takePop(), el = frame.current
-    if (!p || !el) return
-    setShot(p.shot ?? '')
-    const [t, r, b, l] = p.rect.map((v) => Math.max(0, v))
-    const a = el.animate(
-      [{ clipPath: `inset(${t}px ${r}px ${b}px ${l}px round 10px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }],
-      { duration: OPEN_MS, easing: 'cubic-bezier(.32, .72, 0, 1)' },
-    )
-    a.onfinish = a.oncancel = () => { setShot(null); if (p.shot) URL.revokeObjectURL(p.shot) }
-    return () => a.cancel()
-  }, [path])
-  return (
-    <>
-      {shot !== null && (
-        <div className={styles.behind} aria-hidden="true" style={{ animationDuration: `${OPEN_MS}ms` }}>
-          {/* a blob still of the plan, shown for under a second: not a content image for next/image */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {shot && <img src={shot} alt="" />}
-        </div>
-      )}
-      <div ref={frame} className={styles.frame} data-popping={shot !== null || undefined}>{children}</div>
-    </>
-  )
+  const router = useRouter()
+  useLayoutEffect(() => { landed() }, [path])
+  useEffect(() => {
+    const click = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const a = (e.target as Element).closest?.('a[data-pop]') as HTMLAnchorElement | null
+      if (!a || a.target || a.origin !== location.origin) return
+      e.preventDefault()
+      popTo(router.push, a.pathname + a.search + a.hash, insetsOf(a.getBoundingClientRect()))
+    }
+    // capture: runs before Next's Link, which then sees the click handled and stands aside (its onClick, e.g. the note, still runs)
+    document.addEventListener('click', click, true)
+    return () => document.removeEventListener('click', click, true)
+  }, [router])
+  return null
 }
