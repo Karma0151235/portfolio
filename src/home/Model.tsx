@@ -291,7 +291,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     // (measured each frame, so it stays glued to the room instead of aiming at where the room was), then fades into it
     let rise: { L: Live; t0: number } | null = null
     // the same 680ms as going in (a 420ms descent, then the 260ms wipe), played the other way round
-    const RISE_MS = 680
+    const RISE_MS = 560
     const riseStep = () => {
       if (!rise) return
       const p = (performance.now() - rise.t0) / RISE_MS

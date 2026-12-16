@@ -152,4 +152,7 @@ export type Award = {
   blurb: string
   /** related story, e.g. /projects/finintel */
   story?: string
+  /** what kind of event it was, and how it went, for the chips */
+  kind: 'Hackathon' | 'Case competition' | 'Selective programme'
+  place: 'Podium' | 'Top 10%' | 'Selected'
 }

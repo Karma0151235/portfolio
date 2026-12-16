@@ -41,7 +41,7 @@ export function PlanLink({ room, className, note, children }: { room?: string; c
         leaving = id
         // the mirror of going in: this page shrinks back to the room's size on the plan, then the camera climbs out
         const home = id && ROOMS.find((r) => r.id === id)
-        if (home && location.pathname === home.href) { e.preventDefault(); popBack(router.push, `/?from=${id}`, { toPlan: true, ms: 560 }) }
+        if (home && location.pathname === home.href) { e.preventDefault(); popBack(router.push, `/?from=${id}`, { toPlan: true, ms: 460 }) }
       }}>
       {children}
     </Link>

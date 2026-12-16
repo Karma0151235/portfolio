@@ -1,125 +1,160 @@
 'use client'
 import Link from 'next/link'
-import { startTransition, useEffect, useRef, useState, ViewTransition, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Award } from '@/content/types'
+import { grow } from '@/pop/pop'
 import { sound } from '@/ui/sound'
 import bay from '@/rooms/bayplan.module.css'
+import tt from '@/rooms/turntable.module.css'
 import styles from './treasury.module.css'
 
 const COLS = 3
+type Marks = Record<string, ReactNode[]>
+type Chip = { name: string; ids: number[] | null; sep?: boolean; count?: number }
+
+const chipsFor = (awards: Award[]): Chip[] => {
+  const of = (f: (a: Award) => boolean) => awards.flatMap((a, i) => (f(a) ? [i] : []))
+  const kinds = [['Hackathons', 'Hackathon'], ['Case competitions', 'Case competition'], ['Selective programmes', 'Selective programme']] as const
+  return [
+    { name: 'All', ids: null },
+    ...kinds.map(([name, k], n) => ({ name, ids: of((a) => a.kind === k), sep: n === kinds.length - 1 })),
+    ...(['Podium', 'Top 10%'] as const).map((p) => { const ids = of((a) => a.place === p); return { name: p, ids, count: ids.length } }),
+  ]
+}
 
 /**
- * The treasury drawn in plan: one bay per award. A bay expands in place into a panel that covers the plan
- * (shared-name ViewTransition morph), and collapses back on Close or Escape, returning focus to the bay.
+ * The treasury drawn in plan: one bay per award, its logos on the floor, and a lamp that follows the cursor across
+ * it. The chips light the bays they hold and dim the rest. A bay opens a small framed card that grows out of the bay
+ * itself and shrinks back into it on Close or Escape, returning focus to the bay.
+ * Logos arrive pre-rendered from the server (`bayMarks` small, `panelMarks` drawn in), so no path data ships here.
  */
-type Marks = Record<string, ReactNode[]>
-
-/** Logos arrive pre-rendered from the server (`bayMarks` small, `panelMarks` drawn in), so no path data ships to the browser. */
 export function AwardPlan({ awards, bayMarks, panelMarks, photos = {} }: { awards: Award[]; bayMarks: Marks; panelMarks: Marks; photos?: Record<string, ReactNode> }) {
   const [open, setOpen] = useState<string | null>(null)
+  const [chip, setChip] = useState(0)
+  const chips = chipsFor(awards)
   const closeRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const bays = useRef<Record<string, HTMLButtonElement | null>>({})
   const last = useRef<string | null>(null)
+  const openRef = useRef<string | null>(null)
   const rows = Math.ceil(awards.length / COLS)
   const current = awards.find((a) => a.slug === open)
 
-  const openRef = useRef<string | null>(open)
-  const show = (slug: string | null, i = 0) => {
-    sound.note(i, slug ? 'open' : 'back')
-    if (slug) last.current = slug
-    openRef.current = slug
-    startTransition(() => setOpen(slug))
+  const show = (slug: string, i: number) => { sound.note(i, 'open'); last.current = openRef.current = slug; setOpen(slug) }
+  // the card shrinks back into its bay, then goes (at once where nothing animates)
+  const hide = () => {
+    const slug = openRef.current, el = panelRef.current, from = slug ? bays.current[slug] : null
+    if (!slug) return
+    openRef.current = null; sound.note(0, 'back')
+    if (!el || !from || typeof el.animate !== 'function') { setOpen(null); return }
+    void grow(el, from, { reverse: true, ms: 380 }).then(() => setOpen((o) => (o === slug ? null : o)))
   }
+  const hideRef = useRef(hide); useLayoutEffect(() => { hideRef.current = hide })
 
-  // Escape works wherever focus is, even mid-morph: effects wait for the animation, so which bay is open is
-  // recorded by the handlers that open and close it, not read back from state
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && openRef.current) { openRef.current = null; sound.note(0, 'back'); startTransition(() => setOpen(null)) } }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && openRef.current) hideRef.current() }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [])
 
-  // on phones the award is a fixed sheet, so the page behind it stays put; on wider screens the panel sits
-  // in the page, so the page must keep scrolling (otherwise Close can be stranded above the fold)
+  // on phones the card is a fixed sheet, so the page behind it stays put
   useEffect(() => {
     if (!open || !window.matchMedia?.('(max-width: 760px)').matches) return
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = '' }
   }, [open])
 
+  // the card grows out of the bay that was pressed
+  useLayoutEffect(() => {
+    const el = panelRef.current, from = open ? bays.current[open] : null
+    if (open && el && from) void grow(el, from, { ms: 460 })
+  }, [open])
+
   useEffect(() => {
-    if (open) {
-      const top = panelRef.current?.getBoundingClientRect().top ?? 0
-      if (top < 72) window.scrollBy({ top: top - 72, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) // bring Close below the sticky top bar
-      closeRef.current?.focus({ preventScroll: true })
-    }
+    if (open) closeRef.current?.focus({ preventScroll: true })
     else if (last.current) bays.current[last.current]?.focus()
   }, [open])
 
+  // the lamp: a pool of light that follows the cursor over the plan
+  const site = useRef<HTMLDivElement>(null)
+  const onMove = (e: React.PointerEvent) => {
+    const el = site.current; if (!el || e.pointerType !== 'mouse') return
+    const r = el.getBoundingClientRect()
+    el.style.setProperty('--mx', `${e.clientX - r.left}px`); el.style.setProperty('--my', `${e.clientY - r.top}px`); el.dataset.lit = ''
+  }
+
+  const bar = useRef<HTMLDivElement>(null)
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null)
+  useLayoutEffect(() => {
+    const measure = () => { const b = bar.current?.querySelectorAll<HTMLButtonElement>('button')[chip]; if (b) setPill({ x: b.offsetLeft, w: b.offsetWidth }) }
+    measure(); window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [chip])
+  const members = chips[chip].ids
+
   return (
-    <div className={bay.site} style={{ '--cols': COLS, '--rows': rows } as React.CSSProperties}>
-      <div className={bay.walls}>
-        <ol className={bay.bays} inert={!!open}>
-          {awards.map((a, i) => (
-            <li key={a.slug} className={bay.cell}>
-              {open === a.slug ? (
-                <div className={`${bay.bay} ${styles.ghost}`} aria-hidden="true" />
-              ) : (
-                <ViewTransition name={`award-${a.slug}`} share="morph" default="none">
-                  <button ref={(el) => { bays.current[a.slug] = el }} type="button" className={`${bay.bay} ${styles.btn}`}
-                    aria-label={`${a.title}: details`} aria-haspopup="dialog" onClick={() => show(a.slug, i)}>
-                    <span className={bay.label}>{a.date.toUpperCase()}</span>
-                    <span className={bay.num}>{a.rank}</span>
-                    <span className={`${bay.art} ${styles.art}`}>
-                      {bayMarks[a.slug]?.map((m, k) => <span key={k} className={styles.logo}>{m}</span>)}
-                    </span>
-                    <span className={bay.tb}>
-                      <span className={bay.tt}><b>{a.title}</b><span>{a.detail}</span></span>
-                      <span className={bay.sheet}>SHEET<b>T-{String(i + 1).padStart(2, '0')}</b></span>
-                    </span>
-                  </button>
-                </ViewTransition>
-              )}
-            </li>
-          ))}
-        </ol>
-        <span className={bay.cols} aria-hidden="true">
-          {Array.from({ length: (COLS + 1) * (rows + 1) }, (_, i) => (
-            <i key={i} style={{ left: `${((i % (COLS + 1)) / COLS) * 100}%`, top: `${(Math.floor(i / (COLS + 1)) / rows) * 100}%` }} />
-          ))}
-        </span>
-        {current && (
-          <ViewTransition name={`award-${current.slug}`} share="morph" default="none">
-            <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="award-title" className={styles.panel}>
-              <div className={styles.pHead}>
-                <span className="eyebrow">{current.date}</span>
-                <button ref={closeRef} type="button" className={styles.close} onClick={() => show(null)}>Close ✕</button>
-              </div>
-              <div className={styles.pBody}>
-                <div>
+    <>
+      <div className={`${tt.chips} ${styles.chips}`} role="toolbar" aria-label="Sort the treasury" ref={bar}>
+        {pill && <span className={tt.pill} style={{ transform: `translateX(${pill.x}px)`, width: pill.w }} aria-hidden="true" />}
+        {chips.map((c, k) => (
+          <button key={c.name} type="button" className={tt.chip} aria-pressed={k === chip} onClick={() => setChip(k === chip && k ? 0 : k)}>
+            {c.name}
+            {c.count !== undefined && <span className={tt.count}>{c.count}</span>}
+            {c.sep && <span className={tt.sep} aria-hidden="true" />}
+          </button>
+        ))}
+      </div>
+      <div ref={site} className={`${bay.site} ${styles.site}`} style={{ '--cols': COLS, '--rows': rows } as React.CSSProperties}
+        onPointerMove={onMove} onPointerLeave={() => { if (site.current) delete site.current.dataset.lit }}>
+        <div className={bay.walls}>
+          <ol className={bay.bays} inert={!!open}>
+            {awards.map((a, i) => (
+              <li key={a.slug} className={bay.cell} data-dim={members && !members.includes(i) ? '' : undefined}>
+                <button ref={(el) => { bays.current[a.slug] = el }} type="button" className={`${bay.bay} ${styles.btn}`}
+                  aria-label={`${a.title}: details`} aria-haspopup="dialog" onClick={() => show(a.slug, i)}>
+                  <span className={bay.label}>{a.date.toUpperCase()}</span>
+                  <span className={bay.num}>{a.rank}</span>
+                  <span className={`${bay.art} ${styles.art}`}>
+                    {bayMarks[a.slug]?.map((m, k) => <span key={k} className={styles.logo}>{m}</span>)}
+                  </span>
+                  <span className={bay.tb}>
+                    <span className={bay.tt}><b>{a.title}</b><span>{a.detail}</span></span>
+                    <span className={bay.sheet}>SHEET<b>T-{String(i + 1).padStart(2, '0')}</b></span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <span className={bay.cols} aria-hidden="true">
+            {Array.from({ length: (COLS + 1) * (rows + 1) }, (_, i) => (
+              <i key={i} style={{ left: `${((i % (COLS + 1)) / COLS) * 100}%`, top: `${(Math.floor(i / (COLS + 1)) / rows) * 100}%` }} />
+            ))}
+          </span>
+          {current && (
+            <>
+              <div className={styles.veil} aria-hidden="true" onClick={hide} />
+              <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="award-title" className={styles.panel}>
+                {photos[current.slug] && <figure className={styles.photo}>{photos[current.slug]}</figure>}
+                <div className={styles.pText}>
+                  <div className={styles.pHead}>
+                    <span className="eyebrow">{current.date} · {current.kind}</span>
+                    <button ref={closeRef} type="button" className={styles.close} onClick={hide}>Close ✕</button>
+                  </div>
                   <h2 id="award-title" className={styles.pTitle}>{current.title}</h2>
                   <p className={styles.pNum}>{current.detail}</p>
                   <p className={styles.blurb}>{current.blurb}</p>
-                  {current.story && <Link href={current.story} className={styles.story}>Read the story →</Link>}
-                  {photos[current.slug] && (
+                  <div className={styles.pFoot}>
                     <div className={styles.pLogosSmall}>
                       {panelMarks[current.slug]?.map((m, k) => <span key={k} className={styles.pLogoSmall}>{m}</span>)}
                     </div>
-                  )}
-                </div>
-                {photos[current.slug] ? (
-                  <figure className={styles.photo}>{photos[current.slug]}</figure>
-                ) : (
-                  <div className={styles.pLogos}>
-                    {panelMarks[current.slug]?.map((m, k) => <span key={k} className={styles.pLogo}>{m}</span>)}
+                    {current.story && <Link href={current.story} className={styles.story} data-pop>Read the story →</Link>}
                   </div>
-                )}
+                </div>
               </div>
-            </div>
-          </ViewTransition>
-        )}
+            </>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   )
 }

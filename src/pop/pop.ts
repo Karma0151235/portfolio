@@ -21,7 +21,7 @@ export const roomShapes = new Map<string, [number, number][]>()
 export const landed = () => { arrived.forEach((f) => f()); arrived = [] }
 /** the plan asks whether it was reached by a pop-back (it then skips its own paper and climbs out as the page lands) */
 export const takeBack = () => { const b = back; back = false; return b }
-export const BACK_SHRINK_MS = 470
+export const BACK_SHRINK_MS = 360
 
 /** insets of a rectangle from each viewport edge: top, right, bottom, left */
 export const insetsOf = (r: { top: number; left: number; right: number; bottom: number }) =>
@@ -101,7 +101,7 @@ export function popTo(push: Push, href: string, shape: Shape, ms = 560) {
 }
 
 /** back up a level: this page shrinks into the shape it opened from (a room into its place on the plan) */
-export function popBack(push: Push, href: string, { toPlan = false, ms = 520 } = {}) {
+export function popBack(push: Push, href: string, { toPlan = false, ms = 460 } = {}) {
   if (!can()) { push(href); return }
   const o = opened.get(location.pathname)
   const shape: Shape = (toPlan && roomOnPlan(location.pathname)) || (o?.shape ?? { rect: [innerHeight * 0.22, innerWidth * 0.3, innerHeight * 0.22, innerWidth * 0.3], radius: 12 })
