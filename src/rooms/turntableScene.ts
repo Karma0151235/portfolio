@@ -33,7 +33,7 @@ export type Turntable = {
   dispose(): void
 }
 
-const R = 8, W = 2.2, IDLE = 0.0022, LIFT = 1.2, SINK = 0.14, HOLD_MS = 4200
+const R = 8.6, W = 2.2, IDLE = 0.0022, LIFT = 1.2, SINK = 0.14, HOLD_MS = 4200
 const HEIGHTS = [5.8, 5.0, 5.5, 4.7, 5.2, 4.9]
 // the colonnade: broader pillars, taller, a nave either side of them
 const ROW = { gap: 7.2, w: 3.4, d: 2.2, heights: [6.2, 7.0, 6.6, 6.4], nave: 3.2, az: -0.36, elev: 0.36, frustum: 17.5 }
@@ -121,13 +121,13 @@ export function createTurntable(o: TurntableOpts): Turntable {
   const ground = new Mesh(groundGeo, groundMat); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground)
 
   const cam = new OrthographicCamera(-1, 1, 1, -1, -200, 400)
-  const FRUSTUM = row ? ROW.frustum : 21, ELEV = row ? ROW.elev : 0.5, TY = 0
+  const FRUSTUM = row ? ROW.frustum : 23, ELEV = row ? ROW.elev : 0.72, TY = 0 // high enough that the pillars at the sides of the ring stand clear of each other
   const resize = () => {
     const w = host.clientWidth, h = host.clientHeight, a = w / Math.max(1, h), f = FRUSTUM * Math.max(1, 1.15 / a)
     renderer.setSize(w, h, false)
-    // the view sits a little low so the ring rides high, clear of the caption under it
+    // the ring sits a touch low, so the far pillars clear the filters above it
     // (the colonnade sits lower instead, leaving headroom for a chosen pillar to rise)
-    const k = f * (row ? 0.02 : 0.07)
+    const k = f * (row ? 0.02 : -0.015)
     cam.left = (-f * a) / 2; cam.right = (f * a) / 2; cam.top = f / 2 - k; cam.bottom = -f / 2 - k; cam.updateProjectionMatrix()
   }
   cam.position.set(0, Math.sin(ELEV) * 100 + TY, Math.cos(ELEV) * 100); cam.lookAt(0, TY, 0)

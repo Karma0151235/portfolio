@@ -18,6 +18,27 @@ export type FigureHandle = {
   reduced: boolean
   update(p: number, t: number): void
   place(w: number, h: number, p: number): void
+  /** the finished drawing's extent in the camera's view (relative to where it looks); with `insets`, the camera frames it */
+  extent?: Extent
+  /** room kept clear around the drawing (for its labels), in px */
+  insets?(w: number, h: number): Insets
+}
+export type Extent = { x0: number; x1: number; y0: number; y1: number }
+export type Insets = { t: number; r: number; b: number; l: number }
+
+/**
+ * The camera's window for a drawing: its extent fitted into the box left inside `ins`, never zoomed in past 2.2× the
+ * figure's own frustum (so a small drawing doesn't swell). Without an extent, the frustum alone, centred.
+ */
+export function frameDrawing(w: number, h: number, frustum: number, ext?: Extent, ins?: Insets) {
+  const a = w / h, fr = frustum * Math.max(1, 1.15 / a) // portrait boxes: zoom out so the drawing keeps its width
+  if (!ext || !ins) return { left: (-fr * a) / 2, right: (fr * a) / 2, top: fr / 2, bottom: -fr / 2 }
+  const sw = Math.max(40, w - ins.l - ins.r), sh = Math.max(40, h - ins.t - ins.b)
+  const ew = (ext.x1 - ext.x0) * 1.06, eh = (ext.y1 - ext.y0) * 1.06 // a little air, and room for the sway
+  const s = Math.max(ew / sw, eh / sh, fr / h / 2.2) // world units per px
+  const cx = (ext.x0 + ext.x1) / 2, cy = (ext.y0 + ext.y1) / 2
+  const left = cx - (ins.l + sw / 2) * s, top = cy + (ins.t + sh / 2) * s
+  return { left, right: left + w * s, top, bottom: top - h * s }
 }
 
 type Registry = { add(h: FigureHandle): () => void }
@@ -65,9 +86,7 @@ export function SketchStage({ children }: { children: React.ReactNode }) {
         if (!compiled.get(f)) continue
         const tr = f.track ? f.track.getBoundingClientRect() : r
         const p = f.reduced ? 1 : computeProgress(tr.top, tr.height, H)
-        const a = r.width / r.height, fr = f.frustum * Math.max(1, 1.15 / a) // portrait boxes: zoom out so the drawing keeps its width
-        f.cam.left = (-fr * a) / 2; f.cam.right = (fr * a) / 2
-        f.cam.top = fr / 2; f.cam.bottom = -fr / 2
+        Object.assign(f.cam, frameDrawing(r.width, r.height, f.frustum, f.extent, f.insets?.(r.width, r.height)))
         f.cam.position.set(18, 15, 18); f.cam.lookAt(0, f.lookY, 0); f.cam.updateProjectionMatrix()
         f.update(p, f.reduced ? 0 : t)
         r3.setViewport(r.left, H - r.bottom, r.width, r.height)

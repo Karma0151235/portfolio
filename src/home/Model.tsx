@@ -470,18 +470,26 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       for (const L of live) { if (mode === 'model') L.hov.t = L === hover || lit.current.includes(L.r.id) ? 1 : 0; (L.floor.material as MeshBasicMaterial).opacity = 0.03 + Math.max(0, L.hov.x) * 0.1 }
       for (const s of springs) { s.v += (s.t - s.x) * s.k; s.v *= s.d; s.x += s.v }
       ctx.scale.y = Math.max(0.001, ctxSp.x)
+      // each room's name floats over it on a paper tag; tags that would touch are nudged apart, the higher one upward
+      const tags: { lbl: HTMLDivElement; x: number; y: number; w: number; h: number }[] = []
       live.forEach((L, i) => {
         L.g.scale.y = Math.max(0.001, L.sp.x * (1 + L.hov.x * 0.18))
         const lbl = labels.current[i]; if (!lbl) return
         const c = roomCenter(L.r); tmp.set(c.x, L.r.h * L.g.scale.y + 3, -c.y); pivot.localToWorld(tmp); tmp.project(cam)
-        lbl.style.transform = `translate(${((tmp.x + 1) / 2) * el.clientWidth}px, ${((1 - tmp.y) / 2) * el.clientHeight}px) translate(-50%, -100%)`
-        lbl.style.opacity = String(mode === 'intro' ? 0 : L.r.hidden ? Math.max(0, Math.min(1, L.hov.x)) : 0.9)
+        tags.push({ lbl, x: ((tmp.x + 1) / 2) * el.clientWidth, y: ((1 - tmp.y) / 2) * el.clientHeight, w: lbl.offsetWidth, h: lbl.offsetHeight })
+        lbl.style.opacity = String(mode === 'intro' ? 0 : L.r.hidden ? Math.max(0, Math.min(1, L.hov.x)) : 1)
       })
+      tags.sort((a, b) => b.y - a.y)
+      for (let i = 0; i < tags.length; i++) for (let j = 0; j < i; j++) {
+        const a = tags[j], b = tags[i] // b is the higher on screen (smaller y)
+        if (Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 4 && a.y - b.y < b.h + 3) b.y = a.y - b.h - 3
+      }
+      for (const t of tags) t.lbl.style.transform = `translate(${t.x}px, ${t.y}px) translate(-50%, -100%)`
       relight()
       // the sun-path drawing builds with the context, and leaves with it when a room is entered
       const s = skyRef.current, shown = mode === 'intro' ? 0 : Math.max(0, Math.min(1, ctxSp.x))
       study.visible = !!s && shown > 0.02
-      arcMat.opacity = 0.55 * shown; ringMat.opacity = 0.22 * shown
+      arcMat.opacity = 0.32 * shown; ringMat.opacity = 0.18 * shown
       const up = !!s && s.alt > 0
       if (s) dirOf(s.alt, s.az, sunPos).multiplyScalar(DOME)
       sunRay.visible = up
@@ -495,7 +503,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
         node.style.transform = `translate(${((tmp.x + 1) / 2) * el.clientWidth}px, ${((1 - tmp.y) / 2) * el.clientHeight}px) translate(-50%, -50%)`
         node.style.opacity = String(o)
       }
-      hourPos.forEach((v, h) => put(hourEls.current[h], s ? v : null, shown * (s && Math.abs(h - hourNow(s)) < 0.6 ? 0.25 : 0.85)))
+      hourPos.forEach((v, h) => put(hourEls.current[h], s ? v : null, shown * (s && Math.abs(h - hourNow(s)) < 0.6 ? 0.2 : 0.55)))
       put(sunEl.current, up ? sunPos : null, shown)
       put(northEl.current, s ? north : null, shown * 0.8)
       // the figures walk only while the model is at rest; they leave with it when a room is entered

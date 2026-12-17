@@ -89,9 +89,13 @@ export const work: Story[] = [
         body: 'In emergency dispatch, the first minute shapes the outcome, yet there is a **gap** between what the caller says and what the receiving hospital knows is coming.',
         figure: {
           builder: 'gap',
-          params: { from: '999 call', to: 'Hospital', closed: false },
+          params: {},
           caption: 'The lost minute',
-          labels: [{ anchor: 'gap', value: 'The golden minute', caption: 'LOST BETWEEN CALL AND HOSPITAL', side: 'right', red: true, dy: -30 }],
+          labels: [
+            { anchor: 'call', value: '999 call', caption: 'WHAT THE CALLER SAYS', side: 'left' },
+            { anchor: 'hospital', value: 'Hospital', caption: 'WHAT IT KNOWS IS COMING', side: 'right' },
+            { anchor: 'gap', value: 'The golden minute', caption: 'LOST IN BETWEEN', side: 'right', red: true, band: 'bottom' },
+          ],
           brief: "Claim: a gap between what the caller says and what the hospital knows. Drawing: the call and the hospital, with an open gap between them.",
         },
       },
@@ -213,9 +217,12 @@ export const work: Story[] = [
         body: 'When a campaign misses plan, ops teams lose days **arguing about why** instead of deciding what to do next.',
         figure: {
           builder: 'gap',
-          params: { from: 'Plan', to: 'Actual', closed: false, vertical: true },
+          params: { vertical: true },
           caption: 'Plan versus actual',
-          labels: [{ anchor: 'gap', value: 'The miss', caption: 'WHY? NOBODY AGREES', side: 'right', red: true, dy: -30 }],
+          labels: [
+            { anchor: 'plan', value: 'Plan', caption: 'WHAT WAS PROMISED', side: 'left' },
+            { anchor: 'gap', value: 'The miss', caption: 'WHY? NOBODY AGREES', side: 'right', red: true },
+          ],
           brief: "Claim: a missed plan leads to days of arguing about why. Drawing: plan and actual with the gap left open.",
         },
       },
@@ -282,9 +289,12 @@ export const work: Story[] = [
         body: '**Live multiplayer rooms** turn revision into something friends do together, in ==Bahasa Melayu and English==.',
         figure: {
           builder: 'crowd',
-          params: { count: 24, grouped: true },
+          params: { rooms: 2, per: 4 },
           caption: 'Multiplayer rooms',
-          labels: [{ anchor: 'inside', value: 'Live rooms', caption: 'BM · ENGLISH', side: 'right', red: true, dy: -30 }],
+          labels: [
+            { anchor: 'inside', value: 'Live rooms', caption: 'REVISION, TOGETHER', side: 'left', red: true },
+            { anchor: 'other', value: 'BM · English', caption: 'ONE GAME, TWO LANGUAGES', side: 'right' },
+          ],
           brief: "Claim: live multiplayer rooms turn revision into something friends do together, in BM and English. Drawing: a group of students inside one shared room.",
         },
       },
@@ -326,9 +336,9 @@ export const work: Story[] = [
         body: 'First-time visitors to MST Golf Arena didn\'t know **how to start**, or **where to go**.',
         figure: {
           builder: 'scatter',
-          params: { count: 18, ordered: false, wander: true },
+          params: { count: 12, ordered: false, wander: true, entrance: true },
           caption: 'A lost first visit',
-          labels: [{ anchor: 'cluster', value: 'Where to?', caption: 'FIRST-TIME VISITORS', side: 'left', dy: 30 }],
+          labels: [{ anchor: 'visitor', value: 'Where to?', caption: 'A FIRST-TIME VISITOR', side: 'left', red: true }],
           brief: "Claim: first-time visitors didn't know how to start or where to go. Drawing: visitors wandering the ground with no path.",
         },
       },
@@ -342,9 +352,12 @@ export const work: Story[] = [
         body: 'The flows placed ==Top 3== at the Figma Make-a-thon KL and won ==both Sponsors\' Choice awards== (MST Golf Arena and Airfoil Studio).',
         figure: {
           builder: 'platform',
-          params: { tiers: 3, podium: true },
-          caption: 'Top 3',
-          labels: [{ anchor: 'top', value: 'Top 3', caption: '+ 2× SPONSORS\' CHOICE', side: 'right', red: true, dy: -20 }],
+          params: { tiers: 3, podium: true, cups: 2 },
+          caption: 'Top 3, and both sponsors',
+          labels: [
+            { anchor: 'top', value: 'Top 3', caption: 'FIGMA MAKE-A-THON KL', side: 'left', red: true },
+            { anchor: 'cups', value: '2×', caption: 'SPONSORS\' CHOICE', side: 'right', red: true },
+          ],
           brief: "Claim: Top 3 at the Figma Make-a-thon and both Sponsors' Choice awards. Drawing: a podium with the team on it.",
         },
       },

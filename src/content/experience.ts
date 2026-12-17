@@ -19,7 +19,7 @@ export const experience: Story[] = [
       {
         heading: 'Fifty people, a pile of manual HR work.',
         body: 'Junzo runs on **50+ executives and consultants**. HR processes lived in scattered manual workflows that every team handled its own way.',
-        figure: { builder: 'desks', params: { count: 50, teams: 6 }, frustum: 19, caption: 'Every team, its own paperwork', labels: [ { anchor: 'cluster', value: '50+', caption: 'EXECUTIVES & CONSULTANTS', side: 'left', dy: 30 }, { anchor: 'pile', value: 'Manual', caption: 'A DIFFERENT PILE PER TEAM', side: 'right', dy: -30 } ], brief: "Claim: 50+ people, HR handled differently by every team. Drawing: desks in six team clusters, each stacking its paperwork its own way." },
+        figure: { builder: 'desks', params: { count: 24, teams: 6 }, frustum: 19, caption: 'Every team, its own paperwork', labels: [ { anchor: 'cluster', value: '50+', caption: 'EXECUTIVES & CONSULTANTS', side: 'left', dy: 30 }, { anchor: 'pile', value: 'Manual', caption: 'A DIFFERENT PILE PER TEAM', side: 'right', dy: -30 } ], brief: "Claim: 50+ people, HR handled differently by every team. Drawing: desks in six team clusters, each stacking its paperwork its own way." },
       },
       {
         heading: 'A migration nobody could afford to stall.',
@@ -31,7 +31,7 @@ export const experience: Story[] = [
         body: 'Adoption reached ==95%==, and manual processing time fell by ==90%==.',
         figure: {
           builder: 'crowd',
-          params: { count: 54, grouped: true },
+          params: { count: 20, grouped: true },
           caption: 'Everyone inside the structure',
           labels: [
             { anchor: 'inside', value: '95%', caption: 'PLATFORM ADOPTION', side: 'right', red: true, dy: -30 },
@@ -81,7 +81,7 @@ export const experience: Story[] = [
         body: 'Passing a phase gate meant producing **90+ artefacts**. Across **65+ teams** that made compliance slow and fragile, and the largest initiatives risked being obsolete by the time they landed.',
         figure: {
           builder: 'stack',
-          params: { sheets: 90, ring: 65 },
+          params: { sheets: 90, ring: 32 },
           caption: 'Artefacts per project',
           frustum: 13,
           labels: [

@@ -23,8 +23,11 @@ export type LabelSpec = {
   value: string
   caption: string
   red?: boolean
+  /** which edge of the figure the chip keeps to */
   side: 'left' | 'right'
-  /** vertical offset of the chip from the anchor, px */
+  /** the band the chip sits in, above or below the drawing; by default, whichever half of the drawing it points at */
+  band?: 'top' | 'bottom'
+  /** breaks a tie when the anchor sits mid-drawing (negative: above) */
   dy?: number
   /** progress (0..1) at which the label fades in */
   showAt?: number

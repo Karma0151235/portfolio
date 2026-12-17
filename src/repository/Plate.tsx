@@ -5,9 +5,15 @@ export function Plate({ seed }: { seed: string }) {
   const r = rng(seed.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 2147483647)
   const n = 3 + Math.floor(r() * 4)
   const iso = (x: number, y: number, z: number) => [60 + (x - y) * 8.66, 58 + (x + y) * 5 - z * 10] as const
-  const blocks = Array.from({ length: n }, () => ({ x: Math.floor(r() * 5) - 2, y: Math.floor(r() * 5) - 2, h: 0.6 + r() * 2.6, red: false }))
-    .sort((a, b) => a.x + a.y - (b.x + b.y))
-  blocks[Math.floor(r() * n)].red = true
+  // no two blocks on one plot, so none cuts through another
+  const taken = new Set<string>(), blocks: { x: number; y: number; h: number; red: boolean }[] = []
+  for (let k = 0; blocks.length < n && k < 60; k++) {
+    const x = Math.floor(r() * 5) - 2, y = Math.floor(r() * 5) - 2, h = 0.6 + r() * 2.6
+    if (taken.has(`${x},${y}`)) continue
+    taken.add(`${x},${y}`); blocks.push({ x, y, h, red: false })
+  }
+  blocks.sort((a, b) => a.x + a.y - (b.x + b.y))
+  blocks[Math.floor(r() * blocks.length)].red = true
   const face = (pts: (readonly [number, number])[]) => pts.map((p) => p.join(',')).join(' ')
   return (
     <svg viewBox="0 0 120 84" aria-hidden="true">
