@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/seo/meta'
 import { RoomHeader } from '@/rooms/RoomHeader'
 import { SongSchool } from '@/songschool/SongSchool'
 import { TopBar } from '@/ui/TopBar'
 import styles from '@/rooms/room.module.css'
 
-export const metadata: Metadata = { title: 'Song School', description: 'Where the music on this site comes from: twenty out-of-copyright tunes on one quiet piano. Pick a record, set how loud.' }
+export const metadata: Metadata = pageMeta({ path: '/song-school', title: 'Song School', description: 'Where the music on this site comes from: twenty out-of-copyright tunes on one quiet piano. Pick a record, set how loud.' })
 
 export default function SongSchoolRoom() {
   return (

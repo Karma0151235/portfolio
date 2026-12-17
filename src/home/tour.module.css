@@ -24,3 +24,4 @@
 @media (max-width: 640px) { .backdrop { padding: 12px; } .player { padding: 8px; } }
 @media (prefers-reduced-motion: reduce) { .backdrop, .player { animation: none; } }
 .len { font-weight: 400; font-size: 11.5px; color: var(--mute); }
+@media (max-width: 480px) { .len { display: none; } .link { padding: 0 12px; } }

@@ -85,3 +85,10 @@
 .navSep { margin: 0 8px 0 2px; }
 /* phones keep the five rooms on one line; privacy stays in the footer */
 @media (max-width: 480px) { .navSep, .nav .navQuiet { display: none; } }
+/* phones: the copy keeps a margin on the right too, and the three pills stay on one line so the model has room below */
+@media (max-width: 480px) {
+  .copy { right: 24px; }
+  .links { gap: 8px; }
+  .links .set, .links .cta { padding: 0 12px; }
+  .lbl { font-size: 9.5px; padding: 2px 5px 1px; }
+}

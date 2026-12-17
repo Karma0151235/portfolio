@@ -79,7 +79,7 @@ export function Verger({ index, onLight, onGo }: {
           )}
         </section>
       )}
-      <form className={styles.ask} onSubmit={submit} role="search">
+      <form className={styles.ask} onSubmit={submit} role="search" data-clear="bottom">
         <Crozier />
         <label htmlFor="verger" className="sr-only">Ask the verger about Stephen&apos;s work</label>
         <input ref={input} id="verger" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask the verger about his work…" autoComplete="off" enterKeyHint="search" maxLength={160} />

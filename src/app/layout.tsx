@@ -1,6 +1,7 @@
 import { site } from '@/content/site'
 import type { Metadata } from 'next'
 import { Analytics } from '@vercel/analytics/next'
+import { SpeedInsights } from '@vercel/speed-insights/next'
 import { PopFrame } from '@/pop/PopFrame'
 import { Hanken_Grotesk, Newsreader } from 'next/font/google'
 import { Ambient } from '@/ui/Ambient'
@@ -9,6 +10,7 @@ import { Footer } from '@/ui/Footer'
 import { Recorder } from '@/visits/Recorder'
 import './globals.css'
 import { SketchStage } from '@/sketch/SketchStage'
+import { JsonLd, personLd, websiteLd } from '@/seo/jsonLd'
 
 // headings in Newsreader, a calm editorial serif with optical sizes; everything else in Hanken Grotesk
 const sans = Hanken_Grotesk({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--font-sans' })
@@ -19,12 +21,16 @@ export const metadata: Metadata = {
   title: { default: 'Stephen Tee', template: '%s · Stephen Tee' },
   description: 'From the business case to the build. I turn a business problem into a working product, and measure what it changed.',
   openGraph: { type: 'website', siteName: 'Stephen Tee' },
+  twitter: { card: 'summary_large_image' },
+  // the résumé as plain text, for tools that read a page rather than look at it
+  alternates: { types: { 'text/plain': '/resume.txt' } },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body>
+        <JsonLd items={[websiteLd(), personLd()]} />
         <a href="#main" className="skip">Skip to content</a>
         <SketchStage>
           {children}
@@ -35,6 +41,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Ambient />
         <Recorder />
         {process.env.VERCEL && <Analytics />}
+        {/* how fast the site answers taps and clicks for real visitors, not the test browser */}
+        {process.env.VERCEL && <SpeedInsights />}
       </body>
     </html>
   )

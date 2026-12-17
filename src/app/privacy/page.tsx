@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/seo/meta'
 import { site } from '@/content'
 import { RoomHeader } from '@/rooms/RoomHeader'
 import { TopBar } from '@/ui/TopBar'
 import room from '@/rooms/room.module.css'
 import styles from './privacy.module.css'
 
-export const metadata: Metadata = { title: 'Privacy', description: 'What this site keeps about visitors, where it goes, and how to have it deleted.' }
+export const metadata: Metadata = pageMeta({ path: '/privacy', title: 'Privacy', description: 'What this site keeps about visitors, where it goes, and how to have it deleted.' })
 
 const ROWS: [string, string, string][] = [
   ['Visits', 'When a visit began and which rooms were opened, under a random id this browser makes up. No name, no IP address.', 'Kept so past visits can walk the plan as figures. The total and today\'s count are shown on the plan.'],

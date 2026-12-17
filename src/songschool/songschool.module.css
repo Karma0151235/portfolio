@@ -1,7 +1,8 @@
 .room { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; margin-top: 48px; align-items: start; }
-.stage { position: sticky; top: 72px; display: grid; gap: 18px; }
+/* the column never grows to fit the canvas, or the canvas (sized from the deck) would keep it wide */
+.stage { position: sticky; top: 72px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .deck { width: 100%; aspect-ratio: 4 / 3; touch-action: pan-y; }
-.deck canvas { display: block; }
+.deck canvas { display: block; max-width: 100%; }
 
 /* no WebGL: a flat record, still turning with the music */
 .flat {

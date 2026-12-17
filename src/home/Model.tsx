@@ -234,12 +234,41 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     let figHover: Fig | null = null, pinned: Fig | null = null, shownFig: Fig | null = null, lastT = performance.now()
 
     // camera
-    const view = { elev: Math.PI / 2 - 0.001, az: 0, rot: 0, zoom: 1, tx: 0, tz: 0 }
+    // lift: how far the phone layout's fit (below) applies; 1 resting on the plan, 0 framed over a room
+    const view = { elev: Math.PI / 2 - 0.001, az: 0, rot: 0, zoom: 1, tx: 0, tz: 0, lift: 1 }
     let rotVel = IDLE, elevT = REST.elev
     const placeCam = () => {
       const R = 300, e = view.elev
       cam.position.set(view.tx + Math.sin(view.az) * Math.cos(e) * R, Math.sin(e) * R, view.tz + Math.cos(view.az) * Math.cos(e) * R)
-      cam.lookAt(view.tx, 0, view.tz); cam.zoom = view.zoom; cam.updateProjectionMatrix()
+      cam.lookAt(view.tx, 0, view.tz); cam.zoom = view.zoom
+      const w = el.clientWidth, h = el.clientHeight, l = view.lift
+      const k = 1 + (clear.k - 1) * l, cy = h / 2 + (clear.cy - h / 2) * l
+      // shrink by k about the screen's middle, then move the middle down to cy (in pixels, whatever the zoom)
+      if (Math.abs(k - 1) < 1e-3 && Math.abs(cy - h / 2) < 0.5) cam.clearViewOffset()
+      else cam.setViewOffset(w, h, w / 2 - w / (2 * k), h / 2 - cy / k, w / k, h / k)
+      cam.updateProjectionMatrix()
+    }
+    /**
+     * Phones: the copy and its buttons sit over the top of the screen and the verger's box near the bottom, so the
+     * model is shrunk (never below half size) and moved into the gap between them instead of drawn under them.
+     * Elsewhere the model sits beside the copy and this stays at rest.
+     */
+    const clear = { k: 1, cy: 0, top: -Infinity }
+    // the model's height on screen at full size, its labels and sun path included, per pixel of width; those sit above
+    // the model, so what you see is centred a little above the model's own middle (LEAN, also per pixel of width)
+    const NEED = 0.82, LEAN = 0.09
+    const measureClear = () => {
+      const w = el.clientWidth, h = el.clientHeight, r = el.getBoundingClientRect()
+      clear.k = 1; clear.cy = h / 2; clear.top = -Infinity
+      if (!narrow()) return
+      const top = document.querySelector('[data-clear=top]')?.getBoundingClientRect()
+      const bottom = document.querySelector('[data-clear=bottom]')?.getBoundingClientRect()
+      if (!top || !bottom || !bottom.height) return
+      const t = top.bottom - r.top + 22, b = bottom.top - r.top - 10
+      if (b - t < 80) return
+      clear.k = Math.min(1, Math.max(0.5, (b - t) / (w * NEED)))
+      clear.cy = (t + b) / 2 + LEAN * w * clear.k
+      clear.top = t - 12
     }
     // in portrait, widen the frustum until everything on the site, the bell included, fits across however the model turns
     const ACROSS = 2 * siteReach() + 6
@@ -247,10 +276,13 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     const resize = () => {
       const w = el.clientWidth, h = el.clientHeight, a = w / h, f = FR * fit()
       renderer.setSize(w, h)
+      measureClear()
       cam.left = (-f * a) / 2; cam.right = (f * a) / 2; cam.top = f / 2; cam.bottom = -f / 2; cam.updateProjectionMatrix()
       if (mode === 'model' || mode === 'intro') pivot.position.x = modelX()
     }
-    const ro = new ResizeObserver(resize)
+    const ro = new ResizeObserver(() => { resize(); placeCam() })
+    // the copy can change height after the model starts (fonts arriving, a returning visitor's name)
+    const copyEl = document.querySelector('[data-clear=top]')
 
     // tweens
     let tweenRaf = 0
@@ -273,11 +305,11 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     const later = (fn: () => void, ms: number) => timers.push(setTimeout(fn, ms))
 
     let mode: 'intro' | 'model' | 'flying' = 'intro'
-    resize(); ro.observe(el)
+    resize(); ro.observe(el); if (copyEl) ro.observe(copyEl)
 
     const framed = (L: Live) => {
       const c = roomCenter(L.r), [, , bw, bh] = roomBBox(L.r), a = el.clientWidth / el.clientHeight, f = FR * fit()
-      return { rot: Math.round(view.rot / (Math.PI * 2)) * Math.PI * 2, elev: Math.PI / 2 - 0.001, az: 0, zoom: Math.min((f * a) / (bw * 1.08), f / (bh * 1.08)), tx: pivot.position.x + c.x, tz: -c.y }
+      return { rot: Math.round(view.rot / (Math.PI * 2)) * Math.PI * 2, elev: Math.PI / 2 - 0.001, az: 0, zoom: Math.min((f * a) / (bw * 1.08), f / (bh * 1.08)), tx: pivot.position.x + c.x, tz: -c.y, lift: 0 }
     }
     /** the room's floor on screen, as insets from each edge: top, right, bottom, left */
     const floorBox = (L: Live) => {
@@ -348,7 +380,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     const rebuild = () => { if (flown()) return; ctxSp.t = 1; live.forEach((o, i) => later(() => { o.sp.t = 1 }, 40 + i * 45)) }
     const back = from ? live.find((x) => x.r.id === from) : undefined
     if (reduced) {
-      Object.assign(view, REST); ctxSp.x = ctxSp.t = 1; live.forEach((o) => { o.sp.x = o.sp.t = 1 }); mode = 'model'
+      Object.assign(view, REST, { lift: 1 }); ctxSp.x = ctxSp.t = 1; live.forEach((o) => { o.sp.x = o.sp.t = 1 }); mode = 'model'
     } else if (back) {
       Object.assign(view, framed(back)); back.sp.x = back.sp.t = 1; mode = 'flying'; onFlying(true)
       placeCam()
@@ -360,7 +392,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
         if (flown()) return
         if (!popped) rise = { L: back, t0: performance.now() }
         later(rebuild, 150)
-        void tween({ ...REST, zoom: 1, tx: 0, tz: 0 }, RISE_MS, inOut).then((done) => { if (done && !flown()) { mode = 'model'; onFlying(false) } })
+        void tween({ ...REST, zoom: 1, tx: 0, tz: 0, lift: 1 }, RISE_MS, inOut).then((done) => { if (done && !flown()) { mode = 'model'; onFlying(false) } })
         later(() => onFlying(false), 420) // the copy comes back as the model settles, not after
       }))
       if (popped) later(lift, BACK_SHRINK_MS); else lift()
@@ -482,9 +514,17 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
         lbl.style.opacity = String(mode === 'intro' ? 0 : L.r.hidden ? Math.max(0, Math.min(1, L.hov.x)) : 1)
       })
       tags.sort((a, b) => b.y - a.y)
+      // phones: a tag nudged up into the copy above goes sideways instead, kept on screen
+      const ceil = view.lift > 0.5 ? clear.top : -Infinity, W = el.clientWidth
       for (let i = 0; i < tags.length; i++) for (let j = 0; j < i; j++) {
         const a = tags[j], b = tags[i] // b is the higher on screen (smaller y)
-        if (Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 4 && a.y - b.y < b.h + 3) b.y = a.y - b.h - 3
+        if (Math.abs(a.x - b.x) >= (a.w + b.w) / 2 + 4 || a.y - b.y >= b.h + 3) continue
+        const up = a.y - b.h - 3
+        if (up - b.h >= ceil) { b.y = up; continue }
+        const side = (a.w + b.w) / 2 + 4, right = a.x + side, left = a.x - side
+        const fits = (x: number) => x - b.w / 2 >= 6 && x + b.w / 2 <= W - 6
+        b.x = b.x >= a.x ? (fits(right) ? right : left) : (fits(left) ? left : right)
+        b.x = Math.min(W - 6 - b.w / 2, Math.max(6 + b.w / 2, b.x))
       }
       for (const t of tags) t.lbl.style.transform = `translate(${t.x}px, ${t.y}px) translate(-50%, -100%)`
       relight()

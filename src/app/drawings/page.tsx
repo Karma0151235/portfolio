@@ -1,14 +1,16 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/seo/meta'
 import { DrawingSet, PDF, SHEETS } from '@/drawings/DrawingSet'
 import styles from '@/drawings/drawings.module.css'
 import { RoomHeader } from '@/rooms/RoomHeader'
 import { TopBar } from '@/ui/TopBar'
 import room from '@/rooms/room.module.css'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: '/drawings',
   title: 'Drawing set',
   description: `The portfolio as ${SHEETS.length} A3 sheets: every role and project with its numbers, recognition and education. Download it as a PDF.`,
-}
+})
 
 export default function Drawings() {
   return (

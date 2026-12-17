@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/seo/meta'
 import Link from 'next/link'
 import { site } from '@/content'
 import { RoomHeader } from '@/rooms/RoomHeader'
@@ -7,7 +8,7 @@ import { TopBar } from '@/ui/TopBar'
 import room from '@/rooms/room.module.css'
 import styles from './contact.module.css'
 
-export const metadata: Metadata = { title: 'Contact', description: 'LinkedIn, GitHub and Kattis.' }
+export const metadata: Metadata = pageMeta({ path: '/contact', title: 'Contact', description: 'How to reach Stephen Tee: email, LinkedIn, GitHub and Kattis.' })
 
 const LINKS: [string, string, string][] = [
   ['LinkedIn', site.links.linkedin, 'stephen-tee'],

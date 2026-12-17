@@ -20,3 +20,8 @@
 @keyframes turn { to { transform: rotate(360deg) } }
 @media (max-width: 760px) { .nowTitle { display: none } }
 @media (prefers-reduced-motion: reduce) { .disc { animation: none } }
+/* touch screens: the back link and the room in the breadcrumb get a finger-sized hit area without moving */
+@media (pointer: coarse) {
+  .home { padding: 14px 10px; margin: -8px -8px; }
+  .crumb { padding: 14px 6px; margin: -14px -6px; }
+}

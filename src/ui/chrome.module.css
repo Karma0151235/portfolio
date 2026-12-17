@@ -44,3 +44,8 @@
 
 /* the levels are always a white card, whatever the sky behind them */
 .levels { --ink: #1F3FBF; --text: #0E1A33; --mute: #4A5570; color: var(--ink); }
+/* touch screens: the sound chips reach a finger-sized hit area; the pair keeps its look and spacing */
+@media (pointer: coarse) {
+  .sound .chip { position: relative; }
+  .sound .chip::after { content: ''; position: absolute; inset: -9px -2px; }
+}

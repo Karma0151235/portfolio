@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/seo/meta'
 import { experience } from '@/content'
 import { LOGOS } from '@/logos'
 import { BayPlan, bayItems } from '@/rooms/BayPlan'
@@ -7,7 +8,7 @@ import { Turntable, type TurntableFilter, type TurntableItem } from '@/rooms/Tur
 import { TopBar } from '@/ui/TopBar'
 import styles from '@/rooms/room.module.css'
 
-export const metadata: Metadata = { title: 'Experience', description: 'Three internships: moving a consultancy onto one HR platform, redesigning how a bank governs its biggest projects, and building AI proofs of concept for conglomerates.' }
+export const metadata: Metadata = pageMeta({ path: '/experience', title: 'Experience', description: 'Three internships: moving a consultancy onto one HR platform, redesigning how a bank governs its biggest projects, and building AI proofs of concept for conglomerates.' })
 
 /** the industry each role sat in, and what kind of firm it was (on the caption) */
 const INDUSTRY = { Consulting: '#B07D1E', Banking: '#1F3FBF', Technology: '#2E7A57' } as const

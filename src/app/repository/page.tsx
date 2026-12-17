@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/seo/meta'
 import { RoomHeader } from '@/rooms/RoomHeader'
 import { Shelf } from '@/repository/Shelf'
 import { TopBar } from '@/ui/TopBar'
 import styles from '@/rooms/room.module.css'
 
-export const metadata: Metadata = { title: 'Repository', description: 'The chapter house: essays and everything else I have built.' }
+export const metadata: Metadata = pageMeta({ path: '/repository', title: 'Repository', description: 'The chapter house: essays and everything else I have built.' })
 
 export default function RepositoryRoom() {
   return (

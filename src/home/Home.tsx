@@ -89,7 +89,7 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
       {gl === true && <Model reduced={reduced} sky={sky} from={from} lit={lit} onFlying={setFlying} onReady={() => setReady(true)} bindEnter={(fn) => { enter.current = fn }} onFail={() => { enter.current = null; setFailed(true) }} visitors={visitors} />}
       {gl === false && <div className={styles.fallbackWrap}><PlanFallback /></div>}
       {from && gl === true && !ready && !reduced && <div className={styles.cover} aria-hidden="true" />}
-      <div className={styles.copy}>
+      <div className={styles.copy} data-clear="top">
         <div className="eyebrow">{site.name} · Kuala Lumpur{name ? ` · Hello, ${name}` : ''}</div>
         <h1>{site.headline}</h1>
         <p>I turn a business problem into a working product, and measure what it changed.</p>

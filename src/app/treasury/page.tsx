@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/seo/meta'
 import Image from 'next/image'
 import { recognition } from '@/content'
 import { RoomHeader } from '@/rooms/RoomHeader'
@@ -9,7 +10,7 @@ import { VisitorsBook } from '@/bell/VisitorsBook'
 import { Logo } from '@/ui/Logo'
 import styles from '@/rooms/room.module.css'
 
-export const metadata: Metadata = { title: 'Treasury', description: 'Recognition: hackathons, case competitions and selections, with who ran them.' }
+export const metadata: Metadata = pageMeta({ path: '/treasury', title: 'Treasury', description: 'Recognition: hackathons, case competitions and selections, with who ran them.' })
 
 export default function TreasuryRoom() {
   return (

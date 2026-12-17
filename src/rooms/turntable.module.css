@@ -78,3 +78,5 @@
 /* the colonnade: a lower stage, the dates sit on the floor under the pillars */
 .room[data-layout='row'] .stage { height: clamp(600px, 80vh, 740px); cursor: default; }
 .room[data-layout='row'] .labels span { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+/* touch screens: the chips reach a finger-sized hit area without spreading the row out */
+@media (pointer: coarse) { .chip::after { content: ''; position: absolute; inset: -7px -2px; } }

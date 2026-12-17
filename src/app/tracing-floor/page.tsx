@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/seo/meta'
 import { tracing } from '@/content/tracing'
 import { SketchStage } from '@/sketch/SketchStage'
 import { StorySteps } from '@/story/StorySteps'
@@ -8,10 +9,11 @@ import { PlanLink } from '@/home/PlanLink'
 import story from '@/story/story.module.css'
 import styles from './tracing.module.css'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: '/tracing-floor',
   title: 'Tracing Floor',
   description: 'How this site was designed: a list of links that became a floor plan, a sound switch that became a room, a volume slider that became a balance.',
-}
+})
 
 export default function TracingFloor() {
   return (

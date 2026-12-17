@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/seo/meta'
 import { work } from '@/content'
 import { LOGOS } from '@/logos'
 import { BayPlan, bayItems } from '@/rooms/BayPlan'
@@ -8,7 +9,7 @@ import { VERTICALS, VERTICAL_NAMES } from '@/content/verticals'
 import { TopBar } from '@/ui/TopBar'
 import styles from '@/rooms/room.module.css'
 
-export const metadata: Metadata = { title: 'Projects', description: 'Six projects, from a multi-agent analyst for a bank to a public-works transparency portal, sorted by the industry they serve.' }
+export const metadata: Metadata = pageMeta({ path: '/projects', title: 'Projects', description: 'Six projects, from a multi-agent analyst for a bank to a public-works transparency portal, sorted by the industry they serve.' })
 
 const fmt = (o: (typeof work)[number]['outcomes'][number]) => `${o.prefix ?? ''}${o.value}${o.suffix ?? ''}`
 

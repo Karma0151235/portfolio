@@ -53,3 +53,5 @@
 .stepper li[data-on] { color: var(--ink); }
 .stepper i { position: absolute; left: 10px; bottom: 3px; height: 1px; background: var(--ink); width: calc((100% - 20px) * (var(--at) + 1) / var(--n)); transition: width .8s cubic-bezier(.32, .72, 0, 1); }
 @media (prefers-reduced-motion: reduce) { .beat, .reel, .frame, .stepper i { transition: none; } .beat { opacity: 1; transform: none; } }
+/* touch screens: the way back is a finger's height to tap */
+@media (pointer: coarse) { .back { padding-block: 14px; margin-block: -14px; } }
