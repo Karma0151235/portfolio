@@ -8,6 +8,7 @@ import { CommandPalette } from '@/ui/CommandPalette'
 import { Footer } from '@/ui/Footer'
 import { Recorder } from '@/visits/Recorder'
 import './globals.css'
+import { SketchStage } from '@/sketch/SketchStage'
 
 // headings in Newsreader, a calm editorial serif with optical sizes; everything else in Hanken Grotesk
 const sans = Hanken_Grotesk({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--font-sans' })
@@ -25,7 +26,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body>
         <a href="#main" className="skip">Skip to content</a>
-        {children}
+        <SketchStage>
+          {children}
+        </SketchStage>
         <Footer />
         <PopFrame />
         <CommandPalette />

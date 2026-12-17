@@ -3,7 +3,6 @@ import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
 import type { OrthographicCamera, Scene, Group, WebGLRenderer } from 'three'
 import { computeProgress } from './progress'
 import { hasWebGL } from './hasWebGL'
-import { revealOnFirstFrame } from '@/sketch/reveal'
 
 export type FigureHandle = {
   el: HTMLElement
@@ -67,24 +66,38 @@ type Registry = { add(h: FigureHandle): () => void }
 const StageCtx = createContext<Registry | null>(null)
 export const useSketchStage = () => useContext(StageCtx)
 
-/** One fixed, transparent canvas for every figure on the page, drawn with scissor viewports. */
+/**
+ * One fixed, transparent canvas for every figure on the site, drawn with scissor viewports. It lives in the root layout
+ * and outlives page changes: a fresh full-screen WebGL canvas shows black for its first frames, which flashed through
+ * every transition into a page with drawings. WebGL starts when the first figure registers, so pages without drawings
+ * never load it; with no figure on the page the canvas is hidden and idle. A stage inside another passes through.
+ */
 export function SketchStage({ children }: { children: React.ReactNode }) {
+  const outer = useContext(StageCtx)
+  if (outer) return <>{children}</>
+  return <RootStage>{children}</RootStage>
+}
+
+function RootStage({ children }: { children: React.ReactNode }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const figures = useRef(new Set<FigureHandle>())
+  const wake = useRef<() => void>(() => {})
   const registry = useMemo<Registry>(() => ({
-    add(h) { figures.current.add(h); return () => { figures.current.delete(h) } },
+    add(h) { figures.current.add(h); wake.current(); return () => { figures.current.delete(h) } },
   }), [])
 
   useEffect(() => {
     const cv = canvas.current
     if (!cv || !hasWebGL()) return
-    let renderer: WebGLRenderer | null = null, raf = 0, gone = false
+    let renderer: WebGLRenderer | null = null, raf = 0, gone = false, started = false
+    const start = () => {
+      if (started || !figures.current.size) return
+      started = true
     // three.js arrives beside the page; the drawings start once it has
     void import('three').then(({ WebGLRenderer, PCFSoftShadowMap }) => {
     if (gone) return
     try { renderer = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true }) } catch { return }
     const r3 = renderer
-    revealOnFirstFrame(r3)
     r3.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     r3.shadowMap.enabled = true
     r3.shadowMap.type = PCFSoftShadowMap
@@ -92,10 +105,15 @@ export function SketchStage({ children }: { children: React.ReactNode }) {
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
       if (document.hidden) return
+      // while the next page is held back to be drawn, don't draw either: every frame drawn here makes the browser show the
+      // page as it stands, which is half-drawn (black) until then
+      if (document.documentElement.dataset.slide?.startsWith('hold')) return
       // size from the canvas box itself so mobile URL-bar changes can't skew the viewport mapping
       const W = cv.clientWidth, H = cv.clientHeight, pr = r3.getPixelRatio()
+      if (!figures.current.size) { if (cv.style.visibility !== 'hidden') cv.style.visibility = 'hidden'; return } // idle between pages
       if (cv.width !== Math.floor(W * pr) || cv.height !== Math.floor(H * pr)) r3.setSize(W, H, false)
       r3.setScissorTest(false); r3.clear(); r3.setScissorTest(true)
+      let drew = false
       const t = now / 1000
       for (const f of figures.current) {
         const r = f.el.getBoundingClientRect()
@@ -114,19 +132,24 @@ export function SketchStage({ children }: { children: React.ReactNode }) {
         f.update(p, f.reduced ? 0 : t)
         r3.setViewport(r.left, H - r.bottom, r.width, r.height)
         r3.setScissor(sl, H - sb, sr - sl, sb - st)
-        r3.render(f.scene, f.cam)
+        r3.render(f.scene, f.cam); drew = true
         f.place(r.width, r.height, p)
       }
+      // shown only once something is drawn on it
+      if (drew && cv.style.visibility) cv.style.visibility = ''
     }
     raf = requestAnimationFrame(frame)
     })
-    return () => { gone = true; cancelAnimationFrame(raf); renderer?.dispose(); renderer?.forceContextLoss() }
+    }
+    wake.current = start
+    start()
+    return () => { gone = true; wake.current = () => {}; cancelAnimationFrame(raf); renderer?.dispose(); renderer?.forceContextLoss() }
   }, [])
 
   return (
     <StageCtx.Provider value={registry}>
       {children}
-      <canvas ref={canvas} aria-hidden="true" style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 1 }} />
+      <canvas ref={canvas} data-stage aria-hidden="true" style={{ visibility: 'hidden', position: 'fixed', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 1 }} />
     </StageCtx.Provider>
   )
 }

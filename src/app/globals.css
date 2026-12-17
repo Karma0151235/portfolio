@@ -73,17 +73,19 @@ html.pop::view-transition-new(root) { animation: none; }
 html.pop-back::view-transition-old(root) { z-index: 1; animation: none; }
 html.pop-back::view-transition-new(root) { animation: none; }
 /* previous / next (pop.ts slideTo): the page leaves the way the reader is going, quickly, and the next follows it in and
-   settles; next goes left, previous goes right, as pages turn. The next page waits ~130ms: the browser can take that
-   long to draw it into its snapshot, and shows black until it has */
-html.slide-next, html.slide-prev { view-transition-name: root; }
-html.slide-next::view-transition-old(root) { animation: 260ms cubic-bezier(.4, 0, 1, 1) both slide-to-l; }
-html.slide-next::view-transition-new(root) { animation: var(--pop-ms) cubic-bezier(.16, 1, .3, 1) 130ms both slide-from-r; }
-html.slide-prev::view-transition-old(root) { animation: 260ms cubic-bezier(.4, 0, 1, 1) both slide-to-r; }
-html.slide-prev::view-transition-new(root) { animation: var(--pop-ms) cubic-bezier(.16, 1, .3, 1) 130ms both slide-from-l; }
+   settles; next goes left, previous goes right, as pages turn. The live page moves (its drawings follow, being drawn
+   where their windows are), and the drawings' canvas fades with it. */
+html[data-slide^='out'] main { animation: 170ms cubic-bezier(.4, 0, 1, 1) both slide-to-l; }
+html[data-slide='out-prev'] main { animation-name: slide-to-r; }
+html[data-slide^='hold'] main { opacity: 0; }
+html[data-slide^='in'] main { animation: 420ms cubic-bezier(.16, 1, .3, 1) both slide-from-r; }
+html[data-slide='in-prev'] main { animation-name: slide-from-l; }
 @keyframes slide-to-l { to { translate: -72px 0; opacity: 0; } }
 @keyframes slide-to-r { to { translate: 72px 0; opacity: 0; } }
 @keyframes slide-from-r { from { translate: 96px 0; opacity: 0; } }
 @keyframes slide-from-l { from { translate: -96px 0; opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

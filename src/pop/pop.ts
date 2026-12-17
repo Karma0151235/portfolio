@@ -119,11 +119,25 @@ export function popBack(push: Push, href: string, { toPlan = false, ms = 460 } =
 
 /**
  * Step sideways through a sequence (a story's previous and next): the page slides away the way the reader is going and
- * the next one follows it in, like turning a page. The motion itself is CSS (globals.css, html.slide-next/-prev).
+ * the next one follows it in, like turning a page. It moves the live page (no snapshots), so nothing can be caught
+ * half-drawn; the motion is CSS (globals.css, html[data-slide]), with blank paper for the moment between the two.
  */
-export function slideTo(push: Push, href: string, dir: 'next' | 'prev', ms = 460) {
-  if (!can()) { push(href); return }
-  run(`slide-${dir}`, ms, () => push(href), null)
+/** how long the next page waits unseen before it slides in */
+const HOLD_MS = 0
+
+export function slideTo(push: Push, href: string, dir: 'next' | 'prev', out = 170) {
+  if (typeof document === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) { push(href); return }
+  const html = document.documentElement, done = () => { if (html.dataset.slide?.endsWith(dir)) delete html.dataset.slide }
+  html.dataset.slide = `out-${dir}`
+  setTimeout(() => {
+    // the next page has committed: it starts unseen, and slides in from the next task
+    arrived.push(() => {
+      html.dataset.slide = `hold-${dir}`
+      setTimeout(() => { html.dataset.slide = `in-${dir}`; setTimeout(done, 600) }, HOLD_MS)
+    })
+    push(href)
+    setTimeout(() => { if (html.dataset.slide === `out-${dir}`) done() }, 2500) // never leave the page hidden
+  }, out)
 }
 
 /** grow an element on this page (a dialog) out of another's shape, or shrink it back: the same solid box as pages */
