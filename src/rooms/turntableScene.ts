@@ -7,6 +7,7 @@ import type { LogoDef } from '@/logos'
 import { lineMats } from '@/sketch/materials'
 import { rng } from '@/sketch/rng'
 import { sketchBox } from '@/sketch/sketchBox'
+import { revealOnFirstFrame } from '@/sketch/reveal'
 
 export type Pillar = { title: string; color: string; logos: LogoDef[]; date?: string }
 export type TurntableOpts = {
@@ -102,10 +103,14 @@ const spring = (s: Spring, k = 0.09, damp = 0.72) => { s.v += (s.t - s.x) * k; s
  * The Projects room as a turntable: one card pillar per project standing on two floor rings, turning slowly
  * like the home model. Drag to spin (a flick keeps its speed, then a spring settles a pillar facing you).
  */
+/** the ring's size on screen in world units (its height, with the back pillars, and its width) and where its middle sits */
+const RING_FIT = { h: 17.5, w: 27, c: 1.2 }
+
 export function createTurntable(o: TurntableOpts): Turntable {
   const { host, labels, pillars, reduced } = o
   const row = o.layout === 'row'
   const renderer = new WebGLRenderer({ antialias: true, alpha: true })
+  revealOnFirstFrame(renderer)
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap
   renderer.domElement.setAttribute('aria-hidden', 'true')
@@ -123,12 +128,22 @@ export function createTurntable(o: TurntableOpts): Turntable {
   const cam = new OrthographicCamera(-1, 1, 1, -1, -200, 400)
   const FRUSTUM = row ? ROW.frustum : 23, ELEV = row ? ROW.elev : 0.72, TY = 0 // high enough that the pillars at the sides of the ring stand clear of each other
   const resize = () => {
-    const w = host.clientWidth, h = host.clientHeight, a = w / Math.max(1, h), f = FRUSTUM * Math.max(1, 1.15 / a)
+    const w = host.clientWidth, h = host.clientHeight, a = w / Math.max(1, h)
     renderer.setSize(w, h, false)
-    // the ring sits a touch low, so the far pillars clear the filters above it
-    // (the colonnade sits lower instead, leaving headroom for a chosen pillar to rise)
-    const k = f * (row ? 0.02 : -0.015)
-    cam.left = (-f * a) / 2; cam.right = (f * a) / 2; cam.top = f / 2 - k; cam.bottom = -f / 2 - k; cam.updateProjectionMatrix()
+    if (row) {
+      // the colonnade sits lower, leaving headroom for a chosen pillar to rise
+      const f = FRUSTUM * Math.max(1, 1.15 / a), k = f * 0.02
+      cam.left = (-f * a) / 2; cam.right = (f * a) / 2; cam.top = f / 2 - k; cam.bottom = -f / 2 - k
+    } else {
+      // the ring is fitted into the room left above the caption (measured, so a short window shrinks the ring instead of
+      // running it into the title), with air under the filters; narrow screens are fitted by width instead
+      const cap = host.querySelector<HTMLElement>('[aria-live]')
+      const below = cap ? h - cap.offsetTop + 14 : 190, above = 26, room = Math.max(120, h - below - above)
+      const upp = Math.max(RING_FIT.h / room, RING_FIT.w / w) // world units per pixel
+      const top = (above + room / 2) * upp + RING_FIT.c
+      cam.left = (-w * upp) / 2; cam.right = (w * upp) / 2; cam.top = top; cam.bottom = top - h * upp
+    }
+    cam.updateProjectionMatrix()
   }
   cam.position.set(0, Math.sin(ELEV) * 100 + TY, Math.cos(ELEV) * 100); cam.lookAt(0, TY, 0)
   const ro = new ResizeObserver(resize); ro.observe(host); resize()

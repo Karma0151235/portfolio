@@ -29,7 +29,7 @@
 .pText { padding: 22px 26px 24px; }
 .pHead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .close {
-  min-height: 36px; padding: 0 14px; border: 1px solid rgba(31, 63, 191, .3); border-radius: 999px; background: #fff;
+  min-height: 36px; padding: 0 14px; border: 1px solid rgba(31, 63, 191, .3); border-radius: 999px; corner-shape: round; background: #fff;
   font: 11px var(--mono); color: var(--ink); cursor: pointer; transition: background-color .2s var(--ease-ui), scale .12s var(--ease-ui);
 }
 .close:active { scale: .97; }

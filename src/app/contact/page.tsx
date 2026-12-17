@@ -26,10 +26,10 @@ export default function ContactRoom() {
           {LINKS.map(([k, href, v]) => (
             <li key={k}><span className={styles.k}>{k}</span><a href={href} target="_blank" rel="noreferrer">{v} ↗</a></li>
           ))}
-          {site.resume && <li><span className={styles.k}>Résumé</span><span><Link href="/resume">the sheet →</Link><span className={styles.sep}> · </span><a href={site.resume} download>PDF ↓</a></span></li>}
+          {site.resume && <li><span className={styles.k}>Résumé</span><span><Link href="/resume" data-pop>the sheet →</Link><span className={styles.sep}> · </span><a href={site.resume} download>PDF ↓</a></span></li>}
         </ul>
-        <p className={styles.rec}><Link href="/treasury">Recognition lives in the Treasury: six placings and selections →</Link></p>
-        <Link href="/repository" className={styles.mark} aria-label="Repository">∗</Link>
+        <p className={styles.rec}><Link href="/treasury" data-pop>Recognition lives in the Treasury: six placings and selections →</Link></p>
+        <Link href="/repository" data-pop className={styles.mark} aria-label="Repository">∗</Link>
       </main>
     </>
   )

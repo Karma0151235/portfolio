@@ -7,6 +7,7 @@ import type { LogoDef } from '@/logos'
 import { drawLogos } from '@/rooms/turntableScene'
 import { rng } from '@/sketch/rng'
 import { sketchBox } from '@/sketch/sketchBox'
+import { revealOnFirstFrame } from '@/sketch/reveal'
 
 export type Layer = { color: string; thickness: number; logos: LogoDef[] }
 export type StrataOpts = { host: HTMLElement; layers: Layer[]; reduced: boolean; onPick(i: number): void }
@@ -32,6 +33,7 @@ const OUT = 3.4, PEEK = 1.1, HOVER = 0.35
 export function createStrata(o: StrataOpts): Strata {
   const { host, layers, reduced } = o
   const renderer = new WebGLRenderer({ antialias: true, alpha: true })
+  revealOnFirstFrame(renderer)
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap
   renderer.domElement.setAttribute('aria-hidden', 'true')

@@ -305,3 +305,9 @@ test('on a phone the hello is a sheet that a flick closes', async ({ browser }) 
   await expect(dialog).toHaveCount(0, { timeout: 5000 })
   await ctx.close()
 })
+
+test('"say hello" on the plan opens the onboarding again, whenever the visitor wants it', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'say hello' }).click()
+  await expect(page.getByRole('dialog', { name: 'Say hello' })).toBeVisible()
+})

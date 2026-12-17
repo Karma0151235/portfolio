@@ -5,8 +5,11 @@ import { grow } from '@/pop/pop'
 import { sound } from '@/ui/sound'
 import { useReducedMotion } from '@/ui/useReducedMotion'
 import styles from './tour.module.css'
+import { roomsSeen } from '@/visits/roomsSeen'
 
 const SEEN = 'pf.tour'
+/** rooms opened after which the visitor clearly knows their way, so the tour stops calling */
+export const WANDERED = 3
 /** open the tour from anywhere on the plan (the hello's last card does) */
 export const openTour = () => window.dispatchEvent(new Event('pf-tour'))
 
@@ -23,7 +26,8 @@ export function TourLink() {
   const backdrop = useRef<HTMLDivElement>(null)
   const hushed = useRef(false)
   // until the tour has been opened once in this browser, the button sends out rings: start here
-  const unseen = useSyncExternalStore(() => () => {}, () => { try { return !localStorage.getItem(SEEN) } catch { return false } }, () => false)
+  // rings only for someone still finding their way: not once they've watched it, nor once they've opened a few rooms
+  const unseen = useSyncExternalStore(() => () => {}, () => { try { return !localStorage.getItem(SEEN) && roomsSeen().length < WANDERED } catch { return false } }, () => false)
   const [opened, setOpened] = useState(false)
   const fresh = unseen && !opened
 

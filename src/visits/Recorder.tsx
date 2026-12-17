@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { isBot, roomFromPath } from './visits'
+import { noteRoom } from './roomsSeen'
 
 const ID = 'pf.visit', STARTED = 'pf.visit.started', ME = 'pf.me'
 
@@ -26,6 +27,8 @@ export function Recorder() {
   const path = usePathname()
   const last = useRef<string | null>(null)
   useEffect(() => {
+    const here = roomFromPath(path)
+    if (here) noteRoom(here)
     if (skipped()) return
     let id: string
     try {

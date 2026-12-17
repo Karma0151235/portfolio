@@ -72,7 +72,7 @@
 }
 .opt:hover { border-color: rgba(31, 63, 191, .45); background: #FAFBFE; }
 .key { font: 10.5px var(--mono); color: var(--mute); width: 20px; height: 18px; display: grid; place-items: center; border: 1px solid rgba(31, 63, 191, .18); border-radius: 4px; }
-.tick { margin-left: auto; width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(31, 63, 191, .22); display: grid; place-items: center; transition: background-color .25s var(--sheet), border-color .25s; }
+.tick { margin-left: auto; width: 20px; height: 20px; border-radius: 50%; corner-shape: round; border: 1px solid rgba(31, 63, 191, .22); display: grid; place-items: center; transition: background-color .25s var(--sheet), border-color .25s; }
 .tick path { stroke: #fff; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14; stroke-dashoffset: 14; transition: stroke-dashoffset .3s var(--sheet) .05s; }
 .opt[aria-pressed='true'] { border-color: var(--ink); background: rgba(31, 63, 191, .045); }
 .opt[aria-pressed='true'] .tick { background: var(--ink); border-color: var(--ink); animation: pop .35s var(--snap); }
@@ -89,7 +89,7 @@
 .ways { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; margin-top: 20px; transition: grid-template-columns .42s var(--sheet), column-gap .42s var(--sheet); }
 .ways[data-way='email'] { grid-template-columns: 1fr 0fr; column-gap: 0; }
 .ways[data-way='phone'] { grid-template-columns: 0fr 1fr; column-gap: 0; }
-.way { min-width: 0; overflow: hidden; border: 1px solid rgba(31, 63, 191, .18); border-radius: 13px; background: #fff; transition: border-color .2s, opacity .25s, scale 150ms ease-out; }
+.way { min-width: 0; overflow: hidden; border: 1px solid rgba(31, 63, 191, .22); border-radius: 13px; background: #fff; transition: border-color .2s, opacity .25s, scale 150ms ease-out; }
 .way:hover { border-color: rgba(31, 63, 191, .45); }
 .ways[data-way='email'] .way[data-way='phone'], .ways[data-way='phone'] .way[data-way='email'] { opacity: 0; border-color: transparent; pointer-events: none; }
 .ways[data-way='email'] .way[data-way='email'], .ways[data-way='phone'] .way[data-way='phone'] { border-color: var(--ink); }
@@ -97,9 +97,9 @@
 .way svg { fill: none; stroke: var(--ink); stroke-width: 1.3; }
 .chg { margin-left: auto; font: 10.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--mute); opacity: 0; transition: opacity .2s; }
 .way button[aria-expanded='true'] .chg { opacity: 1; }
-.way .field { margin: 0 14px; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .38s var(--sheet) .06s, margin .38s var(--sheet); }
+.way .field { margin: 0 14px; display: grid; grid-template-rows: minmax(0, 0fr); overflow: hidden; /* the folded field shows nothing, not a sliver of its input */ transition: grid-template-rows .38s var(--sheet) .06s, margin .38s var(--sheet); }
 .way .field > * { min-height: 0; overflow: hidden; }
-.way button[aria-expanded='true'] + .field { grid-template-rows: 1fr auto; margin-bottom: 12px; }
+.way button[aria-expanded='true'] + .field { grid-template-rows: minmax(0, 1fr) auto; margin-bottom: 12px; }
 .way button[aria-expanded='false'] + .field .err { display: none; }
 .quiet { display: block; margin: 14px auto 0; font: 13px var(--sans); color: var(--mute); background: none; border: 0; cursor: pointer; padding: 4px 2px; border-radius: 4px; transition: color .2s, scale 150ms ease-out; }
 .quiet:hover { color: var(--ink); }
@@ -119,3 +119,12 @@
 
 /* the thanks card's way on to the tour: a small play mark before the words */
 .go .play { width: 9px; height: 9px; margin-right: 9px; vertical-align: 0; fill: currentColor; }
+
+/* Apple-style continuous corners where the browser can draw them (the curve eases into the edge instead of a quarter
+   circle meeting it); a squircle reads tighter than a circle of the same radius, so the radii grow to match */
+@supports (corner-shape: squircle) {
+  .card { corner-shape: squircle; border-radius: 30px; }
+  .veil[data-sheet] .card { border-radius: 30px 30px 0 0; }
+  .go, .opt, .way, .way button { corner-shape: squircle; border-radius: 22px; }
+  .icon { corner-shape: squircle; border-radius: 14px; }
+}

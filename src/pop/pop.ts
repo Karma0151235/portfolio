@@ -69,7 +69,7 @@ export function boxFrames(shape: Shape, vw = innerWidth, vh = innerHeight, n = 2
   })
 }
 
-function run(cls: string, ms: number, go: () => void, motion: { pseudo: string; frames: Keyframe[] }, onLand?: () => void) {
+function run(cls: string, ms: number, go: () => void, motion: { pseudo: string; frames: Keyframe[] } | null, onLand?: () => void) {
   const html = document.documentElement
   html.style.setProperty('--pop-ms', `${ms}ms`)
   html.classList.add(cls)
@@ -77,7 +77,7 @@ function run(cls: string, ms: number, go: () => void, motion: { pseudo: string; 
     arrived.push(() => { onLand?.(); res() }); go()
     setTimeout(res, 3000) // never hold the old page longer than this
   }))
-  vt.ready.then(() => { html.animate(motion.frames, { duration: ms, easing: 'linear', fill: 'both', pseudoElement: motion.pseudo }) }).catch(() => {})
+  if (motion) vt.ready.then(() => { html.animate(motion.frames, { duration: ms, easing: 'linear', fill: 'both', pseudoElement: motion.pseudo }) }).catch(() => {})
   void vt.finished.finally(() => html.classList.remove(cls))
 }
 
@@ -97,7 +97,10 @@ function roomOnPlan(href: string): Shape | null {
 export function popTo(push: Push, href: string, shape: Shape, ms = 560) {
   if (!can()) { push(href); return }
   opened.set(path(href), { shape, from: location.pathname, y: scrollY })
-  run('pop', ms, () => push(href), { pseudo: '::view-transition-new(root)', frames: boxFrames(shape) })
+  // the browser can take a frame or two to draw the new page into its snapshot, and shows black until it has: the window
+  // stays clear for those first frames (the thing clicked still showing through), then comes up
+  const frames = boxFrames(shape).map((f, i, all) => ({ ...f, opacity: Math.min(1, Math.max(0, (i / (all.length - 1) - 0.17) / 0.1)) }))
+  run('pop', ms, () => push(href), { pseudo: '::view-transition-new(root)', frames })
 }
 
 /** back up a level: this page shrinks into the shape it opened from (a room into its place on the plan) */
@@ -112,6 +115,15 @@ export function popBack(push: Push, href: string, { toPlan = false, ms = 460 } =
   // returning to the page it was opened from: put that page back where it was scrolled, so the shape is there to land in
   const y = o && path(href) === o.from ? o.y : null
   run('pop-back', ms, () => push(href, y === null ? undefined : { scroll: false }), { pseudo: '::view-transition-old(root)', frames }, y === null ? undefined : () => scrollTo(0, y))
+}
+
+/**
+ * Step sideways through a sequence (a story's previous and next): the page slides away the way the reader is going and
+ * the next one follows it in, like turning a page. The motion itself is CSS (globals.css, html.slide-next/-prev).
+ */
+export function slideTo(push: Push, href: string, dir: 'next' | 'prev', ms = 460) {
+  if (!can()) { push(href); return }
+  run(`slide-${dir}`, ms, () => push(href), null)
 }
 
 /** grow an element on this page (a dialog) out of another's shape, or shrink it back: the same solid box as pages */

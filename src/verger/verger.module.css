@@ -1,9 +1,9 @@
 .verger { position: absolute; left: clamp(24px, 4vw, 56px); bottom: calc(clamp(24px, 5vh, 44px) + 46px); z-index: 3; width: min(420px, calc(100vw - 48px)); transition: opacity .35s var(--ease-ui); }
-.ask { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid rgba(31, 63, 191, .3); border-radius: 999px; padding: 5px 5px 5px 14px; box-shadow: 0 6px 20px rgba(14, 26, 51, .05); transition: border-color .2s var(--ease-ui), box-shadow .2s var(--ease-ui); }
+.ask { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid rgba(31, 63, 191, .3); border-radius: 999px; corner-shape: round; padding: 5px 5px 5px 14px; box-shadow: 0 6px 20px rgba(14, 26, 51, .05); transition: border-color .2s var(--ease-ui), box-shadow .2s var(--ease-ui); }
 .ask:focus-within { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(31, 63, 191, .12); }
 .ask input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 14px var(--sans); color: var(--text); user-select: text; -webkit-user-select: text; }
 .ask input::placeholder { color: var(--mute); opacity: .8; }
-.ask button { font: 11px var(--mono); color: #fff; background: var(--ink); border: 0; border-radius: 999px; padding: 8px 13px; min-height: 32px; cursor: pointer; transition: opacity .2s, transform .1s; }
+.ask button { font: 11px var(--mono); color: #fff; background: var(--ink); border: 0; border-radius: 999px; corner-shape: round; padding: 8px 13px; min-height: 32px; cursor: pointer; transition: opacity .2s, transform .1s; }
 .ask button:disabled { opacity: .35; cursor: default; }
 .ask button:not(:disabled):active { transform: scale(.96); }
 .mark { width: 16px; height: 16px; flex: none; color: var(--ink); }

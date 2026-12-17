@@ -23,6 +23,8 @@ export type LabelSpec = {
   value: string
   caption: string
   red?: boolean
+  /** a small name tag sitting right on its point, moving with the drawing, instead of a chip at the edge with a leader */
+  tag?: boolean
   /** which edge of the figure the chip keeps to */
   side: 'left' | 'right'
   /** the band the chip sits in, above or below the drawing; by default, whichever half of the drawing it points at */

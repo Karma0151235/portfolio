@@ -53,7 +53,7 @@
 .red { color: var(--red); }
 
 .steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4cqw; margin-top: 2.6cqw; padding-top: 2cqw; border-top: .06cqw solid var(--line); }
-.badge { display: inline-grid; place-items: center; width: 2cqw; height: 2cqw; border: .07cqw solid var(--ink); border-radius: 50%; font: .7cqw var(--mono); color: var(--ink); }
+.badge { display: inline-grid; place-items: center; width: 2cqw; height: 2cqw; border: .07cqw solid var(--ink); border-radius: 50%; corner-shape: round; font: .7cqw var(--mono); color: var(--ink); }
 .steps h3 { font: 500 1.3cqw/1.2 var(--sans); letter-spacing: -.02em; margin-top: 1cqw; }
 .steps p { font: 300 1cqw/1.55 var(--sans); color: #26324d; margin-top: .8cqw; }
 .steps small { display: block; margin-top: 1cqw; font: .55cqw var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--ink); opacity: .7; }
@@ -89,7 +89,7 @@
 
 /* the page around the sheets */
 .bar { max-width: 1180px; margin: 0 auto; padding: 0 24px 28px; display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
-.download { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: #fff; font: 12px var(--mono); text-decoration: none; }
+.download { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; corner-shape: round; background: var(--ink); color: #fff; font: 12px var(--mono); text-decoration: none; }
 .download:hover { filter: brightness(1.08); }
 .note { font: 12px var(--mono); color: var(--mute); }
 

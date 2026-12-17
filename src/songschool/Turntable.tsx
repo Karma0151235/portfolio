@@ -9,6 +9,7 @@ import { INK } from '@/styles/tokens'
 import { piano } from '@/ui/piano'
 import { lid, musicOn } from '@/ui/sound'
 import styles from './songschool.module.css'
+import { revealOnFirstFrame } from '@/sketch/reveal'
 
 /** a ring of n points in the xz plane */
 const ring = (r: number, n = 96) => {
@@ -35,6 +36,7 @@ export default function Turntable({ reduced, labels, onFail }: { reduced: boolea
     const el = host.current!
     let renderer: WebGLRenderer
     try { renderer = new WebGLRenderer({ antialias: true, alpha: true }) } catch { onFail(); return }
+    revealOnFirstFrame(renderer)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap
     el.appendChild(renderer.domElement)

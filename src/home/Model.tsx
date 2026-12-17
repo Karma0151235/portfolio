@@ -23,6 +23,7 @@ import { ringBell, sendNote } from '@/bell/client'
 import type { Joint, Ragdoll } from './ragdoll'
 import type { Visit } from '@/visits/visits'
 import styles from './home.module.css'
+import { revealOnFirstFrame } from '@/sketch/reveal'
 
 const FR = 120
 const IDLE = 0.0022
@@ -101,6 +102,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     const el = host.current!, floor = floorEl.current!
     let renderer: WebGLRenderer
     try { renderer = new WebGLRenderer({ antialias: true, alpha: true }) } catch { onFail(); return }
+    revealOnFirstFrame(renderer)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap
     el.appendChild(renderer.domElement)

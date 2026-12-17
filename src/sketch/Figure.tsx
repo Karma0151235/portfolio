@@ -17,7 +17,7 @@ const TOP = 44, BOTTOM = 34, EDGE = 14, GAP = 8, AIR = 18
  */
 export function bandLayout(w: number, h: number, bands: ('top' | 'bottom')[], chips: Chip[]) {
   const at = chips.map(() => ({ x: 0, y: 0 }))
-  const ins = { t: 36, r: 20, b: 36, l: 20 }
+  const ins: { t: number; r: number; b: number; l: number } = { t: 36, r: 20, b: 36, l: 20 }
   for (const band of ['top', 'bottom'] as const) {
     const idx = chips.map((_, i) => i).filter((i) => bands[i] === band)
     if (!idx.length) continue
@@ -39,7 +39,7 @@ export function bandLayout(w: number, h: number, bands: ('top' | 'bottom')[], ch
     }
     if (band === 'top') ins.t = y + AIR - GAP; else ins.b = h - y + AIR - GAP
   }
-  return { at, insets: ins }
+  return { at, insets: { ...ins, blocks: chips.map((c, i) => ({ x: at[i].x, y: at[i].y, w: c.w, h: c.h })) } }
 }
 
 type Props = { spec: FigureSpec; seed: number; n: number; track?: React.RefObject<HTMLElement | null>; clip?: React.RefObject<HTMLElement | null>; className?: string }
@@ -64,10 +64,38 @@ export function Figure({ spec, seed, n, track, clip, className }: Props) {
       const f = buildFigure(spec, seed)
       scene = f.scene
       const { root, cam, built, resolve, extent, bands } = f
-      const layout = (w: number, h: number) => bandLayout(w, h, bands, spec.labels.map((l, i) => {
-        const c = chips.current[i]
-        return { side: l.side, w: c?.offsetWidth ?? 0, h: c?.offsetHeight ?? 0 }
-      }))
+      // tags sit on their points and move with the drawing; only the other labels take a place in the bands
+      const banded = spec.labels.map((l, i) => (l.tag ? -1 : i)).filter((i) => i >= 0)
+      const layout = (w: number, h: number) => {
+        const b = bandLayout(w, h, banded.map((i) => bands[i]), banded.map((i) => {
+          const c = chips.current[i]
+          return { side: spec.labels[i].side, w: c?.offsetWidth ?? 0, h: c?.offsetHeight ?? 0 }
+        }))
+        const at = spec.labels.map(() => ({ x: 0, y: 0 }))
+        banded.forEach((i, k) => { at[i] = b.at[k] })
+        return { at, insets: b.insets }
+      }
+      // each tag centred over its point; where two would overlap, the higher one steps up clear of the other
+      const placeTags = (w: number, h: number, p: number) => {
+        // a narrow figure has no room for names: its tags show only their number, which the key under it explains
+        const compact = w < 600
+        const tags = spec.labels.flatMap((l, i) => {
+          const chip = chips.current[i]
+          if (!l.tag || !chip) return []
+          if ((chip.dataset.compact === '1') !== compact) chip.dataset.compact = compact ? '1' : ''
+          const pt = resolve(l).clone(); root.localToWorld(pt); pt.project(cam)
+          const cw = chip.offsetWidth, ch = chip.offsetHeight
+          return [{ i, chip, x: ((pt.x + 1) / 2) * w - cw / 2, y: ((1 - pt.y) / 2) * h - ch - 10, cw, ch, show: clamp((p - (l.showAt ?? 0.45)) / 0.25) }]
+        }).sort((a, b) => b.y - a.y)
+        tags.forEach((t, k) => {
+          for (const o of tags.slice(0, k)) if (t.x < o.x + o.cw + 4 && t.x + t.cw + 4 > o.x && t.y < o.y + o.ch + 3 && t.y + t.ch + 3 > o.y) t.y = o.y - t.ch - 3
+          t.x = Math.max(6, Math.min(w - t.cw - 6, t.x))
+          t.chip.style.transform = `translate(${t.x}px, ${t.y}px)`; t.chip.style.opacity = String(t.show)
+          const ln = lines.current[t.i], dot = dots.current[t.i]
+          if (ln) ln.style.opacity = '0'
+          if (dot) dot.style.opacity = '0'
+        })
+      }
       remove = stage.add({
         el: host, track: track?.current, clip: clip?.current, scene, cam, root, frustum: spec.frustum ?? 15, lookY: built.lookY ?? 1.6, reduced,
         update: built.update,
@@ -75,7 +103,9 @@ export function Figure({ spec, seed, n, track, clip, className }: Props) {
         insets: (w, h) => layout(w, h).insets,
         place(w, h, p) {
           const { at } = layout(w, h)
+          placeTags(w, h, p)
           spec.labels.forEach((l, i) => {
+            if (l.tag) return
             const chip = chips.current[i], ln = lines.current[i], dot = dots.current[i]
             if (!chip || !ln || !dot) return
             const pt = resolve(l).clone(); root.localToWorld(pt); pt.project(cam)
@@ -112,9 +142,11 @@ export function Figure({ spec, seed, n, track, clip, className }: Props) {
             ))}
           </svg>
           {spec.labels.map((l, i) => (
-            <div key={i} ref={(r) => { chips.current[i] = r }} className={`${styles.chip} ${l.red ? styles.red : ''}`}>
-              <b>{l.value}</b>{l.caption}
-            </div>
+            l.tag
+              ? <div key={i} ref={(r) => { chips.current[i] = r }} className={`${styles.chip} ${styles.tag} ${l.red ? styles.red : ''}`}><i>{l.caption}</i><span>{l.value}</span></div>
+              : <div key={i} ref={(r) => { chips.current[i] = r }} className={`${styles.chip} ${l.red ? styles.red : ''}`}>
+                  <b>{l.value}</b>{l.caption}
+                </div>
           ))}
         </>
       )}

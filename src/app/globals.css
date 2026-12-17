@@ -17,7 +17,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; background: var(--paper); /* on the root itself, so page transitions capture it */ }
 body {
   background: var(--paper);
   color: var(--text);
@@ -72,6 +72,18 @@ html.pop::view-transition-new(root) { animation: none; }
 @keyframes pop-dim { to { filter: brightness(.9); } }
 html.pop-back::view-transition-old(root) { z-index: 1; animation: none; }
 html.pop-back::view-transition-new(root) { animation: none; }
+/* previous / next (pop.ts slideTo): the page leaves the way the reader is going, quickly, and the next follows it in and
+   settles; next goes left, previous goes right, as pages turn. The next page waits ~130ms: the browser can take that
+   long to draw it into its snapshot, and shows black until it has */
+html.slide-next, html.slide-prev { view-transition-name: root; }
+html.slide-next::view-transition-old(root) { animation: 260ms cubic-bezier(.4, 0, 1, 1) both slide-to-l; }
+html.slide-next::view-transition-new(root) { animation: var(--pop-ms) cubic-bezier(.16, 1, .3, 1) 130ms both slide-from-r; }
+html.slide-prev::view-transition-old(root) { animation: 260ms cubic-bezier(.4, 0, 1, 1) both slide-to-r; }
+html.slide-prev::view-transition-new(root) { animation: var(--pop-ms) cubic-bezier(.16, 1, .3, 1) 130ms both slide-from-l; }
+@keyframes slide-to-l { to { translate: -72px 0; opacity: 0; } }
+@keyframes slide-to-r { to { translate: 72px 0; opacity: 0; } }
+@keyframes slide-from-r { from { translate: 96px 0; opacity: 0; } }
+@keyframes slide-from-l { from { translate: -96px 0; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
@@ -79,3 +91,9 @@ html.pop-back::view-transition-new(root) { animation: none; }
 /* a small label on a title: what kind of role it was */
 .tag { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 6px 1px; border: 1px solid rgba(31, 63, 191, .35); border-radius: 4px; font: 9.5px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Apple-style continuous corners everywhere the browser can draw them: the curve eases into the straight edge instead
+   of a quarter circle meeting it. Circles and capsules opt back out with corner-shape: round where they're styled. */
+@supports (corner-shape: squircle) {
+  *, *::before, *::after { corner-shape: squircle; }
+}

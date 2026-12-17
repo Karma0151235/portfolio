@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
 import type { OrthographicCamera, Scene, Group, WebGLRenderer } from 'three'
 import { computeProgress } from './progress'
 import { hasWebGL } from './hasWebGL'
+import { revealOnFirstFrame } from '@/sketch/reveal'
 
 export type FigureHandle = {
   el: HTMLElement
@@ -24,7 +25,9 @@ export type FigureHandle = {
   insets?(w: number, h: number): Insets
 }
 export type Extent = { x0: number; x1: number; y0: number; y1: number }
-export type Insets = { t: number; r: number; b: number; l: number }
+/** what a drawing must leave free: whole bands at each edge, and (optionally) the labels' own boxes, which a drawing may
+ * grow past the bands to reach as long as it doesn't touch them */
+export type Insets = { t: number; r: number; b: number; l: number; blocks?: { x: number; y: number; w: number; h: number }[] }
 
 /**
  * The camera's window for a drawing: its extent fitted into the box left inside `ins`, never zoomed in past 2.2× the
@@ -33,12 +36,31 @@ export type Insets = { t: number; r: number; b: number; l: number }
 export function frameDrawing(w: number, h: number, frustum: number, ext?: Extent, ins?: Insets) {
   const a = w / h, fr = frustum * Math.max(1, 1.15 / a) // portrait boxes: zoom out so the drawing keeps its width
   if (!ext || !ins) return { left: (-fr * a) / 2, right: (fr * a) / 2, top: fr / 2, bottom: -fr / 2 }
-  const sw = Math.max(40, w - ins.l - ins.r), sh = Math.max(40, h - ins.t - ins.b)
   const ew = (ext.x1 - ext.x0) * 1.06, eh = (ext.y1 - ext.y0) * 1.06 // a little air, and room for the sway
-  const s = Math.max(ew / sw, eh / sh, fr / h / 2.2) // world units per px
+  const cap = fr / h / 2.2 // world units per px: never zoomed in further than this
   const cx = (ext.x0 + ext.x1) / 2, cy = (ext.y0 + ext.y1) / 2
-  const left = cx - (ins.l + sw / 2) * s, top = cy + (ins.t + sh / 2) * s
-  return { left, right: left + w * s, top, bottom: top - h * s }
+  const fit = (t: number, r: number, b: number, l: number) => {
+    const sw = Math.max(40, w - l - r), sh = Math.max(40, h - t - b)
+    return { s: Math.max(ew / sw, eh / sh, cap), mx: l + sw / 2, my: t + sh / 2 }
+  }
+  // the safe framing: between the label bands
+  let best = fit(ins.t, ins.r, ins.b, ins.l)
+  // labels usually sit off to the sides, so the drawing may grow into the bands' middle, up to just short of any label
+  if (ins.blocks?.length) {
+    const open = fit(36, 20, 36, 20), AIR = 16
+    const clear = (s: number) => {
+      const hw = ew / s / 2, hh = eh / s / 2
+      return ins.blocks!.every((k) => open.mx + hw + AIR <= k.x || open.mx - hw - AIR >= k.x + k.w || open.my + hh + AIR <= k.y || open.my - hh - AIR >= k.y + k.h)
+    }
+    if (open.s < best.s) {
+      let lo = open.s, hi = best.s
+      if (clear(lo)) hi = lo
+      else for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (clear(m)) hi = m; else lo = m }
+      if (hi < best.s * 0.97 && clear(hi)) best = { s: hi, mx: open.mx, my: open.my }
+    }
+  }
+  const left = cx - best.mx * best.s, top = cy + best.my * best.s
+  return { left, right: left + w * best.s, top, bottom: top - h * best.s }
 }
 
 type Registry = { add(h: FigureHandle): () => void }
@@ -62,6 +84,7 @@ export function SketchStage({ children }: { children: React.ReactNode }) {
     if (gone) return
     try { renderer = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true }) } catch { return }
     const r3 = renderer
+    revealOnFirstFrame(r3)
     r3.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     r3.shadowMap.enabled = true
     r3.shadowMap.type = PCFSoftShadowMap

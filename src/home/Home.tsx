@@ -110,6 +110,7 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
           <Link key={r.id} href={r.href} onClick={go(r.id)}>{r.label.toLowerCase()}</Link>
         ))}
         <span className={styles.navSep} aria-hidden="true" />
+        <button type="button" className={styles.navQuiet} onClick={() => setHello(true)}>say hello</button>
         <Link href="/privacy" data-pop className={styles.navQuiet}>privacy</Link>
       </nav>
       <div className={styles.corner}><SoundToggle /></div>

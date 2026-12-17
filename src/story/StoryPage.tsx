@@ -41,8 +41,8 @@ export function StoryPage({ story, total, prev, next }: Props) {
         <nav className={styles.nav} aria-label="More stories">
           <NoteLink href={base} note={0} kind="back" className={styles.back}>← all {room.toLowerCase()}</NoteLink>
           <div className={styles.pn}>
-            {prev && <Link href={`${base}/${prev.slug}`} className={styles.card}><span className="eyebrow">← previous</span>{prev.title}</Link>}
-            {next && <Link href={`${base}/${next.slug}`} className={styles.card}><span className="eyebrow">next →</span>{next.title}</Link>}
+            {prev && <Link href={`${base}/${prev.slug}`} data-slide="prev" className={styles.card}><span className="eyebrow">← previous</span>{prev.title}</Link>}
+            {next && <Link href={`${base}/${next.slug}`} data-slide="next" className={styles.card}><span className="eyebrow">next →</span>{next.title}</Link>}
           </div>
         </nav>
       </main>

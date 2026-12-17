@@ -46,3 +46,16 @@ describe('framing a drawing', () => {
     expect(f.top - f.bottom).toBeGreaterThanOrEqual(15 / 2.2 - 1e-9)
   })
 })
+
+describe('growing past the bands', () => {
+  it('lets a drawing grow into the middle when its labels sit off to the sides, without touching them', () => {
+    const w = 1100, h = 460, ext = { x0: -3, x1: 3, y0: -4, y1: 4 }
+    const blocks = [{ x: 14, y: 44, w: 200, h: 90 }, { x: w - 214, y: h - 124, w: 200, h: 90 }]
+    const banded = frameDrawing(w, h, 15, ext, { t: 152, r: 20, b: 142, l: 20 })
+    const grown = frameDrawing(w, h, 15, ext, { t: 152, r: 20, b: 142, l: 20, blocks })
+    expect(grown.top - grown.bottom).toBeLessThan((banded.top - banded.bottom) / 1.5)
+    const s = (grown.right - grown.left) / w
+    const px = (x: number) => (x - grown.left) / s
+    for (const k of blocks) expect(px(ext.x1) < k.x || px(ext.x0) > k.x + k.w).toBe(true)
+  })
+})

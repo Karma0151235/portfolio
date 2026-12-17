@@ -24,7 +24,7 @@ export function FooterSheet({ sheets, rev, name, email, links, resume }: Props) 
           </button>
           {Object.entries(links).map(([k, href]) => <a key={k} href={href} target="_blank" rel="noopener noreferrer">{k}</a>)}
           {resume && <a href={resume}>Résumé</a>}
-          <Link href="/privacy">Privacy</Link>
+          <Link href="/privacy" data-pop>Privacy</Link>
         </nav>
       </div>
       <p className={styles.block}><span>{sheets[path] ?? 'Sheet'}</span><span>Drawn in Kuala Lumpur · {rev}</span></p>

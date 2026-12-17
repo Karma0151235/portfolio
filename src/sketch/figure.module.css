@@ -15,4 +15,10 @@
 .chip b, .static b { display: block; font: 500 15px/1.2 var(--sans); letter-spacing: -.02em; margin-bottom: 1px; }
 .red { color: var(--red); border-color: rgba(180, 54, 28, .35); }
 .static { list-style: none; position: absolute; inset: 24px 24px 40px; display: flex; flex-direction: column; justify-content: center; gap: 14px; font: 11px/1.4 var(--mono); color: var(--ink); }
-@media (max-width: 760px) { .chip { font-size: 10px; } .chip b { font-size: 13px; } }
+/* a name tag on a building: one line, the key's number before the name */
+.tag { font: 500 13.5px/1 var(--sans); letter-spacing: -.01em; padding: 5px 8px 4px; border-radius: 6px; background: color-mix(in srgb, var(--paper) 92%, transparent); }
+.tag i { font: 10px var(--mono); font-style: normal; letter-spacing: .04em; opacity: .6; margin-right: 6px; }
+.tag[data-compact='1'] span { display: none; }
+.tag[data-compact='1'] { padding: 3px 5px 2px; }
+.tag[data-compact='1'] i { margin: 0; opacity: 1; font-size: 10px; }
+@media (max-width: 760px) { .chip { font-size: 10px; } .chip b { font-size: 13px; } .tag { font-size: 11.5px; padding: 4px 6px 3px; } .tag i { margin-right: 4px; } }

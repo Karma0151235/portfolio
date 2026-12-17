@@ -163,7 +163,7 @@ export function Balance({ onLeave }: { onLeave?: () => void }) {
         {music > 0
           ? <span>{playing ? <>on the platter: {record.title}</> : 'the record is stopped'}</span>
           : <span>music off: lift the lid</span>}
-        <Link href="/song-school" className={styles.to} onClick={onLeave}>Song School →</Link>
+        <Link href="/song-school" data-pop className={styles.to} onClick={onLeave}>Song School →</Link>
       </div>
       <p className={styles.hint}>{on ? 'tilt the beam · raise the pivot for both' : 'sound is off: move anything to turn it on'}</p>
     </div>
