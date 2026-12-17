@@ -1,11 +1,13 @@
-import { loadFont as loadInter } from '@remotion/google-fonts/Inter'
-import { loadFont as loadMono } from '@remotion/google-fonts/JetBrainsMono'
+import { loadFont as loadSans } from '@remotion/google-fonts/HankenGrotesk'
+import { loadFont as loadSerif } from '@remotion/google-fonts/Newsreader'
 import { AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 import { CAPTIONS, CLOSING, CROSSFADE, OPENING } from './captions'
 import { cursorAt, sceneStarts, type CursorPoint } from './timeline'
 
-const { fontFamily: SANS } = loadInter('normal', { weights: ['300', '400', '500'], subsets: ['latin'] })
-const { fontFamily: MONO } = loadMono('normal', { weights: ['400'], subsets: ['latin'] })
+// the site's own faces: Hanken Grotesk for text and labels, Newsreader for the headline
+const { fontFamily: SANS } = loadSans('normal', { weights: ['300', '400', '500'], subsets: ['latin'] })
+const { fontFamily: SERIF } = loadSerif('normal', { weights: ['500'], subsets: ['latin'] })
+const MONO = SANS
 
 // the site's own colours
 const INK = '#1F3FBF', PAPER = '#FAFAF7', TEXT = '#141B33', RED = '#B4361C'
@@ -45,20 +47,21 @@ function Scene({ id, frames, cursor, first }: { id: string; frames: number; curs
     <AbsoluteFill style={{ opacity }}>
       <Img src={staticFile(`frames/${id}/${pad(n)}.jpg`)} style={{ width: '100%', height: '100%' }} />
       {c && <Cursor x={c.x} y={c.y} down={!!c.down} />}
-      {cap && <Caption eyebrow={cap.eyebrow} text={cap.text} opacity={fade(f, frames, 14, 14)} delay={first ? 70 : 0} f={f} />}
+      {cap && <Caption eyebrow={cap.eyebrow} text={cap.text} right={cap.right} opacity={fade(f, Math.min(frames, cap.until ?? frames), 14, 14)} delay={first ? 70 : 0} f={f} />}
     </AbsoluteFill>
   )
 }
 
 /** a caption as a drawing's title block: a paper card with a hairline ink rule, low in the frame */
-function Caption({ eyebrow, text, opacity, delay, f }: { eyebrow: string; text: string; opacity: number; delay: number; f: number }) {
+function Caption({ eyebrow, text, right, opacity, delay, f }: { eyebrow: string; text: string; right?: boolean; opacity: number; delay: number; f: number }) {
   const o = opacity * interpolate(f, [delay, delay + 14], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
   const rise = interpolate(o, [0, 1], [10, 0])
   return (
     <div style={{
-      position: 'absolute', left: '50%', bottom: 70, transform: `translate(-50%, ${rise}px)`, opacity: o,
+      position: 'absolute', bottom: 70, opacity: o,
+      ...(right ? { right: 80, transform: `translateY(${rise}px)` } : { left: '50%', transform: `translate(-50%, ${rise}px)` }),
       background: 'rgba(250, 250, 247, 0.94)', border: `1px solid rgba(31, 63, 191, 0.35)`, borderRadius: 10,
-      padding: '18px 30px 20px', boxShadow: '0 10px 40px rgba(20, 27, 51, 0.10)', maxWidth: 1100, textAlign: 'center',
+      padding: '18px 30px 20px', boxShadow: '0 10px 40px rgba(20, 27, 51, 0.10)', maxWidth: right ? 900 : 1100, textAlign: right ? 'left' : 'center',
     }}>
       <div style={{ font: `400 15px/1.4 ${MONO}`, letterSpacing: '0.09em', textTransform: 'uppercase', color: INK }}>{eyebrow}</div>
       <div style={{ font: `400 34px/1.25 ${SANS}`, letterSpacing: '-0.01em', color: TEXT, marginTop: 8 }}>{text}</div>
@@ -84,7 +87,7 @@ function Opening() {
     <AbsoluteFill style={{ background: PAPER, opacity: o, alignItems: 'center', justifyContent: 'center' }}>
       <div style={{ opacity: t, transform: `translateY(${(1 - t) * 12}px)`, textAlign: 'center' }}>
         <div style={{ font: `400 18px/1.4 ${MONO}`, letterSpacing: '0.12em', textTransform: 'uppercase', color: INK }}>{OPENING.eyebrow}</div>
-        <div style={{ font: `500 120px/1.05 ${SANS}`, letterSpacing: '-0.035em', color: TEXT, marginTop: 14 }}>{OPENING.title}</div>
+        <div style={{ font: `500 128px/1.05 ${SERIF}`, letterSpacing: '-0.02em', color: TEXT, marginTop: 14 }}>{OPENING.title}</div>
         <div style={{ font: `300 40px/1.3 ${SANS}`, color: TEXT, opacity: 0.75, marginTop: 18 }}>{OPENING.sub}</div>
         <div style={{ width: 120, height: 1, background: RED, margin: '34px auto 0' }} />
       </div>
@@ -100,7 +103,7 @@ function Closing() {
   return (
     <AbsoluteFill style={{ background: `rgba(250, 250, 247, ${0.94 * o})`, alignItems: 'center', justifyContent: 'center' }}>
       <div style={{ opacity: t, transform: `translateY(${(1 - t) * 12}px)`, textAlign: 'center' }}>
-        <div style={{ font: `500 84px/1.1 ${SANS}`, letterSpacing: '-0.03em', color: TEXT }}>{CLOSING.title}</div>
+        <div style={{ font: `500 88px/1.1 ${SERIF}`, letterSpacing: '-0.015em', color: TEXT }}>{CLOSING.title}</div>
         <div style={{ font: `400 24px/1.4 ${MONO}`, letterSpacing: '0.06em', color: INK, marginTop: 26 }}>{CLOSING.url}</div>
       </div>
       <div style={{ position: 'absolute', bottom: 46, opacity: t * 0.7, font: `400 15px/1.4 ${MONO}`, color: TEXT, letterSpacing: '0.03em' }}>{CLOSING.credit}</div>

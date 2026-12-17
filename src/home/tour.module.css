@@ -2,6 +2,13 @@
 .link { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; box-sizing: border-box; border: 1px solid rgba(31, 63, 191, .28); border-radius: 999px; background: color-mix(in srgb, var(--paper) 70%, transparent); font: 500 13px var(--sans); color: var(--ink); cursor: pointer; pointer-events: auto; transition: border-color .2s var(--ease-ui), background .2s var(--ease-ui), scale 150ms ease-out; }
 .link svg { width: 8px; height: 8px; fill: currentColor; }
 .link:hover { border-color: var(--ink); background: var(--paper); }
+/* first visit: rings go out from the button, like a drop on water, until the tour has been opened once */
+.link { position: relative; }
+.link[data-fresh] { border-color: rgba(31, 63, 191, .55); }
+.link[data-fresh]::before, .link[data-fresh]::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; border: 1px solid var(--ink); pointer-events: none; opacity: 0; animation: ripple 2.4s cubic-bezier(.2, .6, .35, 1) infinite; }
+.link[data-fresh]::after { animation-delay: .8s; }
+@keyframes ripple { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(1.32, 1.9); } }
+@media (prefers-reduced-motion: reduce) { .link[data-fresh]::before, .link[data-fresh]::after { animation: none; } }
 
 .backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: rgba(247, 248, 250, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .player { will-change: transform; width: min(960px, 100%); background: rgba(255, 255, 255, .96); border: 1px solid rgba(31, 63, 191, .16); border-radius: 14px; padding: 10px 12px 12px; box-shadow: 0 20px 60px rgba(14, 26, 51, .12); }

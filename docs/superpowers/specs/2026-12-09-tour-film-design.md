@@ -53,3 +53,14 @@ Success: a recruiter presses play, sees the real site working for about a minute
 ## Left to the builder
 
 The exact frame timings, caption wording drawn from site content, the player's styling (in the existing card style), and the poster frame.
+
+## Revision: 2026-12-17, the tour as an introduction
+
+The user asked for the tour to introduce the site, not walk through each room. The film is re-cut to about 54 s:
+who he is → drag to turn the model (the plan is the menu) → click a room and descend into it → ask the verger →
+⌘K straight to a story, which draws itself in on scroll → the sun-study transition → visitors and the bell → end card.
+Captions now use the site's current faces (Hanken Grotesk, with Newsreader for the title and end card).
+
+On the site, the Tour button sends out rings until it has been opened once in the browser (`pf.tour` in
+localStorage; the rings stay still under reduced motion). The hello's thanks card leads with "Watch the 1-minute
+tour", and skipping the last question now lands on that card instead of closing.

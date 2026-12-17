@@ -1,6 +1,6 @@
 'use client'
 import { VisitorCount, useVisits } from '@/visits/counts'
-import { TourLink } from './Tour'
+import { TourLink, openTour } from './Tour'
 import type { Visit } from '@/visits/visits'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
@@ -107,7 +107,7 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
         <Link href="/privacy" data-pop className={styles.navQuiet}>privacy</Link>
       </nav>
       <div className={styles.corner}><SoundToggle /></div>
-      {hello && <Hello reduced={reduced} onClose={() => setHello(false)} />}
+      {hello && <Hello reduced={reduced} onClose={() => setHello(false)} onTour={openTour} />}
       {gl && (
         <div className={styles.cap}>
           <VisitorCount />

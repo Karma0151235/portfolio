@@ -1,10 +1,14 @@
 'use client'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { grow } from '@/pop/pop'
 import { sound } from '@/ui/sound'
 import { useReducedMotion } from '@/ui/useReducedMotion'
 import styles from './tour.module.css'
+
+const SEEN = 'pf.tour'
+/** open the tour from anywhere on the plan (the hello's last card does) */
+export const openTour = () => window.dispatchEvent(new Event('pf-tour'))
 
 /**
  * The one-minute tour: a film of the site (captured from it, see video/), behind a small link on the plan.
@@ -18,6 +22,10 @@ export function TourLink() {
   const player = useRef<HTMLDivElement>(null)
   const backdrop = useRef<HTMLDivElement>(null)
   const hushed = useRef(false)
+  // until the tour has been opened once in this browser, the button sends out rings: start here
+  const unseen = useSyncExternalStore(() => () => {}, () => { try { return !localStorage.getItem(SEEN) } catch { return false } }, () => false)
+  const [opened, setOpened] = useState(false)
+  const fresh = unseen && !opened
 
   // the poster is fetched ahead, so the player never opens onto an empty frame
   useEffect(() => {
@@ -29,6 +37,9 @@ export function TourLink() {
   const [ready, setReady] = useState(false)
 
   const show = () => {
+    if (open) return
+    try { localStorage.setItem(SEEN, '1') } catch {}
+    setOpened(true)
     hushed.current = sound.enabled()
     if (hushed.current) sound.set(false)
     setReady(false); setOpen(true)
@@ -38,7 +49,7 @@ export function TourLink() {
     if (!open || !player.current || !opener.current) return
     backdrop.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' })
     // the film starts once the player has finished opening, so loading it never stutters the growth
-    void grow(player.current, opener.current, { ms: 500 }).then(() => { setReady(true); if (!reduced) void video.current?.play().catch(() => {}) })
+    void grow(player.current, opener.current, { ms: 500 }).then(() => { setReady(true); if (!reduced) void video.current?.play()?.catch(() => {}) })
   }, [open, reduced])
   const closing = useRef(false)
   const hide = async () => {
@@ -57,6 +68,13 @@ export function TourLink() {
     opener.current?.focus()
   }
 
+  const onAsk = useEffectEvent(() => show())
+  useEffect(() => {
+    const on = () => onAsk()
+    window.addEventListener('pf-tour', on)
+    return () => window.removeEventListener('pf-tour', on)
+  }, [])
+
   useEffect(() => {
     if (!open) return
     closer.current?.focus()
@@ -67,7 +85,7 @@ export function TourLink() {
 
   return (
     <>
-      <button ref={opener} type="button" className={styles.link} onClick={show} aria-label="Watch the tour, one minute">
+      <button ref={opener} type="button" className={styles.link} data-fresh={fresh || undefined} onClick={show} aria-label="Watch the tour, one minute">
         <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 1.5v7l6-3.5z" /></svg>
         Tour <span className={styles.len}>1 min</span>
       </button>

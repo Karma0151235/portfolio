@@ -35,7 +35,7 @@ const TICK = <span className={styles.tick}><svg width="12" height="12" viewBox="
  * Steps slide the way you're going; Enter continues, 1–7 picks a role, Esc closes. On a phone it is a
  * bottom sheet you can flick away. Answers go privately to Stephen; nothing is shown on the site.
  */
-export function Hello({ onClose, reduced }: { onClose(): void; reduced: boolean }) {
+export function Hello({ onClose, onTour, reduced }: { onClose(): void; onTour?(): void; reduced: boolean }) {
   const [step, setStep] = useState(0)
   const [dir, setDir] = useState(1)
   const [leaving, setLeaving] = useState<{ step: number; dir: number; key: number } | null>(null)
@@ -94,6 +94,9 @@ export function Hello({ onClose, reduced }: { onClose(): void; reduced: boolean 
     else { setShown(false); window.setTimeout(onClose, 320) }
     ;(opener.current as HTMLElement | null)?.focus?.({ preventScroll: true })
   }
+
+  // the thanks card's way on: the hello steps aside at once and the tour grows from its button
+  const toTour = () => { close(true); onTour?.() }
 
   const send = (none = false) => {
     const w = none ? 'none' : who.way, value = w === 'email' ? who.email : who.phone
@@ -249,7 +252,17 @@ export function Hello({ onClose, reduced }: { onClose(): void; reduced: boolean 
         </svg>
         <h2 className={styles.h}>Thanks{who.name.trim() ? `, ${who.name.trim()}` : ''}.</h2>
         <p className={styles.sub}>{reached ? 'Stephen will be in touch.' : 'Enjoy the rest of the building.'}</p>
-        <button type="button" className={styles.go} data-autofocus onClick={() => close()}>Back to the plan</button>
+        {onTour ? (
+          <>
+            <button type="button" className={styles.go} data-autofocus onClick={toTour}>
+              <svg className={styles.play} viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 1.5v7l6-3.5z" /></svg>
+              Watch the 1-minute tour
+            </button>
+            <button type="button" className={styles.quiet} onClick={() => close()}>Back to the plan</button>
+          </>
+        ) : (
+          <button type="button" className={styles.go} data-autofocus onClick={() => close()}>Back to the plan</button>
+        )}
       </div>
     )
   }
@@ -262,7 +275,7 @@ export function Hello({ onClose, reduced }: { onClose(): void; reduced: boolean 
         <div className={styles.top} onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd}>
           <button type="button" className={styles.icon} aria-label="Back" disabled={step === 0 || step === 3} onClick={() => go(step - 1)}>←</button>
           <div className={styles.prog} aria-hidden="true">{[0, 1, 2].map((k) => <span key={k} data-on={k < step || undefined}><i /></span>)}</div>
-          <button type="button" className={styles.skip} style={{ visibility: step === 3 ? 'hidden' : 'visible' }} onClick={() => (step === 2 ? close() : go(step + 1))}>skip</button>
+          <button type="button" className={styles.skip} style={{ visibility: step === 3 ? 'hidden' : 'visible' }} onClick={() => go(step + 1)}>skip</button>
         </div>
         <div className={styles.body} ref={body} style={height ? { height } : undefined}>
           {leaving && leaving.step !== step && (

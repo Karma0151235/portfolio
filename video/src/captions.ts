@@ -4,20 +4,20 @@
  */
 export const CROSSFADE = 12
 
-export type SceneCaption = { eyebrow: string; text: string }
+/** `until`: the frame the caption is gone by (else it stays the whole scene); `right`: kept clear of what is bottom left */
+export type SceneCaption = { eyebrow: string; text: string; until?: number; right?: boolean }
 
 export const CAPTIONS: Record<string, SceneCaption | undefined> = {
-  title: { eyebrow: 'The plan', text: 'The home page is a card model of a cathedral floor plan.' },
-  orbit: { eyebrow: 'Each room is a section', text: 'Click a room and you are taken down into it.' },
-  projects: { eyebrow: 'The transept · Projects', text: 'Six projects, each started from a real problem and judged by what it changed.' },
-  experience: { eyebrow: 'The nave · Experience', text: 'Three internships: the problem I was handed, and what changed because of it.' },
-  songschool: { eyebrow: 'The Song School', text: 'The music on every page plays from this turntable, synthesised in your browser.' },
-  tracingfloor: { eyebrow: 'The Tracing Floor', text: 'Where the plans of the site itself are laid out, numbers and all.' },
+  title: { eyebrow: 'Stephen Tee · Kuala Lumpur', text: 'I turn a business problem into a working product, and measure what it changed.' },
+  turn: { eyebrow: 'The plan is the menu', text: 'The home page is a card model of a cathedral. Drag it to turn it.' },
+  enter: { eyebrow: 'Each room is a section', text: 'Click a room and you are taken down into it.' },
+  verger: { eyebrow: 'The verger', text: 'Ask about the work in plain words. He points you to the room.', right: true },
+  palette: { eyebrow: '⌘K', text: 'Or go straight to any room or story.', until: 140 },
   // the sun study is a transition: a day in fast motion, with no caption of its own
   sunstudy: undefined,
   visitors: { eyebrow: 'Visitors', text: 'Past visitors walk the plan. Ring the bell to leave a note.' },
   end: undefined,
 }
 
-export const OPENING = { eyebrow: 'A tour of', title: 'Stephen Tee', sub: 'From the business case to the build.' }
+export const OPENING = { eyebrow: 'A one-minute tour of', title: 'Stephen Tee', sub: 'From the business case to the build.' }
 export const CLOSING = { title: 'Click any room to begin.', url: 'stephen-tee.vercel.app', credit: 'Music: “Baldachin” by Lee Rosevere (CC BY 4.0)' }

@@ -106,8 +106,8 @@
 .private { margin-top: 16px; font: 12px/1.5 var(--sans); color: var(--mute); text-align: center; }
 
 .done { text-align: center; padding-top: 10px; }
-.done svg { width: 160px; height: 120px; overflow: visible; }
-.done circle, .done path { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: pen .6s cubic-bezier(.45, .05, .25, 1) both; animation-delay: calc(var(--k) * 220ms + 200ms); }
+.done > svg { width: 160px; height: 120px; overflow: visible; }
+.done > svg circle, .done > svg path { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: pen .6s cubic-bezier(.45, .05, .25, 1) both; animation-delay: calc(var(--k) * 220ms + 200ms); }
 .done .thin { stroke-width: .9; opacity: .7; }
 .done text { font: 11px var(--mono); letter-spacing: .06em; fill: var(--ink); animation: rise .4s var(--sheet) .9s both; }
 @keyframes pen { to { stroke-dashoffset: 0; } }
@@ -116,3 +116,6 @@
   .veil, .card, .body, .prog i, .ways, .other, .way .field { transition-duration: 1ms !important; }
 }
 .private a { color: var(--ink); text-underline-offset: 2px; }
+
+/* the thanks card's way on to the tour: a small play mark before the words */
+.go .play { width: 9px; height: 9px; margin-right: 9px; vertical-align: 0; fill: currentColor; }

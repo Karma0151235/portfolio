@@ -57,6 +57,16 @@ export class Shot {
     await this.page.mouse.up(); this.down = false; await this.hold(1)
   }
 
+  /** press, glide to a point and let go (turning the model) */
+  async drag(to: [number, number], frames: number) {
+    this.down = true; await this.page.mouse.down(); await this.hold(2)
+    await this.moveTo(to, frames)
+    await this.page.mouse.up(); this.down = false; await this.hold(1)
+  }
+
+  /** a key or chord, e.g. Enter or Meta+k */
+  async press(key: string) { await this.page.keyboard.press(key); await this.hold(1) }
+
   /** scroll the window to y, eased, over some frames */
   async scrollTo(y: number, frames: number) {
     const y0 = await this.page.evaluate(() => window.scrollY)

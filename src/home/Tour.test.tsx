@@ -1,14 +1,15 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { sound } from '@/ui/sound'
-import { TourLink } from './Tour'
+import { act } from 'react'
+import { TourLink, openTour } from './Tour'
 
 const reduced = (on: boolean) => {
   window.matchMedia = ((q: string) => ({ matches: on && q.includes('reduce'), addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia
 }
 
 describe('the tour', () => {
-  beforeEach(() => reduced(false))
+  beforeEach(() => { reduced(false); localStorage.clear() })
 
   it('loads nothing until it is asked for', () => {
     const { container } = render(<TourLink />)
@@ -67,5 +68,23 @@ describe('the tour', () => {
     await userEvent.click(open)
     await userEvent.keyboard('{Escape}')
     expect(sound.enabled()).toBe(false)
+  })
+
+  it('sends out rings until the tour has been opened once in this browser', async () => {
+    const { unmount } = render(<TourLink />)
+    const open = screen.getByRole('button', { name: /watch the tour/i })
+    await waitFor(() => expect(open).toHaveAttribute('data-fresh'))
+    await userEvent.click(open)
+    expect(open).not.toHaveAttribute('data-fresh')
+    await userEvent.keyboard('{Escape}')
+    unmount()
+    render(<TourLink />)
+    expect(screen.getByRole('button', { name: /watch the tour/i })).not.toHaveAttribute('data-fresh')
+  })
+
+  it('opens when asked from elsewhere on the plan', async () => {
+    render(<TourLink />)
+    act(() => openTour())
+    expect(screen.getByRole('dialog', { name: 'The tour' })).toBeInTheDocument()
   })
 })
