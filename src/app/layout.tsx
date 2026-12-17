@@ -7,6 +7,7 @@ import { Ambient } from '@/ui/Ambient'
 import { CommandPalette } from '@/ui/CommandPalette'
 import { Footer } from '@/ui/Footer'
 import { Recorder } from '@/visits/Recorder'
+import { Wandered } from '@/hello/Wandered'
 import './globals.css'
 
 // headings in Newsreader, a calm editorial serif with optical sizes; everything else in Hanken Grotesk
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <CommandPalette />
         <Ambient />
         <Recorder />
+        <Wandered />
         {process.env.VERCEL && <Analytics />}
       </body>
     </html>

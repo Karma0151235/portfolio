@@ -11,7 +11,7 @@ import { SoundToggle } from '@/ui/SoundToggle'
 import { useReducedMotion } from '@/ui/useReducedMotion'
 import { PlanFallback } from './PlanFallback'
 import { takeReturn } from './PlanLink'
-import { Hello, shouldHello, useHelloName } from '@/hello/Hello'
+import { Hello, helloDelay, useHelloName } from '@/hello/Hello'
 import { ROOMS, type RoomId } from './plan'
 import { klTime, skyAt, type Sky } from './sky'
 import { Verger } from '@/verger/Verger'
@@ -59,12 +59,18 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
   const visitors = useVisits()?.visits ?? NO_VISITS
   const enter = useRef<((id: RoomId) => boolean) | null>(null)
   const lit = useRef<RoomId[]>([])
-  // the hello: once, after the first climb back out of a room
+  // the hello: once per browser, back on the plan after a room (or after a while here); never over another dialog
   const [hello, setHello] = useState(false)
   const name = useHelloName()
   useEffect(() => {
-    if (!shouldHello(!!from)) return
-    const t = setTimeout(() => setHello(true), from && !reduced ? 1300 : 400)
+    const ms = helloDelay({ returning: !!from, reduced })
+    if (ms === null) return
+    let t = 0
+    const tryNow = () => {
+      if (document.querySelector('[aria-modal="true"]')) { t = window.setTimeout(tryNow, 8000); return }
+      setHello(true)
+    }
+    t = window.setTimeout(tryNow, ms)
     return () => clearTimeout(t)
   }, [from, reduced])
 

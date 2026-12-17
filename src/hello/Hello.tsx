@@ -2,20 +2,26 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { ROLES, validEmail, validPhone } from './answers'
 import styles from './hello.module.css'
+import { WANDERED } from './wander'
 
 const SEEN = 'pf.hello', NAME = 'pf.hello.name'
 const store = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch {} }
 
 /**
- * Whether to say hello on this visit to the plan: once per browser, only on the way back from a room,
- * never in the owner's browser or an automated one. `/?hello` forces it (for checking it).
+ * When to say hello on this visit to the plan, in ms, or null for not at all. Once per browser, never in the owner's
+ * browser (`/?me`) or an automated one. Soon after coming back from any room, by any route (the plan link, the
+ * browser's back button, ⌘K); a visitor who stays on the plan without going in is asked after `dwell` ms.
+ * `/?hello` forces it, for checking it.
  */
-export function shouldHello(returning: boolean): boolean {
+export function helloDelay({ returning, reduced, dwell = 45_000 }: { returning: boolean; reduced: boolean; dwell?: number }): number | null {
   try {
-    if (new URLSearchParams(window.location.search).has('hello')) return true
-    if (!returning || localStorage.getItem(SEEN) || localStorage.getItem('pf.me') === '1') return false
-  } catch { return false }
-  return !navigator.webdriver
+    if (new URLSearchParams(window.location.search).has('hello')) return 400
+    if (localStorage.getItem(SEEN) || localStorage.getItem('pf.me') === '1' || navigator.webdriver) return null
+    // the climb out of a room takes about a second; let it land first
+    if (returning) return reduced ? 600 : 1300
+    if (sessionStorage.getItem(WANDERED)) return 800
+  } catch { return null }
+  return dwell
 }
 
 /** the visitor's first name, once they've given it (this browser only) */
