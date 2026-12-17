@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Hello, helloDelay } from './Hello'
-import { noteWander } from './wander'
+import { AGAIN, Hello, helloDelay } from './Hello'
 
 describe('the hello', () => {
   beforeEach(() => {
@@ -31,29 +30,30 @@ describe('the hello', () => {
 })
 
 describe('when the hello comes', () => {
-  beforeEach(() => { localStorage.clear(); sessionStorage.clear(); window.history.replaceState(null, '', '/') })
+  beforeEach(() => { localStorage.clear(); window.history.replaceState(null, '', '/') })
+  const t0 = 1_800_000_000_000
 
-  it('comes soon after a room, however the visitor came back', () => {
-    expect(helloDelay({ returning: true, reduced: false })).toBe(1300)
-    noteWander('/projects/aegis')
-    expect(helloDelay({ returning: false, reduced: false })).toBe(800)
+  it('greets a new visitor shortly after the plan appears', () => {
+    expect(helloDelay({ returning: false, reduced: false, now: t0 })).toBe(2500)
+    expect(helloDelay({ returning: true, reduced: false, now: t0 })).toBe(1300)
   })
 
-  it('asks a visitor who stays on the plan after a while', () => {
-    noteWander('/')
-    expect(helloDelay({ returning: false, reduced: false, dwell: 45_000 })).toBe(45_000)
+  it('keeps away across reloads for a day after a skip, then asks again', () => {
+    localStorage.setItem('pf.hello', 'seen'); localStorage.setItem('pf.hello.at', String(t0))
+    expect(helloDelay({ returning: false, reduced: false, now: t0 + 60_000 })).toBeNull()
+    expect(helloDelay({ returning: false, reduced: false, now: t0 + AGAIN.seen + 1 })).toBe(2500)
   })
 
-  it('never comes twice, nor in the owner\'s browser', () => {
-    localStorage.setItem('pf.hello', 'seen')
-    expect(helloDelay({ returning: true, reduced: false })).toBeNull()
-    localStorage.clear(); localStorage.setItem('pf.me', '1')
-    expect(helloDelay({ returning: true, reduced: false })).toBeNull()
+  it('keeps away for a month once answered', () => {
+    localStorage.setItem('pf.hello', 'done'); localStorage.setItem('pf.hello.at', String(t0))
+    expect(helloDelay({ returning: false, reduced: false, now: t0 + AGAIN.seen + 1 })).toBeNull()
+    expect(helloDelay({ returning: false, reduced: false, now: t0 + AGAIN.done + 1 })).toBe(2500)
   })
 
-  it('/?hello forces it', () => {
+  it("never in the owner's browser, unless forced with /?hello", () => {
     localStorage.setItem('pf.me', '1')
+    expect(helloDelay({ returning: false, reduced: false, now: t0 })).toBeNull()
     window.history.replaceState(null, '', '/?hello')
-    expect(helloDelay({ returning: false, reduced: false })).toBe(400)
+    expect(helloDelay({ returning: false, reduced: false, now: t0 })).toBe(400)
   })
 })

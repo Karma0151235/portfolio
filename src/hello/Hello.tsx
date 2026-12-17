@@ -2,26 +2,29 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { ROLES, validEmail, validPhone } from './answers'
 import styles from './hello.module.css'
-import { WANDERED } from './wander'
 
 const SEEN = 'pf.hello', NAME = 'pf.hello.name'
 const store = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch {} }
 
+const AT = 'pf.hello.at'
+const HOUR = 3_600_000
+/** how long the hello stays away: a day after it was skipped or closed, a month after the visitor answered */
+export const AGAIN = { seen: 24 * HOUR, done: 30 * 24 * HOUR }
+
 /**
- * When to say hello on this visit to the plan, in ms, or null for not at all. Once per browser, never in the owner's
- * browser (`/?me`) or an automated one. Soon after coming back from any room, by any route (the plan link, the
- * browser's back button, ⌘K); a visitor who stays on the plan without going in is asked after `dwell` ms.
- * `/?hello` forces it, for checking it.
+ * When to say hello on this visit to the plan, in ms, or null for not at all. Like a sign-in prompt: it greets a new
+ * visitor shortly after the plan appears, then keeps away across reloads until its time is up (`AGAIN`). Never in
+ * the owner's browser (`/?me`) or an automated one. `/?hello` forces it, for checking it.
  */
-export function helloDelay({ returning, reduced, dwell = 45_000 }: { returning: boolean; reduced: boolean; dwell?: number }): number | null {
+export function helloDelay({ returning, reduced, now = Date.now() }: { returning: boolean; reduced: boolean; now?: number }): number | null {
   try {
     if (new URLSearchParams(window.location.search).has('hello')) return 400
-    if (localStorage.getItem(SEEN) || localStorage.getItem('pf.me') === '1' || navigator.webdriver) return null
-    // the climb out of a room takes about a second; let it land first
-    if (returning) return reduced ? 600 : 1300
-    if (sessionStorage.getItem(WANDERED)) return 800
+    if (localStorage.getItem('pf.me') === '1' || navigator.webdriver) return null
+    const state = localStorage.getItem(SEEN), at = Number(localStorage.getItem(AT))
+    if (state && at && now - at < (state === 'done' ? AGAIN.done : AGAIN.seen)) return null
   } catch { return null }
-  return dwell
+  // the climb out of a room takes about a second, and a first arrival wants a moment to see the building
+  return returning ? (reduced ? 600 : 1300) : 2500
 }
 
 /** the visitor's first name, once they've given it (this browser only) */
@@ -55,6 +58,7 @@ export function Hello({ onClose, onTour, reduced }: { onClose(): void; onTour?()
   const opener = useRef<Element | null>(null)
   const timer = useRef(0)
   const seq = useRef(0)
+  const answered = useRef(false)
   const [height, setHeight] = useState<number | null>(null)
   const set = (p: Partial<Who>) => setWho((w) => ({ ...w, ...p }))
 
@@ -95,7 +99,7 @@ export function Hello({ onClose, onTour, reduced }: { onClose(): void; onTour?()
   }
 
   const close = (instant = false) => {
-    store(SEEN, step === 3 ? 'done' : 'seen')
+    store(SEEN, answered.current ? 'done' : 'seen'); store(AT, String(Date.now()))
     if (instant || reduced) onClose()
     else { setShown(false); window.setTimeout(onClose, 320) }
     ;(opener.current as HTMLElement | null)?.focus?.({ preventScroll: true })
@@ -110,6 +114,7 @@ export function Hello({ onClose, onTour, reduced }: { onClose(): void; onTour?()
     const role = who.role === 'other' ? who.other.trim() : who.role, name = who.name.trim()
     if (none) set({ way: 'none' })
     if (name || role || w !== 'none') {
+      answered.current = true
       void fetch('/api/hello', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, role, way: w || 'none', contact: w === 'none' ? '' : value.trim() }) }).catch(() => {})
     }
     if (who.name.trim()) { store(NAME, who.name.trim()); window.dispatchEvent(new Event('pf-hello')) }

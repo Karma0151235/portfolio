@@ -59,7 +59,7 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
   const visitors = useVisits()?.visits ?? NO_VISITS
   const enter = useRef<((id: RoomId) => boolean) | null>(null)
   const lit = useRef<RoomId[]>([])
-  // the hello: once per browser, back on the plan after a room (or after a while here); never over another dialog
+  // the hello: greets a new visitor on the plan, then keeps away for a while (see helloDelay); never over another dialog
   const [hello, setHello] = useState(false)
   const name = useHelloName()
   useEffect(() => {
