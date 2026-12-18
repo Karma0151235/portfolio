@@ -30,25 +30,28 @@
 }
 
 /* Ink: the dark theme. Near-black paper, the blue lifted until it reads on it, the red turned coral; every text
-   colour at least 4.5:1 on the paper (text 16.6, mute 8.1, ink 8.3, red 8.0). */
-:root[data-theme='dark'] {
-  --paper: #0C0E13;
-  --paper-home: #0E1016;
-  --ink: #8EA6FF;
-  --text: #ECEEF4;
-  --mute: #A0A8BA;
-  --red: #FF8566;
-  --floor: #151925;
-  --line: rgba(142, 166, 255, .16);
-  --ink-rgb: 142 166 255;
-  --text-rgb: 236 238 244;
-  --shadow-rgb: 0 0 0;
-  --shadow-k: 3.5;
-  --surface: #161922;
-  --surface-rgb: 22 25 34;
-  --on-ink: #0C0E13;
-  --body: #D5D9E3;
-  --faint: #5D6578;
+   colour at least 4.5:1 on the paper (text 16.6, mute 8.1, ink 8.3, red 8.0). On screen only: printing from dark
+   still gives dark ink on white paper. */
+@media screen {
+  :root[data-theme='dark'] {
+    --paper: #0C0E13;
+    --paper-home: #0E1016;
+    --ink: #8EA6FF;
+    --text: #ECEEF4;
+    --mute: #A0A8BA;
+    --red: #FF8566;
+    --floor: #151925;
+    --line: rgba(142, 166, 255, .16);
+    --ink-rgb: 142 166 255;
+    --text-rgb: 236 238 244;
+    --shadow-rgb: 0 0 0;
+    --shadow-k: 3.5;
+    --surface: #161922;
+    --surface-rgb: 22 25 34;
+    --on-ink: #0C0E13;
+    --body: #D5D9E3;
+    --faint: #5D6578;
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
