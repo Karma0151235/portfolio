@@ -3,6 +3,8 @@ import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
 import type { OrthographicCamera, Scene, Group, WebGLRenderer } from 'three'
 import { computeProgress } from './progress'
 import { hasWebGL, webGLFailed } from './hasWebGL'
+import { theme, type Theme } from '@/ui/theme'
+import { recolor } from './theme3d'
 
 export type FigureHandle = {
   el: HTMLElement
@@ -102,6 +104,8 @@ function RootStage({ children }: { children: React.ReactNode }) {
     r3.shadowMap.enabled = true
     r3.shadowMap.type = PCFShadowMap
     const compiled = new WeakMap<FigureHandle, boolean>()
+    // the theme each figure was last coloured for
+    const coloured = new WeakMap<FigureHandle, Theme>()
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
       if (document.hidden) return
@@ -125,6 +129,8 @@ function RootStage({ children }: { children: React.ReactNode }) {
         // each drawing's shaders compile in parallel the first time it comes into view; it draws once they're ready
         if (!compiled.has(f)) { compiled.set(f, false); r3.compileAsync(f.scene, f.cam).catch(() => {}).then(() => compiled.set(f, true)) }
         if (!compiled.get(f)) continue
+        const th = theme.get()
+        if (coloured.get(f) !== th) { coloured.set(f, th); recolor(f.scene, th) }
         const tr = f.track ? f.track.getBoundingClientRect() : r
         const p = f.reduced ? 1 : computeProgress(tr.top, tr.height, H)
         Object.assign(f.cam, frameDrawing(r.width, r.height, f.frustum, f.extent, f.insets?.(r.width, r.height)))

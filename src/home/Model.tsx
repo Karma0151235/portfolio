@@ -24,6 +24,8 @@ import type { Joint, Ragdoll } from './ragdoll'
 import type { Visit } from '@/visits/visits'
 import styles from './home.module.css'
 import { revealOnFirstFrame } from '@/sketch/reveal'
+import { theme, type Theme } from '@/ui/theme'
+import { palette3d, recolor, shade as shadeIn } from '@/sketch/theme3d'
 
 const FR = 120
 const IDLE = 0.0022
@@ -148,6 +150,14 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       hemi.color.copy(C.skyNight).lerp(C.sky, d); hemi.groundColor.copy(C.groundNight).lerp(C.ground, d)
       cardMat.color.copy(C.cardNight).lerp(C.card, d)
       shade.opacity = 0.15 * d // no sun, no shadows
+      if (theme.get() === 'dark') {
+        // dark: graphite card under dimmed lights; the sky still moves the sun and its shadows, but not the colours
+        const p = palette3d('dark')
+        sun.intensity *= p.light; hemi.intensity *= p.light
+        hemi.color.copy(C.sky); hemi.groundColor.set(p.hemiGround); sun.color.copy(C.sun)
+        cardMat.color.set(p.card)
+        shade.opacity = shadeIn(0.07, 'dark') * Math.max(0.35, d)
+      }
       if (s && s.path !== drawnPath) drawPath(s.path)
     }
 
@@ -485,9 +495,11 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     // loop
     const tmp = new Vector3()
     let raf = 0
+    let drawn: Theme | null = null
     const loop = () => {
       raf = requestAnimationFrame(loop)
       if (document.hidden) return
+      if (theme.get() !== drawn) { drawn = theme.get(); recolor(scene, drawn) }
       if (mode === 'model' && !dragging && !holding) {
         if (!reduced) { const idle = IDLE * (Math.sign(rotVel) || 1); rotVel += (idle - rotVel) * 0.035; view.rot += rotVel } // no pause: glide straight into the idle spin
         view.elev += (elevT - view.elev) * 0.12

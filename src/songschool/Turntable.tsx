@@ -10,6 +10,8 @@ import { piano } from '@/ui/piano'
 import { lid, musicOn } from '@/ui/sound'
 import styles from './songschool.module.css'
 import { revealOnFirstFrame } from '@/sketch/reveal'
+import { theme, type Theme } from '@/ui/theme'
+import { recolor } from '@/sketch/theme3d'
 
 /** a ring of n points in the xz plane */
 const ring = (r: number, n = 96) => {
@@ -157,9 +159,11 @@ export default function Turntable({ reduced, labels, onFail }: { reduced: boolea
 
     let raf = 0, spin = 0, last = performance.now(), armA = ARM_REST
     const lerp = (a: number, b: number, k: number) => a + (b - a) * k
+    let drawn: Theme | null = null
     const loop = () => {
       raf = requestAnimationFrame(loop)
       if (document.hidden) return
+      if (theme.get() !== drawn) { drawn = theme.get(); recolor(scene, drawn) }
       const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now
       const playing = musicOn() && piano.playing()
       // platter eases up to speed and coasts down

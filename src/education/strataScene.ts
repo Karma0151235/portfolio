@@ -1,5 +1,5 @@
 import {
-  Color, DirectionalLight, Group, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial,
+  DirectionalLight, Group, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial,
   MeshLambertMaterial, OrthographicCamera, PCFShadowMap, PlaneGeometry, Raycaster, Scene, ShadowMaterial, Vector2,
   WebGLRenderer, type Material, type Object3D,
 } from 'three'
@@ -8,6 +8,8 @@ import { drawLogos } from '@/rooms/turntableScene'
 import { rng } from '@/sketch/rng'
 import { sketchBox } from '@/sketch/sketchBox'
 import { revealOnFirstFrame } from '@/sketch/reveal'
+import { theme, type Theme } from '@/ui/theme'
+import { recolor, washed } from '@/sketch/theme3d'
 
 export type Layer = { color: string; thickness: number; logos: LogoDef[] }
 export type StrataOpts = { host: HTMLElement; layers: Layer[]; reduced: boolean; onPick(i: number): void }
@@ -62,10 +64,19 @@ export function createStrata(o: StrataOpts): Strata {
   const pivot = new Group(); pivot.rotation.y = AZ; scene.add(pivot)
   const rand = rng(5)
   let y = 0
+  // the crests, repainted in the theme's colours when it changes
+  const crests: { fm: MeshBasicMaterial; paint: (t: Theme) => ReturnType<typeof drawLogos> }[] = []
+  let drawn: Theme | null = null
+  const follow = () => {
+    const t = theme.get()
+    if (t === drawn) return
+    if (drawn !== null) for (const c of crests) { c.fm.map?.dispose(); c.fm.map = c.paint(t); c.fm.needsUpdate = true }
+    drawn = t; recolor(scene, t)
+  }
   const slabs = layers.map((l) => {
     const h = l.thickness * SCALE, g = new Group(); g.position.y = y; pivot.add(g)
-    const tint = new Color(0xfcfbf7).lerp(new Color(l.color), 0.3)
-    const mat = new MeshLambertMaterial({ color: tint, emissive: tint.clone().multiplyScalar(0.2), transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
+    const mat = washed(new MeshLambertMaterial({ transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }), l.color, 0.3)
+    mat.emissive.copy(mat.color).multiplyScalar(0.2)
     const box = sketchBox(W, h - 0.06, D, { rand, material: mat }); g.add(box)
     // the lines get their own materials, so a layer can fade back without touching the others
     const lines = box.children.slice(1).map((c) => { const ls = c as LineSegments; ls.material = (ls.material as LineBasicMaterial).clone(); (ls.material as Material).transparent = true; return ls })
@@ -73,9 +84,10 @@ export function createStrata(o: StrataOpts): Strata {
     const faces: Mesh[] = []
     const ah = Math.max(0.7, h * 0.78), aw = ah * 1.15
     l.logos.forEach((logo, k) => {
-      const tex = drawLogos([logo], aw, ah, 2.6), fm = new MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }), fg = new PlaneGeometry(aw, ah)
+      const fm = new MeshBasicMaterial({ map: drawLogos([logo], aw, ah, 2.6, theme.get()), transparent: true, depthWrite: false }), fg = new PlaneGeometry(aw, ah)
       const face = new Mesh(fg, fm); face.position.set(-W / 2 + 0.45 + aw / 2 + k * (aw + 0.2), h / 2, D / 2 + 0.015); g.add(face); faces.push(face)
-      disposables.push(tex, fm, fg)
+      disposables.push(fm, fg)
+      crests.push({ fm, paint: (t: Theme) => drawLogos([logo], aw, ah, 2.6, t) })
     })
     box.traverse((c: Object3D) => { const m = c as Mesh; if (m.geometry) disposables.push(m.geometry) })
     lines.forEach((ls) => disposables.push(ls.material as Material)); disposables.push(mat)
@@ -101,6 +113,7 @@ export function createStrata(o: StrataOpts): Strata {
   const frame = () => {
     raf = requestAnimationFrame(frame)
     if (!visible || document.hidden) return
+    follow()
     ray.setFromCamera(ndc, cam)
     const hits = ray.intersectObjects(slabs.map((s) => s.box), true)
     hover = hits.length ? slabs.findIndex((s) => hits[0].object.parent === s.box) : -1
@@ -130,6 +143,7 @@ export function createStrata(o: StrataOpts): Strata {
     },
     dispose() {
       alive = false; cancelAnimationFrame(raf); timers.forEach(clearTimeout); ro.disconnect(); io.disconnect()
+      crests.forEach((c) => c.fm.map?.dispose())
       host.removeEventListener('pointermove', onMove); host.removeEventListener('pointerdown', onDown); host.removeEventListener('pointerleave', onLeave)
       disposables.forEach((d) => d.dispose())
       renderer.domElement.remove()

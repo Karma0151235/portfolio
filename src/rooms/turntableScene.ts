@@ -1,5 +1,5 @@
 import {
-  BufferGeometry, CanvasTexture, Color, DirectionalLight, Group, HemisphereLight, Line, LineBasicMaterial, Mesh,
+  BufferGeometry, CanvasTexture, DirectionalLight, Group, HemisphereLight, Line, LineBasicMaterial, Mesh,
   MeshBasicMaterial, MeshLambertMaterial, OrthographicCamera, PCFShadowMap, PlaneGeometry, Raycaster, Scene,
   ShadowMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, type Object3D,
 } from 'three'
@@ -7,6 +7,8 @@ import type { LogoDef } from '@/logos'
 import { lineMats } from '@/sketch/materials'
 import { darkStroke } from '@/logos/darken'
 import type { Theme } from '@/ui/theme'
+import { theme } from '@/ui/theme'
+import { recolor, washed } from '@/sketch/theme3d'
 import { rng } from '@/sketch/rng'
 import { sketchBox } from '@/sketch/sketchBox'
 import { revealOnFirstFrame } from '@/sketch/reveal'
@@ -163,25 +165,35 @@ export function createTurntable(o: TurntableOpts): Turntable {
     : [floorLine(circle(R + 2), ringMat), floorLine(circle(R - 2), ringMat)]
   rings.forEach((r) => { pivot.add(r); disposables.push(r.geometry) })
 
+  // the logo faces, repainted in the theme's colours when it changes
+  const faces: { fm: MeshBasicMaterial; paint: (t: Theme) => CanvasTexture }[] = []
+  let drawn: Theme | null = null
+  const follow = () => {
+    const t = theme.get()
+    if (t === drawn) return
+    if (drawn !== null) for (const f of faces) { f.fm.map?.dispose(); f.fm.map = f.paint(t); f.fm.needsUpdate = true }
+    drawn = t; recolor(scene, t)
+  }
   const items = pillars.map((p, i) => {
     const a = i * slot, h = row ? ROW.heights[i % ROW.heights.length] : HEIGHTS[i % HEIGHTS.length]
     const pw = row ? ROW.w : W, pd = row ? ROW.d : W
     const g = new Group(); pivot.add(g)
     if (row) g.position.set(xAt(i), 0, 0); else { g.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); g.rotation.y = a }
     // the card takes a soft wash of its vertical's colour
-    const tint = new Color(0xfcfbf7).lerp(new Color(p.color), 0.34)
-    const mat = new MeshLambertMaterial({ color: tint, emissive: tint.clone().multiplyScalar(0.22), polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
+    const mat = washed(new MeshLambertMaterial({ polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }), p.color, 0.34)
+    mat.emissive.copy(mat.color).multiplyScalar(0.22)
     const box = sketchBox(pw, h, pd, { rand, material: mat }); g.add(box)
     // the logo sits on the outward face, near the top, and rides up and down with it
     const n = Math.max(1, p.logos.length), aw = pw * (row ? 0.88 : 0.8), ah = Math.min(h - 1.2, row ? (n === 1 ? 2.8 : 1.4 * n) : n === 1 ? 1.5 : 0.8 * n + 0.22 * (n - 1))
     let face: Mesh | null = null
     if (p.logos.length) {
       // the colonnade's logos are its main feature: a heavier pen, so they read from across the room
-      const tex = drawLogos(p.logos, aw, ah, row ? 7 : 2.4)
-      const fm = new MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0 })
+      const pen = row ? 7 : 2.4, logos = p.logos
+      const fm = new MeshBasicMaterial({ map: drawLogos(logos, aw, ah, pen, theme.get()), transparent: true, depthWrite: false, opacity: 0 })
       const fg = new PlaneGeometry(aw, ah)
       face = new Mesh(fg, fm); face.position.z = pd / 2 + 0.015; g.add(face)
-      disposables.push(tex, fm, fg)
+      disposables.push(fm, fg)
+      faces.push({ fm, paint: (t: Theme) => drawLogos(logos, aw, ah, pen, t) })
     }
     box.traverse((c: Object3D) => { const m = c as Mesh; if (m.geometry) disposables.push(m.geometry) })
     disposables.push(mat)
@@ -282,6 +294,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame)
     if (!visible || document.hidden) { last = now; return }
+    follow()
     const dt = Math.min(0.05, (now - last) / 1000); last = now
     if (row) {
       // the colonnade stands still; the view leans a little towards the pointer, so the row has depth
@@ -356,6 +369,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
     },
     dispose() {
       alive = false; cancelAnimationFrame(raf); timers.forEach(clearTimeout); ro.disconnect(); io.disconnect()
+      faces.forEach((f) => f.fm.map?.dispose())
       host.removeEventListener('pointerdown', onDown); host.removeEventListener('pointermove', onMove)
       host.removeEventListener('pointerup', onUp); host.removeEventListener('pointercancel', onUp); host.removeEventListener('pointerleave', onLeave)
       if (chord) chord.geometry.dispose()
