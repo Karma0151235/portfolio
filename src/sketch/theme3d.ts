@@ -98,8 +98,8 @@ function recolorMaterial(m: Material, t: Theme, p: ReturnType<typeof palette3d>,
  */
 export function themeFollower(root: Object3D, painted: Theme, repaint?: (t: Theme) => void) {
   let drawn: Theme | null = null
-  return () => {
-    const t = theme.get()
+  /** `t`, the theme to paint (the ink draws both while it spreads); by default the page's at its own spot */
+  return (t: Theme = theme.get()) => {
     if (t === drawn) return
     if (t !== painted && repaint) { repaint(t); painted = t }
     drawn = t

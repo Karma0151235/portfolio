@@ -3,13 +3,15 @@ import {
   MeshBasicMaterial, MeshLambertMaterial, OrthographicCamera, PCFShadowMap, PlaneGeometry, Raycaster, Scene,
   ShadowMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, type Object3D,
 } from 'three'
+import { inkPass } from '@/sketch/inkPass'
+import { stillness } from '@/sketch/still'
+import { inkLive } from '@/theme/inkLive'
 import type { LogoDef } from '@/logos'
 import { lineMats } from '@/sketch/materials'
 import { darkStroke, lightStroke } from '@/logos/darken'
 import { INK } from '@/styles/tokens'
 import type { Theme } from '@/ui/theme'
 import { theme } from '@/ui/theme'
-import { stillness } from '@/sketch/still'
 import { recolor, themeFollower, washed } from '@/sketch/theme3d'
 import { release } from '@/sketch/release'
 import { rng } from '@/sketch/rng'
@@ -110,7 +112,8 @@ const RING_FIT = { h: 17.5, w: 27, c: 1.2 }
 export function createTurntable(o: TurntableOpts): Turntable {
   const { host, labels, pillars, reduced } = o
   const row = o.layout === 'row'
-  const renderer = new WebGLRenderer({ antialias: true, alpha: true })
+  const renderer = new WebGLRenderer({ antialias: true, alpha: true, stencil: true })
+  const ink = inkPass(renderer)
   revealOnFirstFrame(renderer)
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap
@@ -193,6 +196,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
     // the ring numbers its pillars above them; the colonnade writes each date on the floor in front
     // the colonnade's floor reads firm, role, dates, so each pillar says whose it is without a click
     const lbl = document.createElement('span')
+    lbl.dataset.inkLive = '' // it moves with the ring: kept live through the dark-mode ink
     if (row && p.date) {
       for (const [tag, text] of [['b', p.name], ['em', p.title], ['i', p.date]] as const) {
         if (!text) continue
@@ -282,6 +286,9 @@ export function createTurntable(o: TurntableOpts): Turntable {
   const toPx = (v: Vector3) => { tmp.copy(v).project(cam); return [((tmp.x + 1) / 2) * host.clientWidth, ((1 - tmp.y) / 2) * host.clientHeight] }
   let last = performance.now(), raf = 0, lastFront = -1, lastHover = -2
   const still = stillness()
+  // the other theme's logo faces, painted while the browser is idle, so a switch never waits on them
+  const warm = () => { if (!alive) return; const o: Theme = theme.get() === 'dark' ? 'light' : 'dark'; for (const c of faces) c.maps[o] ??= c.paint(o) }
+  if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 1500)
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame)
     if (!visible || document.hidden) { last = now; return }
@@ -328,11 +335,9 @@ export function createTurntable(o: TurntableOpts): Turntable {
     if (front >= 0 && front !== lastFront && arrived) { o.onFront(front, rot - lastRot >= 0 ? -1 : 1); lastFront = front }
     lastRot = rot
     rings.forEach((r) => stepLine(r, dt)); if (chord) stepLine(chord, dt, 3.5)
-    follow()
-    // at rest (the row settled, or a pillar held at the front, the pointer still): the picture is already on screen
-    const lines = [...items.map((it) => it.tick), ...rings, ...(chord ? [chord] : [])].map((l) => l.userData.k as number)
-    if (still([rot, ndc.x, ndc.y, hover, sel, theme.get() === 'dark' ? 1 : 0, renderer.domElement.width, renderer.domElement.height, cam.zoom, ...items.flatMap((it) => [it.sp.x, it.hov.x]), ...lines])) return
-    renderer.render(scene, cam)
+    // at rest, and no ink spreading over it: the picture is already on screen
+    if (!inkLive() && still([rot, ndc.x, ndc.y, hover, sel, theme.get() === 'dark' ? 1 : 0, renderer.domElement.width, renderer.domElement.height, cam.zoom, ...items.flatMap((it) => [it.sp.x, it.hov.x]), ...[...items.map((it) => it.tick), ...rings, ...(chord ? [chord] : [])].map((l) => l.userData.k as number)])) return
+    ink.draw(scene, cam, renderer.domElement, follow, now)
   }
   // compile the shaders off the main thread where the browser can (KHR_parallel_shader_compile), then start drawing,
   // so opening the room never locks the page while the GPU programs link
@@ -368,7 +373,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
       host.removeEventListener('pointerup', onUp); host.removeEventListener('pointercancel', onUp); host.removeEventListener('pointerleave', onLeave)
       if (chord) chord.geometry.dispose()
       disposables.forEach((d) => d.dispose())
-      release(scene, renderer) // lets go of the shared line materials, or every visit's renderer stays alive
+      ink.dispose(); release(scene, renderer) // lets go of the shared line materials, or every visit's renderer stays alive
       labels.replaceChildren()
       renderer.domElement.remove()
     },

@@ -94,6 +94,13 @@ describe('themeFollower', () => {
     theme.set('light'); follow()
     expect(painted).toEqual(['dark', 'light'])
   })
+  it('paints a theme it is given, whatever the page is in (the ink draws both while it spreads)', () => {
+    const painted: string[] = [], m = new LineBasicMaterial({ color: INK }), s = new Scene(); s.add(new Line(new BufferGeometry(), m))
+    theme.set('light')
+    const follow = themeFollower(s, 'light', (t) => painted.push(t))
+    follow('dark'); expect(m.color.getHex()).toBe(0x8ea6ff); expect(painted).toEqual(['dark'])
+    follow('light'); expect(m.color.getHex()).toBe(INK); expect(painted).toEqual(['dark', 'light'])
+  })
   it('does not repaint what is already right', () => {
     const painted: string[] = []
     theme.set('dark')

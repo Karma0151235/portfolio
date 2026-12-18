@@ -127,6 +127,11 @@ html.inking::view-transition-group(root) { animation: none; }
 html.inking::view-transition-old(root) { z-index: 1; animation: none; mix-blend-mode: normal; }
 html.inking::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 html.inking *, html.inking *::before, html.inking *::after { transition: none !important; }
+/* what moves (the 3D drawings, the labels on them) is lifted out of the still and shown live: only its new, live image,
+   which draws the old theme outside the ink itself (theme/spread.ts) */
+html.inking::view-transition-group(.ink-live) { animation: none; }
+html.inking::view-transition-old(.ink-live) { display: none; }
+html.inking::view-transition-new(.ink-live) { animation: none; }
 /* previous / next (pop.ts slideTo): the page leaves the way the reader is going, quickly, and the next follows it in and
    settles; next goes left, previous goes right, as pages turn. The live page moves (its drawings follow, being drawn
    where their windows are), and the drawings' canvas fades with it. */

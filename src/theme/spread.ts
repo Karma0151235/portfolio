@@ -1,6 +1,7 @@
 import { theme, type Theme } from '@/ui/theme'
 import { createInk } from './ink'
 import { inkIcon } from './favicon'
+import { setInkLive, type Box, type InkLive } from './inkLive'
 
 /** how long the ink takes to flood the page, ms */
 export const SPREAD_MS = 1700
@@ -10,39 +11,79 @@ let busy = false
 export const spreading = () => busy
 
 const OLD = '::view-transition-old(root)'
+/** what moves on the page: the 3D drawings, and the labels and marks that ride on them */
+const LIVE = '[data-ink-3d] canvas, canvas[data-stage], [data-ink-live]'
 
 /** the part of the page the ink has not reached, as a clip-path: the viewport less the ink's outline (even-odd: a hole) */
 export const outside = (d: string, w: number, h: number) => `path(evenodd, 'M0 0H${w}V${h}H0Z${d}')`
 
+const onScreen = (el: Element) => {
+  const r = el.getBoundingClientRect()
+  return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth
+}
+
 /**
- * Switch the theme with the ink. The page switches at once, really: every colour, picture, logo and 3D drawing is its
- * new self from the first frame. Over it lies a still of the page as it was a moment ago (the browser's view
- * transition), and the ink is a hole in that still, welling out of `origin` (the knob) and flooding the screen. So
- * wherever the ink is, you see the real new page, live; wherever it is not yet, the page exactly as it was; and when the
- * ink has covered the screen there is nothing left to change. Clicks and scrolling go straight through to the live
- * page. Under reduced motion, or in a browser without view transitions, it simply switches.
+ * Switch the theme with the ink. The page switches at once, really, under a still of how it looked a moment ago (the
+ * browser's view transition), and the ink is a hole in that still, welling out of `origin` (the knob) and flooding the
+ * screen: inside it, the real new page; outside, the page exactly as it was; and when the ink has covered the screen
+ * there is nothing left to change.
+ *
+ * What moves is never held in the still: each 3D drawing, and each label riding on one, is lifted out of it and stays
+ * live the whole way. A drawing draws the old theme outside the ink and the new one inside, frame by frame
+ * (sketch/inkPass.ts); a label keeps the old theme until the ink reaches it. So nothing stops, and nothing jumps when
+ * the ink lets go. Under reduced motion, or without view transitions, it simply switches.
  */
 export async function spreadTheme(next: Theme, origin: [number, number]): Promise<void> {
   if (busy) return
   const html = document.documentElement
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || typeof document.startViewTransition !== 'function') { theme.set(next); return }
   busy = true
+  const prev = theme.get()
+  // the live parts on screen, each lifted out of the still under a name of its own; the labels keep the old theme
+  const live = [...document.querySelectorAll<HTMLElement>(LIVE)].filter(onScreen)
+  const labels = live.filter((el) => el.tagName !== 'CANVAS')
+  live.forEach((el, i) => { el.style.setProperty('view-transition-name', `ink-live-${i}`); el.style.setProperty('view-transition-class', 'ink-live') })
+  for (const l of labels) l.dataset.theme = prev
   try {
     html.classList.add('inking')
+    const w = innerWidth, h = innerHeight
+    const ink = createInk({ origin, width: w, height: h })
+    const n = ink.grid.cols * ink.grid.rows, scene = new Uint8Array(n)
+    let last = -1, k = 0, t0 = Infinity, clip = ''
+    const L: InkLive = {
+      prev, next, scene, grid: ink.grid, gen: 0,
+      at(now) {
+        if (now === last || t0 === Infinity) return
+        last = now
+        k = Math.min(1, Math.max(0, (now - t0) / SPREAD_MS))
+        const f = ink.frame(k, (now - t0) / 1000)
+        if (f.full) k = 1
+        // the drawings' split: soft across the ink's edge, so it lands where the clip's outline does
+        for (let p = 0; p < n; p++) scene[p] = k >= 1 ? 255 : Math.max(0, Math.min(255, Math.round(128 + ink.field[p] * 96)))
+        for (const l of labels) {
+          if (l.dataset.theme === next) continue
+          // a label switches as the ink reaches its middle, not when a droplet grazes a corner
+          const b = l.getBoundingClientRect(), x = (b.left + b.right) / 2, y = (b.top + b.bottom) / 2
+          if (ink.touches(x, y, x, y)) l.dataset.theme = next
+        }
+        clip = f.d
+        L.gen++
+      },
+      reaches: (b: Box) => k > 0 && ink.touches(b.left, b.top, b.right, b.bottom),
+    }
+    setInkLive(L)
     const vt = document.startViewTransition(() => theme.set(next))
     try { await vt.ready } catch { return } // skipped (the tab was hidden, another transition): the theme is set
     inkIcon(next, SPREAD_MS)
-    const w = innerWidth, h = innerHeight
-    const ink = createInk({ origin, width: w, height: h })
     // two equal keyframes: the shape holds as it is (one alone would ease from no clip, flipping only half-way through)
     const hold = (clipPath: string) => [{ clipPath }, { clipPath }]
     const anim = html.animate(hold(outside('', w, h)), { duration: SPREAD_MS * 4, fill: 'forwards', pseudoElement: OLD })
-    const t0 = performance.now()
+    t0 = performance.now()
     await new Promise<void>((done) => {
       const step = (now: number) => {
-        const k = Math.min(1, (now - t0) / SPREAD_MS), f = ink.frame(k, (now - t0) / 1000)
-        if (k >= 1 || f.full) { done(); return }
-        ;(anim.effect as KeyframeEffect).setKeyframes(hold(outside(f.d, w, h)))
+        L.at(now)
+        if (k >= 1) { done(); return }
+        ;(anim.effect as KeyframeEffect).setKeyframes(hold(outside(clip, w, h)))
         requestAnimationFrame(step)
       }
       requestAnimationFrame(step)
@@ -50,6 +91,9 @@ export async function spreadTheme(next: Theme, origin: [number, number]): Promis
     vt.skipTransition()
     await vt.finished.catch(() => {})
   } finally {
+    setInkLive(null)
+    for (const el of live) { el.style.removeProperty('view-transition-name'); el.style.removeProperty('view-transition-class') }
+    for (const l of labels) delete l.dataset.theme
     html.classList.remove('inking')
     busy = false
   }

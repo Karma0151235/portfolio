@@ -1,5 +1,6 @@
 import { spreadTheme, spreading, outside } from './spread'
 import { theme } from '@/ui/theme'
+import { inkLive } from './inkLive'
 
 const html = document.documentElement
 const motion = (reduced: boolean) => vi.stubGlobal('matchMedia', (q: string) => ({ matches: reduced && q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }))
@@ -78,5 +79,28 @@ describe('spreadTheme: the real new page from the first frame, under a still of 
     Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
     await vi.advanceTimersByTimeAsync(1000); await done
     expect(log.skipped).toBe(1)
+  })
+  it('what moves stays live: a label on a drawing keeps the old theme until the ink reaches it, then all hands back', async () => {
+    transitions()
+    document.body.innerHTML = '<div id="near" data-ink-live=""></div><div id="far" data-ink-live=""></div>'
+    const R = (l: number, t: number) => () => ({ left: l, top: t, right: l + 40, bottom: t + 20, width: 40, height: 20, x: l, y: t, toJSON() {} })
+    const near = document.getElementById('near')!, far = document.getElementById('far')!
+    near.getBoundingClientRect = R(innerWidth - 60, 18); far.getBoundingClientRect = R(10, innerHeight - 30)
+    const done = spreadTheme('dark', [innerWidth - 40, 28])
+    expect(theme.get()).toBe('dark')
+    expect([near.dataset.theme, far.dataset.theme]).toEqual(['light', 'light']) // still showing the page as it was
+    await vi.advanceTimersByTimeAsync(600)
+    expect(near.dataset.theme).toBe('dark') // the ink has reached it
+    expect(far.dataset.theme).toBe('light')
+    far.getBoundingClientRect = () => ({ left: innerWidth - 100, top: 0, right: innerWidth + 400, bottom: innerHeight + 400, width: 500, height: 2000, x: 0, y: 0, toJSON() {} })
+    await vi.advanceTimersByTimeAsync(34)
+    expect(far.dataset.theme).toBe('light') // grazed at a corner by the ink, its middle far off: still the old theme
+    const L = inkLive()!
+    expect([L.prev, L.next]).toEqual(['light', 'dark'])
+    expect(L.reaches({ left: innerWidth - 60, top: 10, right: innerWidth - 20, bottom: 40 })).toBe(true)
+    await vi.advanceTimersByTimeAsync(2500); await done
+    expect(inkLive()).toBeNull()
+    expect([near.dataset.theme, far.dataset.theme]).toEqual([undefined, undefined])
+    document.body.innerHTML = ''
   })
 })

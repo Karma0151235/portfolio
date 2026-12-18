@@ -1,4 +1,5 @@
 'use client'
+import { inkPass } from '@/sketch/inkPass'
 import { useEffect, useRef } from 'react'
 import {
   BoxGeometry, CircleGeometry, CylinderGeometry, DirectionalLight, EdgesGeometry, Group, HemisphereLight, LineBasicMaterial,
@@ -37,7 +38,8 @@ export default function Turntable({ reduced, labels, onFail }: { reduced: boolea
   useEffect(() => {
     const el = host.current!
     let renderer: WebGLRenderer
-    try { renderer = new WebGLRenderer({ antialias: true, alpha: true }) } catch { onFail(); return }
+    try { renderer = new WebGLRenderer({ antialias: true, alpha: true, stencil: true }) } catch { onFail(); return }
+    const ink = inkPass(renderer)
     revealOnFirstFrame(renderer)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap
@@ -166,10 +168,10 @@ export default function Turntable({ reduced, labels, onFail }: { reduced: boolea
     let raf = 0, spin = 0, last = performance.now(), armA = ARM_REST
     const lerp = (a: number, b: number, k: number) => a + (b - a) * k
     let drawn: Theme | null = null
-    const loop = () => {
+    const paint = (t: Theme) => { if (t !== drawn) { drawn = t; recolor(scene, t) } }
+    const loop = (frameAt?: number) => {
       raf = requestAnimationFrame(loop)
       if (document.hidden) return
-      if (theme.get() !== drawn) { drawn = theme.get(); recolor(scene, drawn) }
       const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now
       const playing = musicOn() && piano.playing()
       // platter eases up to speed and coasts down
@@ -201,7 +203,7 @@ export default function Turntable({ reduced, labels, onFail }: { reduced: boolea
       const R = 160, elev = 0.62, az = -0.55 + (reduced ? 0 : Math.sin(now / 9000) * 0.05)
       cam.position.set(Math.sin(az) * Math.cos(elev) * R, Math.sin(elev) * R, Math.cos(az) * Math.cos(elev) * R)
       cam.lookAt(0, 10, -5) // aimed above the deck, so the lid has room to open in frame
-      renderer.render(scene, cam)
+      ink.draw(scene, cam, renderer.domElement, paint, frameAt ?? now)
     }
     // shaders compile in parallel where the browser can, so the first frame doesn't stall the page
     let live = true
@@ -213,10 +215,10 @@ export default function Turntable({ reduced, labels, onFail }: { reduced: boolea
       el.removeEventListener('pointerdown', onDown); el.removeEventListener('pointermove', onMove)
       el.removeEventListener('pointerup', onUp); el.removeEventListener('pointercancel', onUp)
       scene.traverse((o: Object3D) => { (o as Mesh).geometry?.dispose?.() })
-      renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove()
+      ink.dispose(); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove()
     }
   }, [reduced, labels, onFail])
 
-  return <div ref={host} className={styles.deck} aria-hidden="true" />
+  return <div ref={host} className={styles.deck} aria-hidden="true" data-ink-3d="" />
 }
 

@@ -132,7 +132,7 @@ export function Figure({ spec, seed, n, track, clip, className }: Props) {
   }, [mode, stage, spec, seed, reduced, track, clip])
 
   return (
-    <figure ref={el} className={`${styles.viz} ${className ?? ''}`} data-mode={mode}>
+    <figure ref={el} className={`${styles.viz} ${className ?? ''}`} data-mode={mode} data-ink-3d="">
       {mode === 'gl' && (
         <>
           <svg className={styles.lead} aria-hidden="true">
