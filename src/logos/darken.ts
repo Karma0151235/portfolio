@@ -1,0 +1,32 @@
+/** the Ink theme's paper, which every logo has to read against in dark */
+export const INK_PAPER = '#0C0E13'
+
+const rgb = (hex: string) => {
+  const h = hex.replace('#', ''), f = h.length === 3 ? h.split('').map((c) => c + c).join('') : h
+  return [0, 2, 4].map((i) => parseInt(f.slice(i, i + 2), 16))
+}
+const lum = (hex: string) => {
+  const [r, g, b] = rgb(hex).map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4) })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+/** WCAG contrast ratio between two colours */
+export function contrast(a: string, b: string) {
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p)
+  return (x + 0.05) / (y + 0.05)
+}
+const hex = (c: number[]) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')
+
+/**
+ * A brand colour for dark mode: mixed towards white in small steps until it reaches `min` contrast on the paper (4:1, a
+ * step above the 3:1 a graphic needs, because the outlines are hairlines), so
+ * it keeps its hue and only lightens as far as it must. A colour that already reads comes back unchanged.
+ */
+export function darkStroke(color: string, bg = INK_PAPER, min = 4): string {
+  if (contrast(color, bg) >= min) return color
+  const c = rgb(color)
+  for (let t = 0.02; t <= 1; t += 0.02) {
+    const m = hex(c.map((v) => v + (255 - v) * t))
+    if (contrast(m, bg) >= min) return m
+  }
+  return '#ffffff'
+}

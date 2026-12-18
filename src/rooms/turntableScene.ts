@@ -5,6 +5,8 @@ import {
 } from 'three'
 import type { LogoDef } from '@/logos'
 import { lineMats } from '@/sketch/materials'
+import { darkStroke } from '@/logos/darken'
+import type { Theme } from '@/ui/theme'
 import { rng } from '@/sketch/rng'
 import { sketchBox } from '@/sketch/sketchBox'
 import { revealOnFirstFrame } from '@/sketch/reveal'
@@ -41,7 +43,8 @@ const HEIGHTS = [5.8, 5.0, 5.5, 4.7, 5.2, 4.9]
 const ROW = { gap: 7.2, w: 3.4, d: 2.2, heights: [6.2, 7.0, 6.6, 6.4], nave: 3.2, az: -0.36, elev: 0.36, frustum: 17.5 }
 
 /** A logo's outlines on a transparent canvas, in its brand colour (a gradient across it when it has several). */
-export function drawLogos(logos: LogoDef[], aw: number, ah: number, pen = 2.4): CanvasTexture {
+export function drawLogos(logos: LogoDef[], aw: number, ah: number, pen = 2.4, mode: Theme = 'light'): CanvasTexture {
+  const tone = (c: string) => (mode === 'dark' ? darkStroke(c) : c)
   const PX = 300, cw = Math.round(aw * PX), ch = Math.round(ah * PX)
   const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch
   const ctx = cv.getContext('2d')!
@@ -52,11 +55,11 @@ export function drawLogos(logos: LogoDef[], aw: number, ah: number, pen = 2.4): 
     ctx.save()
     ctx.translate((cw - w * s) / 2, k * (rowH + gap) + (rowH - h * s) / 2)
     ctx.scale(s, s)
-    if (l.seal) { drawSeal(ctx, l, s); ctx.restore(); return }
-    let stroke: string | CanvasGradient = l.colors[0]
+    if (l.seal) { drawSeal(ctx, l, s, tone); ctx.restore(); return }
+    let stroke: string | CanvasGradient = tone(l.colors[0])
     if (l.colors.length > 1) {
       const g = ctx.createLinearGradient(0, 0, w, 0)
-      l.colors.forEach((c, i) => g.addColorStop(i / (l.colors.length - 1), c))
+      l.colors.forEach((c, i) => g.addColorStop(i / (l.colors.length - 1), tone(c)))
       stroke = g
     }
     ctx.strokeStyle = stroke; ctx.lineWidth = pen / s; ctx.lineJoin = 'round'
@@ -68,8 +71,8 @@ export function drawLogos(logos: LogoDef[], aw: number, ah: number, pen = 2.4): 
 }
 
 /** our own seal on canvas: rings, the ring text a letter at a time round the circle, the glyph */
-function drawSeal(ctx: CanvasRenderingContext2D, l: LogoDef, s: number) {
-  const c = l.colors[0], { text, glyph } = l.seal!
+function drawSeal(ctx: CanvasRenderingContext2D, l: LogoDef, s: number, tone: (c: string) => string) {
+  const c = tone(l.colors[0]), { text, glyph } = l.seal!
   ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.4 / s; ctx.lineJoin = 'round'; ctx.lineCap = 'round'
   for (const r of [44, 26]) { ctx.beginPath(); ctx.arc(50, 50, r, 0, Math.PI * 2); ctx.stroke() }
   ctx.font = '500 8.2px "Hanken Grotesk", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
