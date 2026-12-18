@@ -100,7 +100,7 @@ export function Turntable({ items, filters, fallback, name, layout = 'ring' }: {
         ))}
       </div>
 
-      <div className={styles.stage} ref={host} data-ink-3d="" tabIndex={0} onKeyDown={onKey}
+      <div className={styles.stage} ref={host} tabIndex={0} onKeyDown={onKey}
         role="group" aria-roledescription={layout === 'row' ? 'colonnade' : 'turntable'} aria-label={`${name}. ${items[front.i].title} is chosen. Left and right arrows move, Enter opens.`}>
         <div className={styles.labels} ref={labels} aria-hidden="true" />
         <div className={styles.caption} aria-live="polite">

@@ -26,7 +26,6 @@ import styles from './home.module.css'
 import { revealOnFirstFrame } from '@/sketch/reveal'
 import { theme, type Theme } from '@/ui/theme'
 import { palette3d, recolor, shade as shadeIn } from '@/sketch/theme3d'
-import { inkPass } from '@/sketch/inkPass'
 
 const FR = 120
 const IDLE = 0.0022
@@ -104,8 +103,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
   useEffect(() => {
     const el = host.current!, floor = floorEl.current!
     let renderer: WebGLRenderer
-    try { renderer = new WebGLRenderer({ antialias: true, alpha: true, stencil: true }) } catch { onFail(); return }
-    const ink = inkPass(renderer)
+    try { renderer = new WebGLRenderer({ antialias: true, alpha: true }) } catch { onFail(); return }
     revealOnFirstFrame(renderer)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap
@@ -144,10 +142,6 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       const k = light.ready && !reduced ? 0.03 : 1
       light.ready = true
       light.day += (day - light.day) * k; light.warm += (warm - light.warm) * k; light.dir.lerp(want, k).normalize()
-      if (s && s.path !== drawnPath) drawPath(s.path)
-    }
-    /** the lights for theme t, at the light as it stands (eased by relight) */
-    const lightUp = (t: Theme) => {
       const d = light.day
       sun.position.copy(light.dir).multiplyScalar(160)
       sun.intensity = 0.9 + 0.7 * d
@@ -156,7 +150,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       hemi.color.copy(C.skyNight).lerp(C.sky, d); hemi.groundColor.copy(C.groundNight).lerp(C.ground, d)
       cardMat.color.copy(C.cardNight).lerp(C.card, d)
       shade.opacity = 0.15 * d // no sun, no shadows
-      if (t === 'dark') {
+      if (theme.get() === 'dark') {
         // dark: graphite card under dimmed lights; the sky still moves the sun and its shadows, but not the colours
         const p = palette3d('dark')
         sun.intensity *= p.light; hemi.intensity *= p.light
@@ -164,6 +158,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
         cardMat.color.set(p.card)
         shade.opacity = shadeIn(0.07, 'dark') * Math.max(0.35, d)
       }
+      if (s && s.path !== drawnPath) drawPath(s.path)
     }
 
     // the sun study, drawn: today's arc of the sun over the site, hour by hour, a compass ring with north marked, and a
@@ -244,7 +239,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       figs = figsFor.slice(0, 6).map((visit) => {
         const f: Fig = { w: new Walker(visit, Math.random, { still: reduced }), g: figureMesh(), hit: new Mesh(hitG, hitM), visit }
         f.hit.userData.fig = f; pivot.add(f.g, f.hit)
-        recolor(f.g, theme.at(host.current)) // they arrive after the scene was coloured
+        recolor(f.g, theme.get()) // they arrive after the scene was coloured
         return f
       })
     }
@@ -502,11 +497,10 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     const tmp = new Vector3()
     let raf = 0
     let drawn: Theme | null = null
-    // the scene in theme t: its colours, and its lights at the light as it stands
-    const paint = (t: Theme) => { if (t !== drawn) { drawn = t; recolor(scene, t) } lightUp(t) }
-    const loop = (now = performance.now()) => {
+    const loop = () => {
       raf = requestAnimationFrame(loop)
       if (document.hidden) return
+      if (theme.get() !== drawn) { drawn = theme.get(); recolor(scene, drawn) }
       if (mode === 'model' && !dragging && !holding) {
         if (!reduced) { const idle = IDLE * (Math.sign(rotVel) || 1); rotVel += (idle - rotVel) * 0.035; view.rot += rotVel } // no pause: glide straight into the idle spin
         view.elev += (elevT - view.elev) * 0.12
@@ -582,7 +576,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
         f.g.rotation.y = view.az - view.rot // upright, turned to face the viewer
         f.g.visible = a > 0.01
         // the one under the pointer is inked in full, so it's clear whose label it is
-        if (f.g.visible) setPose(f.g, f.w.figurePose(), FIGURE_H, a * (f === shownFig ? 1.6 : 1), theme.at(host.current))
+        if (f.g.visible) setPose(f.g, f.w.figurePose(), FIGURE_H, a * (f === shownFig ? 1.6 : 1))
       }
       if (pinned && !pinned.g.visible) pinned = null
       // no label while a visitor is held: it hangs away from where the label would point
@@ -596,7 +590,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
         }
         labelEl.current.style.opacity = show ? '1' : '0'
       }
-      ink.draw(scene, cam, renderer.domElement, paint, now)
+      renderer.render(scene, cam)
     }
     // shaders compile in parallel where the browser can, so the first frame doesn't stall the page
     let running = true
@@ -608,7 +602,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       el.removeEventListener('pointerdown', onDown); el.removeEventListener('pointermove', onMove)
       el.removeEventListener('pointerup', onUp); el.removeEventListener('pointercancel', onUp); el.removeEventListener('pointerleave', onLeave)
       scene.traverse((o) => { (o as Mesh).geometry?.dispose?.() })
-      ink.dispose(); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove()
+      renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove()
       flight.reset()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -616,24 +610,24 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
 
   return (
     <>
-      <div ref={host} className={styles.gl} aria-hidden="true" data-ink-3d="" />
+      <div ref={host} className={styles.gl} aria-hidden="true" />
       {ROOMS.map((r, i) => (
-        <div key={r.id} ref={(n) => { labels.current[i] = n }} className={styles.lbl} aria-hidden="true" data-ink-piece="">
+        <div key={r.id} ref={(n) => { labels.current[i] = n }} className={styles.lbl} aria-hidden="true">
           <b>{r.label.toUpperCase()}</b>
         </div>
       ))}
       {Array.from({ length: 24 }, (_, h) => (
-        <div key={h} ref={(n) => { hourEls.current[h] = n }} className={styles.hour} aria-hidden="true" data-ink-piece="">
+        <div key={h} ref={(n) => { hourEls.current[h] = n }} className={styles.hour} aria-hidden="true">
           <i />{LABELLED.get(h) && <span>{LABELLED.get(h)}</span>}
         </div>
       ))}
-      <div ref={sunEl} className={styles.sunMark} aria-hidden="true" data-ink-piece="">
+      <div ref={sunEl} className={styles.sunMark} aria-hidden="true">
         <svg viewBox="-12 -12 24 24"><circle r="4.2" />{Array.from({ length: 8 }, (_, i) => {
           const a = (i * Math.PI) / 4, c = Math.cos(a), s = Math.sin(a)
           return <line key={i} x1={c * 6.6} y1={s * 6.6} x2={c * 10} y2={s * 10} />
         })}</svg>
       </div>
-      <div ref={northEl} className={styles.north} aria-hidden="true" data-ink-piece="">N</div>
+      <div ref={northEl} className={styles.north} aria-hidden="true">N</div>
       <VisitorLabel ref={labelEl} visit={label.visit} now={label.now} />
       <BellCard ref={bellEl} status={bell} onClose={closeBell} onNote={sendNote} />
       <div ref={floorEl} className={styles.floor} aria-hidden="true" />

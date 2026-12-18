@@ -3,9 +3,8 @@ import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
 import type { OrthographicCamera, Scene, Group, WebGLRenderer } from 'three'
 import { computeProgress } from './progress'
 import { hasWebGL, webGLFailed } from './hasWebGL'
-import type { Theme } from '@/ui/theme'
+import { theme, type Theme } from '@/ui/theme'
 import { recolor } from './theme3d'
-import { inkPass } from './inkPass'
 
 export type FigureHandle = {
   el: HTMLElement
@@ -99,8 +98,8 @@ function RootStage({ children }: { children: React.ReactNode }) {
     // three.js arrives beside the page; the drawings start once it has
     void import('three').then(({ WebGLRenderer, PCFShadowMap }) => {
     if (gone) return
-    try { renderer = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true, stencil: true }) } catch { webGLFailed(); return }
-    const r3 = renderer, ink = inkPass(r3)
+    try { renderer = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true }) } catch { webGLFailed(); return }
+    const r3 = renderer
     r3.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     r3.shadowMap.enabled = true
     r3.shadowMap.type = PCFShadowMap
@@ -130,6 +129,8 @@ function RootStage({ children }: { children: React.ReactNode }) {
         // each drawing's shaders compile in parallel the first time it comes into view; it draws once they're ready
         if (!compiled.has(f)) { compiled.set(f, false); r3.compileAsync(f.scene, f.cam).catch(() => {}).then(() => compiled.set(f, true)) }
         if (!compiled.get(f)) continue
+        const th = theme.get()
+        if (coloured.get(f) !== th) { coloured.set(f, th); recolor(f.scene, th) }
         const tr = f.track ? f.track.getBoundingClientRect() : r
         const p = f.reduced ? 1 : computeProgress(tr.top, tr.height, H)
         Object.assign(f.cam, frameDrawing(r.width, r.height, f.frustum, f.extent, f.insets?.(r.width, r.height)))
@@ -137,7 +138,7 @@ function RootStage({ children }: { children: React.ReactNode }) {
         f.update(p, f.reduced ? 0 : t)
         r3.setViewport(r.left, H - r.bottom, r.width, r.height)
         r3.setScissor(sl, H - sb, sr - sl, sb - st)
-        ink.draw(f.scene, f.cam, cv, (th: Theme) => { if (coloured.get(f) !== th) { coloured.set(f, th); recolor(f.scene, th) } }, now); drew = true
+        r3.render(f.scene, f.cam); drew = true
         f.place(r.width, r.height, p)
       }
       // shown only once something is drawn on it

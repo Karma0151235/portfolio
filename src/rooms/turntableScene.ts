@@ -3,7 +3,6 @@ import {
   MeshBasicMaterial, MeshLambertMaterial, OrthographicCamera, PCFShadowMap, PlaneGeometry, Raycaster, Scene,
   ShadowMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, type Object3D,
 } from 'three'
-import { inkPass } from '@/sketch/inkPass'
 import type { LogoDef } from '@/logos'
 import { lineMats } from '@/sketch/materials'
 import { darkStroke, lightStroke } from '@/logos/darken'
@@ -110,8 +109,7 @@ const RING_FIT = { h: 17.5, w: 27, c: 1.2 }
 export function createTurntable(o: TurntableOpts): Turntable {
   const { host, labels, pillars, reduced } = o
   const row = o.layout === 'row'
-  const renderer = new WebGLRenderer({ antialias: true, alpha: true, stencil: true })
-  const ink = inkPass(renderer)
+  const renderer = new WebGLRenderer({ antialias: true, alpha: true })
   revealOnFirstFrame(renderer)
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap
@@ -163,7 +161,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
 
   // the logo faces, repainted in the theme's colours when it changes
   const faces: { fm: MeshBasicMaterial; paint: (t: Theme) => CanvasTexture; maps: Partial<Record<Theme, CanvasTexture>> }[] = []
-  const follow = themeFollower(scene, theme.at(host), (t) => { for (const f of faces) { f.fm.map = (f.maps[t] ??= f.paint(t)) } }, host)
+  const follow = themeFollower(scene, theme.get(), (t) => { for (const f of faces) { f.fm.map = (f.maps[t] ??= f.paint(t)) } })
   const items = pillars.map((p, i) => {
     const a = i * slot, h = row ? ROW.heights[i % ROW.heights.length] : HEIGHTS[i % HEIGHTS.length]
     const pw = row ? ROW.w : W, pd = row ? ROW.d : W
@@ -179,11 +177,11 @@ export function createTurntable(o: TurntableOpts): Turntable {
     if (p.logos.length) {
       // the colonnade's logos are its main feature: a heavier pen, so they read from across the room
       const pen = row ? 7 : 5.2, logos = p.logos
-      const fm = new MeshBasicMaterial({ map: drawLogos(logos, aw, ah, pen, theme.at(host)), transparent: true, depthWrite: false, opacity: 0 })
+      const fm = new MeshBasicMaterial({ map: drawLogos(logos, aw, ah, pen, theme.get()), transparent: true, depthWrite: false, opacity: 0 })
       const fg = new PlaneGeometry(aw, ah)
       face = new Mesh(fg, fm); face.position.z = pd / 2 + 0.015; g.add(face)
       disposables.push(fm, fg)
-      faces.push({ fm, paint: (t: Theme) => drawLogos(logos, aw, ah, pen, t), maps: { [theme.at(host)]: fm.map! } })
+      faces.push({ fm, paint: (t: Theme) => drawLogos(logos, aw, ah, pen, t), maps: { [theme.get()]: fm.map! } })
     }
     box.traverse((c: Object3D) => { const m = c as Mesh; if (m.geometry) disposables.push(m.geometry) })
     disposables.push(mat)
@@ -218,7 +216,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
     for (let k = 0; k < pts.length - 1; k++) for (let s = 0; s < 28; s++) dense.push([pts[k][0] + ((pts[k + 1][0] - pts[k][0]) * s) / 28, pts[k][1] + ((pts[k + 1][1] - pts[k][1]) * s) / 28])
     dense.push(pts[pts.length - 1])
     chord = floorLine(dense, chordMat); chord.userData.t = 1; pivot.add(chord)
-    recolor(chord, theme.at(host)) // drawn after the scene was coloured: give it the theme's ink
+    recolor(chord, theme.get()) // drawn after the scene was coloured: give it the theme's ink
     if (reduced) chord.userData.k = 1
   }
   const restHeight = (i: number) => (members === null ? 1 : members.includes(i) ? (row ? 1.05 : LIFT) : SINK)
@@ -328,7 +326,8 @@ export function createTurntable(o: TurntableOpts): Turntable {
     if (front >= 0 && front !== lastFront && arrived) { o.onFront(front, rot - lastRot >= 0 ? -1 : 1); lastFront = front }
     lastRot = rot
     rings.forEach((r) => stepLine(r, dt)); if (chord) stepLine(chord, dt, 3.5)
-    ink.draw(scene, cam, renderer.domElement, follow, now)
+    follow()
+    renderer.render(scene, cam)
   }
   // compile the shaders off the main thread where the browser can (KHR_parallel_shader_compile), then start drawing,
   // so opening the room never locks the page while the GPU programs link
@@ -364,7 +363,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
       host.removeEventListener('pointerup', onUp); host.removeEventListener('pointercancel', onUp); host.removeEventListener('pointerleave', onLeave)
       if (chord) chord.geometry.dispose()
       disposables.forEach((d) => d.dispose())
-      ink.dispose(); release(scene, renderer) // lets go of the shared line materials, or every visit's renderer stays alive
+      release(scene, renderer) // lets go of the shared line materials, or every visit's renderer stays alive
       labels.replaceChildren()
       renderer.domElement.remove()
     },

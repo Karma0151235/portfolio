@@ -3,7 +3,6 @@ import {
   MeshLambertMaterial, OrthographicCamera, PCFShadowMap, PlaneGeometry, Raycaster, Scene, ShadowMaterial, Vector2,
   WebGLRenderer, type Material, type Object3D,
 } from 'three'
-import { inkPass } from '@/sketch/inkPass'
 import type { LogoDef } from '@/logos'
 import { drawLogos } from '@/rooms/turntableScene'
 import { rng } from '@/sketch/rng'
@@ -35,8 +34,7 @@ const OUT = 3.4, PEEK = 1.1, HOVER = 0.35
  */
 export function createStrata(o: StrataOpts): Strata {
   const { host, layers, reduced } = o
-  const renderer = new WebGLRenderer({ antialias: true, alpha: true, stencil: true })
-  const ink = inkPass(renderer)
+  const renderer = new WebGLRenderer({ antialias: true, alpha: true })
   revealOnFirstFrame(renderer)
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap
@@ -67,8 +65,8 @@ export function createStrata(o: StrataOpts): Strata {
   const rand = rng(5)
   let y = 0
   // the crests, repainted in the theme's colours when it changes
-  const crests: { fm: MeshBasicMaterial; paint: (t: Theme) => ReturnType<typeof drawLogos>; maps: Partial<Record<Theme, ReturnType<typeof drawLogos>>> }[] = []
-  const follow = themeFollower(scene, theme.at(host), (t) => { for (const c of crests) { c.fm.map = (c.maps[t] ??= c.paint(t)) } }, host)
+  const crests: { fm: MeshBasicMaterial; paint: (t: Theme) => ReturnType<typeof drawLogos> }[] = []
+  const follow = themeFollower(scene, theme.get(), (t) => { for (const c of crests) { c.fm.map?.dispose(); c.fm.map = c.paint(t); c.fm.needsUpdate = true } })
   const slabs = layers.map((l) => {
     const h = l.thickness * SCALE, g = new Group(); g.position.y = y; pivot.add(g)
     const mat = washed(new MeshLambertMaterial({ transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }), l.color, 0.3)
@@ -80,10 +78,10 @@ export function createStrata(o: StrataOpts): Strata {
     const faces: Mesh[] = []
     const ah = Math.max(0.7, h * 0.78), aw = ah * 1.15
     l.logos.forEach((logo, k) => {
-      const fm = new MeshBasicMaterial({ map: drawLogos([logo], aw, ah, 3.8, theme.at(host)), transparent: true, depthWrite: false }), fg = new PlaneGeometry(aw, ah)
+      const fm = new MeshBasicMaterial({ map: drawLogos([logo], aw, ah, 3.8, theme.get()), transparent: true, depthWrite: false }), fg = new PlaneGeometry(aw, ah)
       const face = new Mesh(fg, fm); face.position.set(-W / 2 + 0.45 + aw / 2 + k * (aw + 0.2), h / 2, D / 2 + 0.015); g.add(face); faces.push(face)
       disposables.push(fm, fg)
-      crests.push({ fm, paint: (t: Theme) => drawLogos([logo], aw, ah, 3.8, t), maps: { [theme.at(host)]: fm.map! } })
+      crests.push({ fm, paint: (t: Theme) => drawLogos([logo], aw, ah, 3.8, t) })
     })
     box.traverse((c: Object3D) => { const m = c as Mesh; if (m.geometry) disposables.push(m.geometry) })
     lines.forEach((ls) => disposables.push(ls.material as Material)); disposables.push(mat)
@@ -106,9 +104,10 @@ export function createStrata(o: StrataOpts): Strata {
   let visible = true
   const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting }); io.observe(host)
   let raf = 0, alive = true
-  const frame = (now: number) => {
+  const frame = () => {
     raf = requestAnimationFrame(frame)
     if (!visible || document.hidden) return
+    follow()
     ray.setFromCamera(ndc, cam)
     const hits = ray.intersectObjects(slabs.map((s) => s.box), true)
     hover = hits.length ? slabs.findIndex((s) => hits[0].object.parent === s.box) : -1
@@ -124,7 +123,7 @@ export function createStrata(o: StrataOpts): Strata {
       s.lines.forEach((ls, k) => { (ls.material as Material & { opacity: number }).opacity = (k ? 0.35 : 0.9) * (0.25 + 0.75 * s.dim.x) })
       s.faces.forEach((f) => { (f.material as MeshBasicMaterial).opacity = 0.15 + 0.85 * s.dim.x })
     })
-    ink.draw(scene, cam, renderer.domElement, follow, now)
+    renderer.render(scene, cam)
   }
   renderer.compileAsync(scene, cam).catch(() => {}).then(() => { if (alive) raf = requestAnimationFrame(frame) })
 
@@ -138,7 +137,7 @@ export function createStrata(o: StrataOpts): Strata {
     },
     dispose() {
       alive = false; cancelAnimationFrame(raf); timers.forEach(clearTimeout); ro.disconnect(); io.disconnect()
-      ink.dispose(); crests.forEach((c) => { c.maps.light?.dispose(); c.maps.dark?.dispose() })
+      crests.forEach((c) => c.fm.map?.dispose())
       host.removeEventListener('pointermove', onMove); host.removeEventListener('pointerdown', onDown); host.removeEventListener('pointerleave', onLeave)
       disposables.forEach((d) => d.dispose())
       renderer.domElement.remove()

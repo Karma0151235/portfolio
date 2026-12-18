@@ -68,18 +68,3 @@ describe('the script that runs before the first paint', () => {
     expect(html.dataset.theme).toBe('light')
   })
 })
-
-describe('theme.at: the theme a part of the page is showing', () => {
-  afterEach(() => { document.body.innerHTML = '' })
-  it('is the page theme, unless the ink has already given that part the other one', () => {
-    document.documentElement.dataset.theme = 'light'
-    document.body.innerHTML = '<div id="a"><span id="in"></span></div><div id="b"></div>'
-    const a = document.getElementById('a')!, inner = document.getElementById('in')!, b = document.getElementById('b')!
-    expect(theme.at(inner)).toBe('light')
-    a.dataset.theme = 'dark'
-    expect(theme.at(inner)).toBe('dark')
-    expect(theme.at(a)).toBe('dark')
-    expect(theme.at(b)).toBe('light')
-    expect(theme.at(null)).toBe('light')
-  })
-})

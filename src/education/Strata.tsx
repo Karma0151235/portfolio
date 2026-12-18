@@ -82,7 +82,7 @@ export function Strata({ fallback, logos, marks }: { fallback: React.ReactNode; 
       </div>
 
       <div className={styles.split}>
-        <div className={styles.stage} ref={host} aria-hidden="true" data-ink-3d="" />
+        <div className={styles.stage} ref={host} aria-hidden="true" />
         <div className={styles.card} aria-live="polite">
           {e ? (
             <div key={open} className={styles.inner}>

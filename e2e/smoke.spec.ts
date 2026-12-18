@@ -343,32 +343,37 @@ test('dark mode: the ink spreads over a live page, then the page is dark, and st
   await page.goto('/experience')
   await page.waitForTimeout(500)
   await page.getByRole('switch', { name: 'Dark mode' }).click()
-  // the page stays light while the ink spreads over it, and keeps working underneath: it scrolls
-  const ink = page.locator('.ink-veil')
-  await expect(ink).toHaveCount(1, { timeout: 1000 })
-  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light')
+  // the page beneath is really dark at once; a still of the light page lies over it while the ink eats it away, and the
+  // live page keeps working underneath: it scrolls
+  const html = page.locator('html')
+  await expect(html).toHaveClass(/\binking\b/, { timeout: 1000 })
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+  await page.mouse.move(640, 400)
   await page.mouse.wheel(0, 300)
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
-  await expect(ink).toHaveCount(0, { timeout: 4000 })
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(html).not.toHaveClass(/\binking\b/, { timeout: 4000 })
+  await expect(html).toHaveAttribute('data-theme', 'dark')
   await page.reload()
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(html).toHaveAttribute('data-theme', 'dark')
 })
 
-test('dark mode: what the ink reaches is really dark at once: pictures switch as it touches them, the 3D splits along it', async ({ page }) => {
+test('dark mode: half-way through, the ink shows the real dark page and the rest is still the light one', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('pf.hello', '1'))
-  await page.goto('/song-school')
-  await page.waitForTimeout(1500)
+  await page.goto('/contact')
+  await page.waitForTimeout(800)
   await page.getByRole('switch', { name: 'Dark mode' }).click()
-  // record sleeves near the switch go dark while the page itself is still light
-  await expect.poll(() => page.evaluate(() => document.querySelectorAll('img[data-theme="dark"]').length), { timeout: 1500, intervals: [50] }).toBeGreaterThan(0)
-  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light')
-  // the record player renders its dark self inside the ink, over a lens for the page behind it
-  await expect(page.locator('.ink-under')).toHaveCount(1)
-  await expect(page.locator('.ink-veil')).toHaveCount(0, { timeout: 4000 })
-  // everything hands back to the page, which is dark now
-  expect(await page.evaluate(() => [document.querySelectorAll('[data-theme]:not(html)').length, document.querySelectorAll('.ink-under').length])).toEqual([0, 0])
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.waitForTimeout(1000)
+  const shot = (await page.screenshot()).toString('base64')
+  const [near, far] = await page.evaluate(async (b64) => {
+    const i = new Image(); i.src = 'data:image/png;base64,' + b64; await i.decode()
+    const c = document.createElement('canvas'); c.width = i.width; c.height = i.height
+    const g = c.getContext('2d')!; g.drawImage(i, 0, 0)
+    const lum = (x: number, y: number) => { const d = g.getImageData(x, y, 1, 1).data; return (d[0] + d[1] + d[2]) / 3 }
+    return [lum(i.width - 120, 70), lum(10, i.height - 10)] // beside the switch; the far corner
+  }, shot)
+  expect(near).toBeLessThan(60)
+  expect(far).toBeGreaterThan(200)
+  await expect(page.locator('html')).not.toHaveClass(/\binking\b/, { timeout: 4000 })
 })
 
 test('dark mode: a second tap while the ink spreads does not flip it back half-way', async ({ page }) => {
@@ -376,12 +381,14 @@ test('dark mode: a second tap while the ink spreads does not flip it back half-w
   await page.goto('/contact')
   await page.waitForTimeout(500)
   const sw = page.getByRole('switch', { name: 'Dark mode' })
+  const html = page.locator('html')
   await sw.click()
-  await expect(page.locator('.ink-veil')).toHaveCount(1, { timeout: 1000 })
-  await sw.click()
-  await expect(page.locator('.ink-veil')).toHaveCount(0, { timeout: 4000 })
+  await expect(html).toHaveClass(/\binking\b/, { timeout: 1000 })
+  // straight to the pointer: the test browser's own pre-click checks crash it during a view transition (stable Chrome is fine)
+  await sw.click({ force: true })
+  await expect(html).not.toHaveClass(/\binking\b/, { timeout: 4000 })
   await page.waitForTimeout(400)
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(html).toHaveAttribute('data-theme', 'dark')
 })
 
 test.describe('dark mode under reduced motion', () => {
@@ -392,6 +399,6 @@ test.describe('dark mode under reduced motion', () => {
     await page.waitForTimeout(500)
     await page.getByRole('switch', { name: 'Dark mode' }).click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark', { timeout: 400 })
-    expect(await page.locator('.ink-veil').count()).toBe(0)
+    await expect(page.locator('html')).not.toHaveClass(/\binking\b/)
   })
 })

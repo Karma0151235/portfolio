@@ -96,10 +96,10 @@ function recolorMaterial(m: Material, t: Theme, p: ReturnType<typeof palette3d>,
  * crests) whenever they were painted for another theme than the page's: `painted` is the theme they were built in,
  * so a flip while the scene was still off screen is caught on its first frame.
  */
-export function themeFollower(root: Object3D, painted: Theme, repaint?: (t: Theme) => void, el?: Element) {
+export function themeFollower(root: Object3D, painted: Theme, repaint?: (t: Theme) => void) {
   let drawn: Theme | null = null
-  /** `t`, the theme to paint (the ink draws both while it spreads); by default the page's at its own spot */
-  return (t: Theme = el ? theme.at(el) : theme.get()) => {
+  return () => {
+    const t = theme.get()
     if (t === drawn) return
     if (t !== painted && repaint) { repaint(t); painted = t }
     drawn = t

@@ -15,6 +15,11 @@ export const iconSvg = (t: Theme) => wrap(art(t))
 const set = (svg: string) => {
   const href = 'data:image/svg+xml,' + encodeURIComponent(svg)
   document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]').forEach((l) => { l.href = href; l.type = 'image/svg+xml' })
+  // and a fresh link of our own, last in the head: some browsers only look again at the tab icon when one is added
+  document.getElementById('theme-icon')?.remove()
+  const l = document.createElement('link')
+  l.id = 'theme-icon'; l.rel = 'icon'; l.type = 'image/svg+xml'; l.setAttribute('sizes', 'any'); l.href = href
+  document.head.appendChild(l)
 }
 let timer: ReturnType<typeof setTimeout> | undefined
 /** the icon for `t`, at once */

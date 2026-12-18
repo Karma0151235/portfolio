@@ -21,7 +21,7 @@ export function StoryPage({ story, total, prev, next }: Props) {
       <TopBar room={room} page={story.title} roomHref={`/${story.kind}`} />
       <main id="main" className={styles.main}>
         <header className={styles.head}>
-          {story.logo?.length ? <div className={styles.watermark} data-count={story.logo.length} data-ink-piece="" aria-hidden="true">{story.logo.map((l) => <span key={l}><Logo id={l} decorative strokeWidth={0.8} /></span>)}</div> : null}
+          {story.logo?.length ? <div className={styles.watermark} data-count={story.logo.length} aria-hidden="true">{story.logo.map((l) => <span key={l}><Logo id={l} decorative strokeWidth={0.8} /></span>)}</div> : null}
           <div className="eyebrow">{room} · {story.index} / {String(total).padStart(2, '0')} · {story.dates ?? story.event}</div>
           <h1 className={styles.title}>{story.title}</h1>
           {story.term && <p className={styles.term}><span className="tag">{story.term}</span></p>}
