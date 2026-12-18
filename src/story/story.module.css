@@ -6,6 +6,9 @@
 .watermark[data-count='2'] > span { flex-basis: 42%; height: 60%; }
 .watermark[data-count='3'] > span { flex-basis: 40%; height: 40%; }
 @media (max-width: 760px) { .watermark { width: 60%; height: 50%; top: 30%; opacity: .3; } }
+/* dark: the outlines are hairlines on near-black, so the watermark fades far less (it switches as the ink touches it) */
+@media screen { .watermark:is(:global([data-theme='dark'] *), :global([data-theme='dark'])):not(:global([data-theme='dark'] [data-theme='light'] *), :global([data-theme='dark'] [data-theme='light'])) { opacity: .85; } }
+@media screen and (max-width: 760px) { .watermark:is(:global([data-theme='dark'] *), :global([data-theme='dark'])):not(:global([data-theme='dark'] [data-theme='light'] *), :global([data-theme='dark'] [data-theme='light'])) { opacity: .6; } }
 .title { font: 500 clamp(40px, 6.2vw, 60px)/1.04 var(--serif); letter-spacing: -.02em; margin-top: 14px; }
 .org { font: 400 16px var(--sans); color: var(--mute); margin-top: 10px; }
 .term { margin-top: 12px; }

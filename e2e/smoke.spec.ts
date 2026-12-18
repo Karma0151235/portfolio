@@ -355,6 +355,22 @@ test('dark mode: the ink spreads over a live page, then the page is dark, and st
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
 
+test('dark mode: what the ink reaches is really dark at once: pictures switch as it touches them, the 3D splits along it', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pf.hello', '1'))
+  await page.goto('/song-school')
+  await page.waitForTimeout(1500)
+  await page.getByRole('switch', { name: 'Dark mode' }).click()
+  // record sleeves near the switch go dark while the page itself is still light
+  await expect.poll(() => page.evaluate(() => document.querySelectorAll('img[data-theme="dark"]').length), { timeout: 1500, intervals: [50] }).toBeGreaterThan(0)
+  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light')
+  // the record player renders its dark self inside the ink, over a lens for the page behind it
+  await expect(page.locator('.ink-under')).toHaveCount(1)
+  await expect(page.locator('.ink-veil')).toHaveCount(0, { timeout: 4000 })
+  // everything hands back to the page, which is dark now
+  expect(await page.evaluate(() => [document.querySelectorAll('[data-theme]:not(html)').length, document.querySelectorAll('.ink-under').length])).toEqual([0, 0])
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
+
 test('dark mode: a second tap while the ink spreads does not flip it back half-way', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('pf.hello', '1'))
   await page.goto('/contact')

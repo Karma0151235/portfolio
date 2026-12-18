@@ -3,6 +3,7 @@ import {
   MeshBasicMaterial, MeshLambertMaterial, OrthographicCamera, PCFShadowMap, PlaneGeometry, Raycaster, Scene,
   ShadowMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, type Object3D,
 } from 'three'
+import { inkPass } from '@/sketch/inkPass'
 import type { LogoDef } from '@/logos'
 import { lineMats } from '@/sketch/materials'
 import { darkStroke, lightStroke } from '@/logos/darken'
@@ -62,34 +63,22 @@ export function drawLogos(logos: LogoDef[], aw: number, ah: number, pen = 2.4, m
     ctx.save()
     ctx.translate((cw - w * s) / 2, k * (rowH + gap) + (rowH - h * s) / 2)
     ctx.scale(s, s)
-    if (l.seal) { drawSeal(ctx, l, s, tone); ctx.restore(); return }
     let stroke: string | CanvasGradient = tone(l.colors[0])
-    if (l.colors.length > 1) {
+    if (l.colors.length > 1 && !l.tones) {
       const g = ctx.createLinearGradient(0, 0, w, 0)
       l.colors.forEach((c, i) => g.addColorStop(i / (l.colors.length - 1), tone(c)))
       stroke = g
     }
     ctx.strokeStyle = stroke; ctx.lineWidth = pen / s; ctx.lineJoin = 'round'
     if (mode === 'dark') { ctx.shadowColor = tone(l.colors[0]) + '99'; ctx.shadowBlur = pen * 2.2 }
-    for (const d of l.paths) ctx.stroke(new Path2D(d))
+    l.paths.forEach((d, i) => {
+      if (l.tones) { ctx.strokeStyle = tone(l.colors[l.tones[i]]); if (mode === 'dark') ctx.shadowColor = ctx.strokeStyle + '99' }
+      ctx.stroke(new Path2D(d))
+    })
     ctx.restore()
   })
   const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; t.anisotropy = 4
   return t
-}
-
-/** our own seal on canvas: rings, the ring text a letter at a time round the circle, the glyph */
-function drawSeal(ctx: CanvasRenderingContext2D, l: LogoDef, s: number, tone: (c: string) => string) {
-  const c = tone(l.colors[0]), { text, glyph } = l.seal!
-  ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.4 / s; ctx.lineJoin = 'round'; ctx.lineCap = 'round'
-  for (const r of [44, 26]) { ctx.beginPath(); ctx.arc(50, 50, r, 0, Math.PI * 2); ctx.stroke() }
-  ctx.font = '500 8.2px "Hanken Grotesk", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-  const step = (Math.PI * 2) / text.length
-  ;[...text].forEach((ch, i) => {
-    const a = -Math.PI / 2 + i * step
-    ctx.save(); ctx.translate(50 + Math.cos(a) * 35, 50 + Math.sin(a) * 35); ctx.rotate(a + Math.PI / 2); ctx.fillText(ch, 0, 0); ctx.restore()
-  })
-  ctx.save(); ctx.translate(50, 50); ctx.scale(1.6, 1.6); ctx.lineWidth = 2.4 / s / 1.6; ctx.stroke(new Path2D(glyph)); ctx.restore()
 }
 
 /** a line on the floor, drawn in by growing its draw range towards userData.t */
@@ -121,7 +110,8 @@ const RING_FIT = { h: 17.5, w: 27, c: 1.2 }
 export function createTurntable(o: TurntableOpts): Turntable {
   const { host, labels, pillars, reduced } = o
   const row = o.layout === 'row'
-  const renderer = new WebGLRenderer({ antialias: true, alpha: true })
+  const renderer = new WebGLRenderer({ antialias: true, alpha: true, stencil: true })
+  const ink = inkPass(renderer)
   revealOnFirstFrame(renderer)
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap
@@ -172,8 +162,8 @@ export function createTurntable(o: TurntableOpts): Turntable {
   rings.forEach((r) => { pivot.add(r); disposables.push(r.geometry) })
 
   // the logo faces, repainted in the theme's colours when it changes
-  const faces: { fm: MeshBasicMaterial; paint: (t: Theme) => CanvasTexture }[] = []
-  const follow = themeFollower(scene, theme.get(), (t) => { for (const f of faces) { f.fm.map?.dispose(); f.fm.map = f.paint(t); f.fm.needsUpdate = true } })
+  const faces: { fm: MeshBasicMaterial; paint: (t: Theme) => CanvasTexture; maps: Partial<Record<Theme, CanvasTexture>> }[] = []
+  const follow = themeFollower(scene, theme.at(host), (t) => { for (const f of faces) { f.fm.map = (f.maps[t] ??= f.paint(t)) } }, host)
   const items = pillars.map((p, i) => {
     const a = i * slot, h = row ? ROW.heights[i % ROW.heights.length] : HEIGHTS[i % HEIGHTS.length]
     const pw = row ? ROW.w : W, pd = row ? ROW.d : W
@@ -189,11 +179,11 @@ export function createTurntable(o: TurntableOpts): Turntable {
     if (p.logos.length) {
       // the colonnade's logos are its main feature: a heavier pen, so they read from across the room
       const pen = row ? 7 : 5.2, logos = p.logos
-      const fm = new MeshBasicMaterial({ map: drawLogos(logos, aw, ah, pen, theme.get()), transparent: true, depthWrite: false, opacity: 0 })
+      const fm = new MeshBasicMaterial({ map: drawLogos(logos, aw, ah, pen, theme.at(host)), transparent: true, depthWrite: false, opacity: 0 })
       const fg = new PlaneGeometry(aw, ah)
       face = new Mesh(fg, fm); face.position.z = pd / 2 + 0.015; g.add(face)
       disposables.push(fm, fg)
-      faces.push({ fm, paint: (t: Theme) => drawLogos(logos, aw, ah, pen, t) })
+      faces.push({ fm, paint: (t: Theme) => drawLogos(logos, aw, ah, pen, t), maps: { [theme.at(host)]: fm.map! } })
     }
     box.traverse((c: Object3D) => { const m = c as Mesh; if (m.geometry) disposables.push(m.geometry) })
     disposables.push(mat)
@@ -228,7 +218,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
     for (let k = 0; k < pts.length - 1; k++) for (let s = 0; s < 28; s++) dense.push([pts[k][0] + ((pts[k + 1][0] - pts[k][0]) * s) / 28, pts[k][1] + ((pts[k + 1][1] - pts[k][1]) * s) / 28])
     dense.push(pts[pts.length - 1])
     chord = floorLine(dense, chordMat); chord.userData.t = 1; pivot.add(chord)
-    recolor(chord, theme.get()) // drawn after the scene was coloured: give it the theme's ink
+    recolor(chord, theme.at(host)) // drawn after the scene was coloured: give it the theme's ink
     if (reduced) chord.userData.k = 1
   }
   const restHeight = (i: number) => (members === null ? 1 : members.includes(i) ? (row ? 1.05 : LIFT) : SINK)
@@ -295,7 +285,6 @@ export function createTurntable(o: TurntableOpts): Turntable {
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame)
     if (!visible || document.hidden) { last = now; return }
-    follow()
     const dt = Math.min(0.05, (now - last) / 1000); last = now
     if (row) {
       // the colonnade stands still; the view leans a little towards the pointer, so the row has depth
@@ -339,7 +328,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
     if (front >= 0 && front !== lastFront && arrived) { o.onFront(front, rot - lastRot >= 0 ? -1 : 1); lastFront = front }
     lastRot = rot
     rings.forEach((r) => stepLine(r, dt)); if (chord) stepLine(chord, dt, 3.5)
-    renderer.render(scene, cam)
+    ink.draw(scene, cam, renderer.domElement, follow, now)
   }
   // compile the shaders off the main thread where the browser can (KHR_parallel_shader_compile), then start drawing,
   // so opening the room never locks the page while the GPU programs link
@@ -370,12 +359,12 @@ export function createTurntable(o: TurntableOpts): Turntable {
     },
     dispose() {
       alive = false; cancelAnimationFrame(raf); timers.forEach(clearTimeout); ro.disconnect(); io.disconnect()
-      faces.forEach((f) => f.fm.map?.dispose())
+      faces.forEach((f) => { f.maps.light?.dispose(); f.maps.dark?.dispose() })
       host.removeEventListener('pointerdown', onDown); host.removeEventListener('pointermove', onMove)
       host.removeEventListener('pointerup', onUp); host.removeEventListener('pointercancel', onUp); host.removeEventListener('pointerleave', onLeave)
       if (chord) chord.geometry.dispose()
       disposables.forEach((d) => d.dispose())
-      release(scene, renderer) // lets go of the shared line materials, or every visit's renderer stays alive
+      ink.dispose(); release(scene, renderer) // lets go of the shared line materials, or every visit's renderer stays alive
       labels.replaceChildren()
       renderer.domElement.remove()
     },

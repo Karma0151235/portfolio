@@ -35,10 +35,20 @@ export function createInk({ origin: o, width: W, height: H, rnd = Math.random, c
     const a = Math.atan2(rnd() * H - o[1], rnd() * W - o[0])
     return { a: a + (rnd() - 0.5) * 0.2, tl: rnd() * 0.5, v: 0.16 + rnd() * 0.28, r: 8 + rnd() * 14 }
   })
-  const cols = Math.ceil(W / C) + 1, rows = Math.ceil(H / C) + 1, v = new Float32Array(cols * rows)
+  const cols = Math.ceil(W / C) + 1, rows = Math.ceil(H / C) + 1, v = new Float32Array(cols * rows), w = new Float32Array(cols * rows), mk = new Uint8Array(cols * rows)
   const bx = new Float32Array(1 + lobes.length + drops.length), by = new Float32Array(bx.length), br2 = new Float32Array(bx.length)
 
-  function frame(k: number, sec: number): InkFrame {
+  /**
+   * `mask`, one byte per grid point (row by row, cols × rows): points over parts of the page that show their own new
+   * theme where the ink is (a switched piece, a drawing that renders both). The outline leaves them out, so the lens
+   * never recolours them a second time. The field, `touches`, coverage and `full` still see the ink there.
+   */
+  /**
+   * An inked point turned outside: mirrored, so the edge between it and an inked neighbour falls halfway, where the
+   * edge of the complementary outline (`within`) falls too. The two lenses then meet without a gap or an overlap.
+   */
+  const out = (x: number) => (x >= 0 ? -x - 1e-6 : x)
+  function frame(k: number, sec: number, mask?: Uint8Array | (() => Uint8Array | undefined)): InkFrame {
     k = Math.min(1, Math.max(0, k))
     const R = 16 + far * 1.12 * Math.pow(k, 2.6)
     let n = 0
@@ -65,33 +75,65 @@ export function createInk({ origin: o, width: W, height: H, rnd = Math.random, c
         if (f >= 1) inside++
       }
     }
-    // trace: runs of wholly inked cells as strips, edge cells as polygons cut where the field crosses 1; every piece
-    // wound the same way, so the outline fills as one shape
-    const parts: string[] = []
-    let edge = 0
-    const P = (x: number, y: number) => `${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}`
-    const q = [0, 0, 0, 0], cx = [0, 0, 0, 0], cy = [0, 0, 0, 0]
-    for (let j = 0; j < rows - 1; j++) {
-      let run = -1
-      for (let i = 0; i < cols; i++) {
-        const last = i === cols - 1
-        if (!last) { q[0] = v[j * cols + i]; q[1] = v[j * cols + i + 1]; q[2] = v[(j + 1) * cols + i + 1]; q[3] = v[(j + 1) * cols + i] }
-        const full = !last && q[0] >= 0 && q[1] >= 0 && q[2] >= 0 && q[3] >= 0
-        if (full) { if (run < 0) run = i; continue }
-        if (run >= 0) { parts.push(`M${run * C} ${j * C}H${i * C}V${(j + 1) * C}H${run * C}Z`); run = -1 }
-        if (last || (q[0] < 0 && q[1] < 0 && q[2] < 0 && q[3] < 0)) continue
-        cx[0] = cx[3] = i * C; cx[1] = cx[2] = (i + 1) * C; cy[0] = cy[1] = j * C; cy[2] = cy[3] = (j + 1) * C
-        const pts: string[] = []
-        for (let c = 0; c < 4; c++) {
-          const m = (c + 1) % 4
-          if (q[c] >= 0) pts.push(P(cx[c], cy[c]))
-          if (q[c] >= 0 !== q[m] >= 0) { const t = q[c] / (q[c] - q[m]); pts.push(P(cx[c] + (cx[m] - cx[c]) * t, cy[c] + (cy[m] - cy[c]) * t)) }
-        }
-        if (pts.length > 2) { parts.push('M' + pts.join('L') + 'Z'); edge += C }
-      }
-    }
+    // what gets traced: the field, with the masked points turned outside (a mask may be worked out from the field)
+    if (typeof mask === 'function') mask = mask()
+    for (let p = 0; p < v.length; p++) { mk[p] = mask && mask[p] ? 1 : 0; w[p] = mk[p] ? out(v[p]) : v[p] }
+    const { d, edge } = trace()
     const total = cols * rows
-    return { d: parts.length ? parts.join('') : NOTHING, coverage: inside / total, full: inside === total, edge }
+    return { d, coverage: inside / total, full: inside === total, edge }
   }
-  return { frame }
+  /** trace `w` (the field, some points pushed outside): the outline as path data, and its length */
+  function trace(): { d: string; edge: number } {
+  // runs of wholly inked cells as strips, edge cells as polygons cut where the field crosses 1; every piece
+  // wound the same way, so the outline fills as one shape
+  const parts: string[] = []
+  let edge = 0
+  const P = (x: number, y: number) => `${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}`
+  const q = [0, 0, 0, 0], cx = [0, 0, 0, 0], cy = [0, 0, 0, 0], ix = [0, 0, 0, 0]
+  for (let j = 0; j < rows - 1; j++) {
+    let run = -1
+    for (let i = 0; i < cols; i++) {
+      const last = i === cols - 1
+      if (!last) {
+        ix[0] = j * cols + i; ix[1] = ix[0] + 1; ix[2] = ix[1] + cols; ix[3] = ix[0] + cols
+        q[0] = w[ix[0]]; q[1] = w[ix[1]]; q[2] = w[ix[2]]; q[3] = w[ix[3]]
+      }
+      const full = !last && q[0] >= 0 && q[1] >= 0 && q[2] >= 0 && q[3] >= 0
+      if (full) { if (run < 0) run = i; continue }
+      if (run >= 0) { parts.push(`M${run * C} ${j * C}H${i * C}V${(j + 1) * C}H${run * C}Z`); run = -1 }
+      if (last || (q[0] < 0 && q[1] < 0 && q[2] < 0 && q[3] < 0)) continue
+      cx[0] = cx[3] = i * C; cx[1] = cx[2] = (i + 1) * C; cy[0] = cy[1] = j * C; cy[2] = cy[3] = (j + 1) * C
+      const pts: string[] = []
+      for (let c = 0; c < 4; c++) {
+        const m = (c + 1) % 4
+        if (q[c] >= 0) pts.push(P(cx[c], cy[c]))
+        if (q[c] >= 0 !== q[m] >= 0) {
+          // between a masked point and an unmasked one, both inked: halfway exactly, on a whole pixel, where the other
+          // lens's outline meets it; side by side, two soft edges would leave a faint line
+          const a = ix[c], b = ix[m], t = mk[a] !== mk[b] && v[a] >= 0 && v[b] >= 0 ? 0.5 : q[c] / (q[c] - q[m])
+          pts.push(P(cx[c] + (cx[m] - cx[c]) * t, cy[c] + (cy[m] - cy[c]) * t))
+        }
+      }
+      if (pts.length > 2) { parts.push('M' + pts.join('L') + 'Z'); edge += C }
+    }
+  }
+    return { d: parts.length ? parts.join('') : NOTHING, edge }
+  }
+  /** the last frame's ink, only over the points marked in `keep`: the outline as path data */
+  function within(keep: Uint8Array): string {
+    for (let p = 0; p < v.length; p++) { mk[p] = keep[p] ? 0 : 1; w[p] = mk[p] ? out(v[p]) : v[p] }
+    return trace().d
+  }
+  /**
+   * Whether the last frame's ink reaches into the box (viewport px): any grid point in it, or the nearest ones round a
+   * box smaller than a cell, is inked.
+   */
+  function touches(x0: number, y0: number, x1: number, y1: number): boolean {
+    const i0 = Math.max(0, Math.floor(x0 / C)), i1 = Math.min(cols - 1, Math.ceil(x1 / C))
+    const j0 = Math.max(0, Math.floor(y0 / C)), j1 = Math.min(rows - 1, Math.ceil(y1 / C))
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (v[j * cols + i] >= 0) return true
+    return false
+  }
+  /** the last frame's field at each grid point, row by row: inked where ≥ 0 (no mask applied) */
+  return { frame, touches, within, field: v as Float32Array, grid: { C, cols, rows } }
 }

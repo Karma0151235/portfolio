@@ -65,7 +65,7 @@ export const work: Story[] = [
     flow: { category: 'Public sector', outcome: 'Prototype' },
     vertical: 'Public sector', publicGood: true,
     status: 'prototype',
-    logo: ['nvidia', 'gigabyte', 'seal-health'],
+    logo: ['nvidia', 'gigabyte', 'madani'],
     media: { repo: GH + 'Hackermen_GIGABYTExNvidia_Hackathon' },
     architecture: {
       caption: 'Aegis, as built',
@@ -133,7 +133,7 @@ export const work: Story[] = [
     flow: { category: 'Public sector', outcome: 'Live & shipped' },
     vertical: 'Public sector', publicGood: true,
     status: 'live',
-    logo: ['alibaba', 'seal-works'],
+    logo: ['alibaba', 'madani'],
     media: { live: 'https://terang4u.vercel.app', repo: GH + 'terang-alibaba', repoPrivate: true },
     architecture: {
       caption: 'Terang, as built',
@@ -253,7 +253,7 @@ export const work: Story[] = [
     flow: { category: 'Education', outcome: 'Live & shipped' },
     vertical: 'Education', publicGood: true,
     status: 'playable',
-    logo: ['ilmu', 'seal-education'],
+    logo: ['ilmu', 'madani'],
     media: {
       live: 'https://maustudyspm.vercel.app/',
       video: '5dh3dlTItR8',

@@ -1,7 +1,7 @@
 .logo { display: block; width: 100%; height: 100%; overflow: visible; --k0: var(--l0); --k1: var(--l1); --k2: var(--l2); --k3: var(--l3); }
 /* dark mode: each brand colour's lightened partner (see Logo.tsx) */
-:global([data-theme='dark']) .logo { --k0: var(--d0); --k1: var(--d1); --k2: var(--d2); --k3: var(--d3); }
-@media print { :global([data-theme='dark']) .logo { --k0: var(--l0); --k1: var(--l1); --k2: var(--l2); --k3: var(--l3); } }
+.logo:is(:global([data-theme='dark'] *), :global([data-theme='dark'])):not(:global([data-theme='dark'] [data-theme='light'] *), :global([data-theme='dark'] [data-theme='light'])) { --k0: var(--d0); --k1: var(--d1); --k2: var(--d2); --k3: var(--d3); }
+@media print { .logo:is(:global([data-theme='dark'] *), :global([data-theme='dark'])):not(:global([data-theme='dark'] [data-theme='light'] *), :global([data-theme='dark'] [data-theme='light'])) { --k0: var(--l0); --k1: var(--l1); --k2: var(--l2); --k3: var(--l3); } }
 .wrap { display: block; width: 100%; height: 100%; }
 
 /* sketch-in: hidden only when scripting is on and motion is welcome, so no-JS and reduced-motion readers see it complete */

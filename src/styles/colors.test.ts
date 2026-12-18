@@ -38,7 +38,7 @@ describe('colours follow the theme', () => {
   })
   it('dark mode is for the screen only: printing from dark still gives dark ink on white paper', () => {
     const css = readFileSync('src/app/globals.css', 'utf8')
-    const at = css.indexOf(":root[data-theme='dark']")
+    const at = css.indexOf("[data-theme='dark'] {")
     expect(at).toBeGreaterThan(-1)
     const before = css.slice(0, at), open = before.lastIndexOf('@media screen')
     expect(open, 'the dark variables sit inside @media screen').toBeGreaterThan(-1)

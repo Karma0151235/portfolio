@@ -11,6 +11,11 @@ export const theme = {
   get(): Theme {
     return typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
   },
+  /** the theme `el` is showing: the page's, unless the ink has already given its part of the page the other one */
+  at(el: Element | null | undefined): Theme {
+    const owner = el?.closest<HTMLElement>('[data-theme]')
+    return owner ? (owner.dataset.theme === 'dark' ? 'dark' : 'light') : theme.get()
+  },
   set(t: Theme) {
     const html = document.documentElement
     // every colour lands at once: a colour easing across (the plan's sky takes 2.4s) would show half-switched

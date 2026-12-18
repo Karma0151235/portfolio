@@ -1,3 +1,5 @@
+import { MATRIX } from '@/theme/lensMatrix'
+
 /** the Ink theme's paper, which every logo has to read against in dark */
 export const INK_PAPER = '#0C0E13'
 
@@ -43,3 +45,15 @@ export function lightStroke(color: string, bg = LIGHT_FACE, min = 4.5): string {
   }
   return hex(to)
 }
+
+/** a colour as the ink recolours it on its way to dark (the fitted matrix the lens uses in Chrome) */
+export function lensColor(color: string): string {
+  const m = MATRIX.dark.trim().split(/\s+/).map(Number), c = rgb(color).map((v) => v / 255)
+  return hex([0, 1, 2].map((r) => Math.max(0, Math.min(1, m[r * 5] * c[0] + m[r * 5 + 1] * c[1] + m[r * 5 + 2] * c[2] + m[r * 5 + 4])) * 255))
+}
+
+/**
+ * A logo's colour on the dark paper: the ink's own recolouring of it (what the ink shows as it reaches the logo, so
+ * nothing shifts as it hands over), lifted to at least 7:1, bright enough for hairline outlines.
+ */
+export const darkLogo = (color: string) => darkStroke(lensColor(color), INK_PAPER, 7)

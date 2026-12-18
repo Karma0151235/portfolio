@@ -1,4 +1,5 @@
-:root {
+/* the light theme's colours: on the page, and on any part the ink has given the light theme while the page is still dark */
+:root, [data-theme='light'] {
   --paper: #FAFAF7;
   --paper-home: #F7F8FA;
   --ink: #1F3FBF;
@@ -20,6 +21,8 @@
   /* running text a step softer than headings, and faint labels that only decorate */
   --body: #26324d;
   --faint: #9aa3b5;
+}
+:root {
   --ease-ui: cubic-bezier(.23, 1, .32, 1);
   --ease-page: cubic-bezier(.77, 0, .175, 1);
   --sans: var(--font-sans), system-ui, sans-serif;
@@ -33,7 +36,8 @@
    colour at least 4.5:1 on the paper (text 16.6, mute 8.1, ink 8.3, red 8.0). On screen only: printing from dark
    still gives dark ink on white paper. */
 @media screen {
-  :root[data-theme='dark'] {
+  /* on the page, or on a part of it the ink has already reached (theme/spread.ts) */
+  [data-theme='dark'] {
     --paper: #0C0E13;
     --paper-home: #0E1016;
     --ink: #8EA6FF;
@@ -110,10 +114,14 @@ html.pop::view-transition-new(root) { animation: none; }
 @keyframes pop-dim { to { filter: brightness(.9); } }
 html.pop-back::view-transition-old(root) { z-index: 1; animation: none; }
 html.pop-back::view-transition-new(root) { animation: none; }
+/* while the ink spreads, parts switch the instant it touches them: no colour eases across */
+html.inking *, html.inking *::before, html.inking *::after { transition: none !important; }
 /* dark mode's ink (theme/spread.ts): the new look sits over the old, clipped to the ink's outline frame by frame
    (from a rule spread.ts writes); held open until the ink has covered the page. Reduced motion: the plain cross-fade. */
 /* while the theme switches (ui/theme.ts), no colour eases across: the new look is whole from its first frame */
 html.theme-snap *, html.theme-snap *::before, html.theme-snap *::after { transition: none !important; }
+/* while the ink spreads, parts switch the instant it touches them: no colour eases across */
+html.inking *, html.inking *::before, html.inking *::after { transition: none !important; }
 /* dark mode's ink (theme/spread.ts): a lens over the page, shaped like the ink, recolouring everything under it into the
    other theme while the page carries on underneath; every click goes straight through it */
 .ink-veil { position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; -webkit-backdrop-filter: var(--ink-filter); backdrop-filter: var(--ink-filter); }
@@ -145,3 +153,6 @@ html[data-slide='in-prev'] main { animation-name: slide-from-l; }
 @supports (corner-shape: squircle) {
   *, *::before, *::after { corner-shape: squircle; }
 }
+/* the same lens, just beneath a 3D drawing: recolours the page that shows through it (theme/spread.ts) */
+.ink-under { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; pointer-events: none; -webkit-backdrop-filter: var(--ink-filter); backdrop-filter: var(--ink-filter); }
+@media print { .ink-under { display: none; } }

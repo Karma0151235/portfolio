@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial } from 'three'
 import { INK } from '@/styles/tokens'
 import { palette3d } from '@/sketch/theme3d'
-import { theme } from '@/ui/theme'
+import { theme, type Theme } from '@/ui/theme'
 import { CONTEXT_WALLS, ROOMS, roomBBox, type RoomId } from './plan'
 import { Ragdoll } from './ragdoll'
 import { NODES, between, route, type NodeId } from './walk'
@@ -50,11 +50,11 @@ export function figureMesh(): Group {
 }
 
 /** draw `p` into a figure made by figureMesh, `H` units tall, at `alpha` (lines 0.6 at full) */
-export function setPose(g: Group, p: Pose, H: number, alpha: number) {
+export function setPose(g: Group, p: Pose, H: number, alpha: number, t: Theme = theme.get()) {
   const { lg, fg, fill } = g.userData as { lg: BufferGeometry; fg: BufferGeometry; fill: Mesh }
   const k = H / 140, X = (x: number) => (x - 32) * k, Y = (y: number) => (150 - y) * k
   const pos = lg.attributes.position.array as Float32Array, col = lg.attributes.color.array as Float32Array
-  const a = 0.6 * alpha, INK_RGB = rgbOf(palette3d(theme.get()).ink) // the theme's ink, read each pose so a flip carries straight over
+  const a = 0.6 * alpha, INK_RGB = rgbOf(palette3d(t).ink) // the theme's ink, read each pose so a flip carries straight over
   let i = 0
   const seg = (m: Pt, n: Pt, am = 1, an = 1) => {
     if (i >= SEGS) return
