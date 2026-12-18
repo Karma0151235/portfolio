@@ -157,6 +157,15 @@ export function unlockAudio() {
 }
 /** sound is on, but the browser hasn't let it play yet (no press since the page loaded, or it suspended it since) */
 export const audioHeld = () => sound.enabled() && typeof AudioContext !== 'undefined' && (ctx === null || ctx.state !== 'running')
+/**
+ * A browser can put the audio to sleep while sound is on: Safari after the speakers change or a tab sits idle, any
+ * of them after the page was in the background. Every press or key on the page is a gesture that may wake it, so
+ * held sound comes back on the next touch, wherever it lands.
+ */
+if (typeof window !== 'undefined') {
+  const wake = () => { if (ctx && audioHeld()) unlockAudio() }
+  for (const e of ['pointerdown', 'keydown']) window.addEventListener(e, wake, { capture: true, passive: true })
+}
 let last = -Infinity
 const verbs = new Map<number, AudioBuffer>()
 export const NOTE_THROTTLE_MS = 120

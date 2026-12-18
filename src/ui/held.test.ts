@@ -23,3 +23,22 @@ describe('audioHeld: sound is on, but the browser has not let it play', () => {
     expect(audioHeld()).toBe(false)
   })
 })
+
+describe('any tap or key wakes sound the browser has put to sleep', () => {
+  it('a press anywhere on the page asks the browser to let held sound play', async () => {
+    localStorage.setItem('pf.sound', '1')
+    const { audio } = await import('./sound')
+    const ac = audio() as unknown as AC & { resume: () => Promise<void> }
+    const resume = vi.spyOn(ac, 'resume')
+    ac.state = 'interrupted' // e.g. Safari, after the speakers changed or the tab sat idle
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    expect(resume).toHaveBeenCalled()
+  })
+  it('leaves things alone while sound is off', async () => {
+    const { audio } = await import('./sound')
+    const ac = audio() as unknown as AC & { resume: () => Promise<void> }
+    const resume = vi.spyOn(ac, 'resume')
+    document.body.dispatchEvent(new Event('keydown', { bubbles: true }))
+    expect(resume).not.toHaveBeenCalled()
+  })
+})
