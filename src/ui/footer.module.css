@@ -19,7 +19,7 @@
 .swap > span:last-child { opacity: 0; transform: translateY(6px); color: var(--ink); }
 .swap[data-done] > span:first-child { opacity: 0; transform: translateY(-6px); }
 .swap[data-done] > span:last-child { opacity: 1; transform: none; }
-.block { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 18px; font: 10.5px var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--ink); opacity: .6; }
+.block { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 18px; font: 10.5px var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--ink); opacity: .85; } /* .85: the 4.5:1 contrast small text needs */
 @media (prefers-reduced-motion: reduce) { .foot::before { animation: none; } }
 /* touch screens: each footer link is a finger's height to tap, with the row's spacing unchanged */
 @media (pointer: coarse) {
