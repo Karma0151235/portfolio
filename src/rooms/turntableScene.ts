@@ -10,6 +10,7 @@ import { INK } from '@/styles/tokens'
 import type { Theme } from '@/ui/theme'
 import { theme } from '@/ui/theme'
 import { recolor, themeFollower, washed } from '@/sketch/theme3d'
+import { release } from '@/sketch/release'
 import { rng } from '@/sketch/rng'
 import { sketchBox } from '@/sketch/sketchBox'
 import { revealOnFirstFrame } from '@/sketch/reveal'
@@ -370,6 +371,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
       host.removeEventListener('pointerup', onUp); host.removeEventListener('pointercancel', onUp); host.removeEventListener('pointerleave', onLeave)
       if (chord) chord.geometry.dispose()
       disposables.forEach((d) => d.dispose())
+      release(scene, renderer) // lets go of the shared line materials, or every visit's renderer stays alive
       labels.replaceChildren()
       renderer.domElement.remove()
     },
