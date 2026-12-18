@@ -104,7 +104,7 @@ export const piano = {
     verb.buffer = noise(ac, 3.2, 2.6); wet.gain.value = 0.35
     const dest = musicOut(ac)
     g.connect(warm); warm.connect(dest); warm.connect(verb).connect(wet).connect(dest)
-    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(LEVEL, now + 5)
+    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(LEVEL, now + 1) // heard within a second of sound coming on
     // tape wobble: a slow, shallow pitch drift shared by every note
     const lfo = ac.createOscillator(), depth = ac.createGain()
     lfo.frequency.value = 0.27; depth.gain.value = 1.5; lfo.connect(depth); lfo.start(now)
@@ -115,7 +115,7 @@ export const piano = {
     parts = [lfo, hiss]
     bus = g
     booking = { ac, g, depth }
-    queue = []; verseEnd = now + 0.4
+    queue = []; verseEnd = now + 0.15
     const tick = () => {
       const now = ac.currentTime
       // after a stall (a busy main thread, a throttled timer), drop what is already late rather than cram it in

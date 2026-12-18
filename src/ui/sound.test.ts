@@ -7,11 +7,30 @@ const gains: number[] = []
 class FakeAC { currentTime = 0; sampleRate = 8000; destination = {}
   createGain() { const g = new FakeNode(); gains.push(g as unknown as number); return g } createDynamicsCompressor() { return Object.assign(new FakeNode(), { threshold: { value: 0 }, knee: { value: 0 }, ratio: { value: 0 }, attack: { value: 0 }, release: { value: 0 } }) } createConvolver() { return new FakeNode() }
   createOscillator() { oscillators++; return new FakeNode() }
+  createBufferSource() { const n = new FakeNode(); n.start = () => { sources++ }; return n }
   createBuffer(_c: number, len: number) { return { getChannelData: () => new Float32Array(len) } }
   resume() { return Promise.resolve() } }
+let sources = 0
 
-beforeEach(() => { vi.stubGlobal('AudioContext', FakeAC); oscillators = 0; gains.length = 0; vi.useFakeTimers(); vi.setSystemTime(10_000) })
+beforeEach(() => { vi.stubGlobal('AudioContext', FakeAC); oscillators = 0; sources = 0; gains.length = 0; vi.useFakeTimers(); vi.setSystemTime(10_000) })
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); localStorage.clear() })
+
+describe('switching sound on', () => {
+  it('answers at once with a soft note, so the visitor hears it worked', () => {
+    sound.set(true)
+    expect(oscillators).toBeGreaterThan(0)
+  })
+  it('starts a sound inside the tap itself, which is what unlocks audio on iPhones', () => {
+    sfx.set(0)
+    sound.set(true)
+    expect(sources).toBeGreaterThan(0)
+    expect(oscillators).toBe(0) // the sound-effects level is zero: no audible note, only the silent unlock
+  })
+  it('switching off makes no sound', () => {
+    sound.set(false)
+    expect(oscillators).toBe(0)
+  })
+})
 
 describe('sound.note', () => {
   it('is silent when sound is off', () => {

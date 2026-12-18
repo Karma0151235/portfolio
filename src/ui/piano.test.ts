@@ -4,8 +4,8 @@ import { audio, sound } from './sound'
 
 
 describe('piano', () => {
-  class FakeParam { value = 0; setValueAtTime() {} linearRampToValueAtTime() {} exponentialRampToValueAtTime() {} cancelScheduledValues() {} }
-  let starts: FakeNode[] = [], late = 0, links = new Set<unknown>()
+  class FakeParam { value = 0; setValueAtTime() {} linearRampToValueAtTime(v: number, t: number) { ramps.push([v, t]) } exponentialRampToValueAtTime() {} cancelScheduledValues() {} }
+  let starts: FakeNode[] = [], late = 0, links = new Set<unknown>(), ramps: [number, number][] = []
   const ac = () => current!
   let current: FakeAC | null = null
   class FakeNode { gain = new FakeParam(); frequency = new FakeParam(); detune = new FakeParam(); Q = new FakeParam(); type = ''; buffer: unknown = null; loop = false
@@ -22,8 +22,16 @@ describe('piano', () => {
     createOscillator() { oscillators++; return new FakeNode() } createBufferSource() { return new FakeNode() }
     createBuffer(_c: number, len: number) { return { getChannelData: () => new Float32Array(len) } }
     resume() { return Promise.resolve() } }
-  beforeEach(() => { vi.stubGlobal('AudioContext', FakeAC); oscillators = 0; starts = []; late = 0; links = new Set(); current = audio() as unknown as FakeAC; current.currentTime = 0; vi.useFakeTimers() })
+  beforeEach(() => { vi.stubGlobal('AudioContext', FakeAC); oscillators = 0; starts = []; late = 0; links = new Set(); ramps = []; current = audio() as unknown as FakeAC; current.currentTime = 0; vi.useFakeTimers() })
   afterEach(() => { piano.stop(); vi.useRealTimers(); vi.unstubAllGlobals(); localStorage.clear() })
+
+  it('is up to full level within about a second of starting, so turning sound on is heard straight away', () => {
+    sound.set(true); ramps = []
+    piano.start()
+    const [level, at] = ramps[0] // the first ramp is the music's own fade-in
+    expect(level).toBeGreaterThan(0)
+    expect(at).toBeLessThanOrEqual(1.2)
+  })
 
   it('plays on for an hour: every note booked ahead of the clock, every finished note let go', () => {
     sound.set(true)

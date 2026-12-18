@@ -70,6 +70,16 @@ describe('the tour', () => {
     expect(sound.enabled()).toBe(false)
   })
 
+  it('brings the sound back if the visitor leaves the page with the film still open', async () => {
+    sound.set(true)
+    const { unmount } = render(<TourLink />)
+    await userEvent.click(screen.getByRole('button', { name: /watch the tour/i }))
+    expect(sound.enabled()).toBe(false)
+    unmount()
+    expect(sound.enabled()).toBe(true)
+    sound.set(false)
+  })
+
   it('sends out rings until the tour has been opened once in this browser', async () => {
     const { unmount } = render(<TourLink />)
     const open = screen.getByRole('button', { name: /watch the tour/i })

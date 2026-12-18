@@ -72,6 +72,9 @@ export function TourLink() {
     opener.current?.focus()
   }
 
+  // leaving the page with the film open: the site's sound comes back as it was
+  useEffect(() => () => { if (hushed.current) { sound.set(true); hushed.current = false } }, [])
+
   const onAsk = useEffectEvent(() => show())
   useEffect(() => {
     const on = () => onAsk()

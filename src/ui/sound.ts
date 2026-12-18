@@ -152,6 +152,8 @@ export function unlockAudio() {
   if (session) session.type = 'playback'
   const ac = audio()
   if (ac.state !== 'running') void ac.resume().catch(() => {})
+  // iPhones let audio run only once a sound has actually started inside a tap: one silent sample does it
+  try { const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, ac.sampleRate); s.connect(ac.destination); s.start() } catch {}
 }
 let last = -Infinity
 const verbs = new Map<number, AudioBuffer>()
@@ -228,6 +230,8 @@ export const sound = {
     try { localStorage.setItem(KEY, on ? '1' : '0') } catch {}
     if (on) unlockAudio() // first, so listeners (the background piano) find the context ready
     listeners.forEach((l) => l(on))
+    // a soft note the moment sound comes on, so the visitor hears it worked before the music fades in
+    if (on && typeof AudioContext !== 'undefined') { last = Date.now(); tone(SCALE[5], DECAY.medium, 0.16, 0.9) }
   },
   subscribe(l: (on: boolean) => void) { listeners.add(l); return () => { listeners.delete(l) } },
   /** A soft tone with reverb sized to the room you entered. */

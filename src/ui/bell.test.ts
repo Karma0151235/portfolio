@@ -33,7 +33,7 @@ describe('the bell', () => {
 
   it('plays at the sfx level, and not at all with sound off or sfx at zero', () => {
     sound.bell(); expect(oscs).toHaveLength(0) // sound off
-    sound.set(true); sfx.set(0); sound.bell(); expect(oscs).toHaveLength(0)
+    sfx.set(0); sound.set(true); sound.bell(); expect(oscs).toHaveLength(0)
     sfx.set(0.5); sound.bell(); expect(oscs.length).toBeGreaterThan(4)
   })
 })
