@@ -28,6 +28,16 @@ describe('theme', () => {
     expect(html.dataset.theme).toBe('dark')
     expect(heard).toEqual(['dark'])
   })
+  it('switches every colour at once: transitions are held off for the switch, then come back', async () => {
+    theme.set('dark')
+    expect(html.classList.contains('theme-snap')).toBe(true)
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+    expect(html.classList.contains('theme-snap')).toBe(false)
+  })
+  it('the stylesheet holds every transition off while the page is switching', async () => {
+    const css = (await import('node:fs')).readFileSync('src/app/globals.css', 'utf8')
+    expect(css).toMatch(/html\.theme-snap \*[^{]*\{[^}]*transition:\s*none\s*!important/)
+  })
   it('reads light when nothing has been set', () => {
     expect(theme.get()).toBe('light')
   })

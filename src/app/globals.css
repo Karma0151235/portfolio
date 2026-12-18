@@ -107,6 +107,14 @@ html.pop::view-transition-new(root) { animation: none; }
 @keyframes pop-dim { to { filter: brightness(.9); } }
 html.pop-back::view-transition-old(root) { z-index: 1; animation: none; }
 html.pop-back::view-transition-new(root) { animation: none; }
+/* dark mode's ink (theme/spread.ts): the new look sits over the old, clipped to the ink's outline frame by frame
+   (from a rule spread.ts writes); held open until the ink has covered the page. Reduced motion: the plain cross-fade. */
+html.ink, html.ink-fade { view-transition-name: root; }
+/* while the theme switches (ui/theme.ts), no colour eases across: the new look is whole from its first frame */
+html.theme-snap *, html.theme-snap *::before, html.theme-snap *::after { transition: none !important; }
+html.ink::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+html.ink::view-transition-new(root) { animation: ink-hold 4s linear both; mix-blend-mode: normal; }
+@keyframes ink-hold { to { opacity: 1; } }
 /* previous / next (pop.ts slideTo): the page leaves the way the reader is going, quickly, and the next follows it in and
    settles; next goes left, previous goes right, as pages turn. The live page moves (its drawings follow, being drawn
    where their windows are), and the drawings' canvas fades with it. */

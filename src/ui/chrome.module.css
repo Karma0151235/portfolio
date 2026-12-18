@@ -64,3 +64,11 @@
 :global([data-theme='dark']) .moon { opacity: 0; rotate: 90deg; }
 :global([data-theme='dark']) .sun { opacity: 1; rotate: 0deg; }
 .theme:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* on its way: the knob slides before the theme changes, and gives a little as the ink leaves it */
+.theme[data-going='dark'] .knob { transform: translateX(22px); }
+:global([data-theme='dark']) .theme[data-going='light'] .knob { transform: none; }
+.theme[data-going='dark'] .moon { opacity: 0; rotate: 90deg; }
+.theme[data-going='dark'] .sun { opacity: 1; rotate: 0deg; }
+:global([data-theme='dark']) .theme[data-going='light'] .moon { opacity: 1; rotate: 0deg; }
+:global([data-theme='dark']) .theme[data-going='light'] .sun { opacity: 0; rotate: -90deg; }
+.theme[data-squash] .knob { scale: 1.18 .86; }

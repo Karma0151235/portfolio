@@ -240,6 +240,12 @@ export const sound = {
     last = Date.now()
     tone(size === 'large' ? 196 : size === 'medium' ? 262 : 392, DECAY[size], 0.25)
   },
+  /** one soft low note as the dark-mode ink wells out, at the sfx level */
+  ink() {
+    if (!sound.enabled() || typeof AudioContext === 'undefined') return
+    last = Date.now()
+    tone(131, DECAY.large, 0.18, 1.6)
+  },
   /** the bell at the west door, at the sfx level */
   bell() {
     if (!sound.enabled() || typeof AudioContext === 'undefined' || sfx.level() === 0) return

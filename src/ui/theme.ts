@@ -13,8 +13,12 @@ export const theme = {
   },
   set(t: Theme) {
     const html = document.documentElement
+    // every colour lands at once: a colour easing across (the plan's sky takes 2.4s) would show half-switched
+    html.classList.add('theme-snap')
     html.dataset.theme = t
     html.style.colorScheme = t
+    void getComputedStyle(html).color // apply the new colours now, with transitions still held
+    requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove('theme-snap')))
     try { localStorage.setItem(KEY, t) } catch {}
     listeners.forEach((l) => l(t))
   },
