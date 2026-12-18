@@ -5,6 +5,7 @@ import type { FigureSpec } from '@/content/types'
 import { useReducedMotion } from '@/ui/useReducedMotion'
 import { subscribeWebGL, webGLServerSnapshot, webGLSnapshot } from './hasWebGL'
 import { clamp } from './progress'
+import { whenNear } from './near'
 import { useSketchStage } from './SketchStage'
 import styles from './figure.module.css'
 
@@ -59,7 +60,8 @@ export function Figure({ spec, seed, n, track, clip, className }: Props) {
     // three.js and the drawings load beside the page, so the words and links are live before any drawing is
     let remove = () => {}, gone = false, scene: import('three').Scene | null = null
     const host = el.current
-    import('./figureScene').then(({ buildFigure }) => {
+    // built when it comes within a screen of view: a story's later drawings don't hold up its first moments
+    const cancel = whenNear(host, () => import('./figureScene').then(({ buildFigure }) => {
       if (gone) return
       const f = buildFigure(spec, seed)
       scene = f.scene
@@ -122,9 +124,9 @@ export function Figure({ spec, seed, n, track, clip, className }: Props) {
           })
         },
       })
-    })
+    }))
     return () => {
-      gone = true; remove()
+      gone = true; cancel(); remove()
       scene?.traverse((o) => { const m = o as Mesh; m.geometry?.dispose?.() })
     }
   }, [mode, stage, spec, seed, reduced, track, clip])
