@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ThemeToggle } from './ThemeToggle'
 
-beforeEach(() => { vi.stubGlobal('matchMedia', (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} })) })
+beforeEach(() => { vi.stubGlobal('matchMedia', (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} })); vi.stubGlobal('CSS', { supports: () => false }) /* the ink's own tests cover the lens */ })
 afterEach(() => { vi.unstubAllGlobals(); delete document.documentElement.dataset.theme; localStorage.clear() })
 
 describe('ThemeToggle', () => {

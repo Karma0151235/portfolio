@@ -5,6 +5,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import { PopFrame } from '@/pop/PopFrame'
 import { Hanken_Grotesk, Newsreader } from 'next/font/google'
 import { Ambient } from '@/ui/Ambient'
+import { ThemeIcon } from '@/theme/ThemeIcon'
 import { CommandPalette } from '@/ui/CommandPalette'
 import { Footer } from '@/ui/Footer'
 import { Recorder } from '@/visits/Recorder'
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PopFrame />
         <CommandPalette />
         <Ambient />
+        <ThemeIcon />
         <Recorder />
         {process.env.VERCEL && <Analytics />}
         {/* how fast the site answers taps and clicks for real visitors, not the test browser */}

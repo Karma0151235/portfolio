@@ -29,8 +29,7 @@ export const insetsOf = (r: { top: number; left: number; right: number; bottom: 
 /** an element's rectangle and corner radius, for growing out of it */
 export const shapeOf = (el: Element): Shape => ({ rect: insetsOf(el.getBoundingClientRect()), radius: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 4 })
 
-// not while dark mode's ink is spreading: that transition owns the page until it has covered it
-const can = () => typeof document !== 'undefined' && !!document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('ink')
+const can = () => typeof document !== 'undefined' && !!document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches
 const path = (href: string) => href.split(/[?#]/)[0]
 const f1 = (n: number) => n.toFixed(1)
 

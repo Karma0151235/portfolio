@@ -338,17 +338,19 @@ test.describe('a dark device', () => {
   })
 })
 
-test('dark mode: the ink spreads, then the page is dark, and stays dark', async ({ page }) => {
+test('dark mode: the ink spreads over a live page, then the page is dark, and stays dark', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('pf.hello', '1'))
   await page.goto('/experience')
   await page.waitForTimeout(500)
   await page.getByRole('switch', { name: 'Dark mode' }).click()
-  // the knob lands, then the ink spreads: the page is still light until it does
+  // the page stays light while the ink spreads over it, and keeps working underneath: it scrolls
+  const ink = page.locator('.ink-veil')
+  await expect(ink).toHaveCount(1, { timeout: 1000 })
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light')
-  await expect(page.locator('html')).toHaveClass(/\bink\b/, { timeout: 2000 })
-  await expect(page.locator('html')).not.toHaveClass(/\bink\b/, { timeout: 5000 })
+  await page.mouse.wheel(0, 300)
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
+  await expect(ink).toHaveCount(0, { timeout: 4000 })
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  expect(await page.evaluate(() => [...document.querySelectorAll('style')].some((s) => s.textContent?.includes('view-transition-new')))).toBe(false)
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
@@ -359,21 +361,21 @@ test('dark mode: a second tap while the ink spreads does not flip it back half-w
   await page.waitForTimeout(500)
   const sw = page.getByRole('switch', { name: 'Dark mode' })
   await sw.click()
-  await expect(page.locator('html')).toHaveClass(/\bink\b/, { timeout: 2000 })
-  await sw.click({ force: true })
-  await expect(page.locator('html')).not.toHaveClass(/\bink\b/, { timeout: 5000 })
+  await expect(page.locator('.ink-veil')).toHaveCount(1, { timeout: 1000 })
+  await sw.click()
+  await expect(page.locator('.ink-veil')).toHaveCount(0, { timeout: 4000 })
   await page.waitForTimeout(400)
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
 
 test.describe('dark mode under reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
-  test('switches with a short fade, no ink', async ({ page }) => {
+  test('switches at once, no ink', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('pf.hello', '1'))
     await page.goto('/contact')
     await page.waitForTimeout(500)
     await page.getByRole('switch', { name: 'Dark mode' }).click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark', { timeout: 400 })
-    expect(await page.evaluate(() => document.documentElement.classList.contains('ink'))).toBe(false)
+    expect(await page.locator('.ink-veil').count()).toBe(0)
   })
 })
