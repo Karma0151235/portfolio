@@ -9,6 +9,7 @@ import { rng } from '@/sketch/rng'
 import { sketchBox } from '@/sketch/sketchBox'
 import { revealOnFirstFrame } from '@/sketch/reveal'
 import { theme, type Theme } from '@/ui/theme'
+import { stillness } from '@/sketch/still'
 import { themeFollower, washed } from '@/sketch/theme3d'
 
 export type Layer = { color: string; thickness: number; logos: LogoDef[] }
@@ -104,6 +105,7 @@ export function createStrata(o: StrataOpts): Strata {
   let visible = true
   const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting }); io.observe(host)
   let raf = 0, alive = true
+  const still = stillness()
   const frame = () => {
     raf = requestAnimationFrame(frame)
     if (!visible || document.hidden) return
@@ -123,6 +125,8 @@ export function createStrata(o: StrataOpts): Strata {
       s.lines.forEach((ls, k) => { (ls.material as Material & { opacity: number }).opacity = (k ? 0.35 : 0.9) * (0.25 + 0.75 * s.dim.x) })
       s.faces.forEach((f) => { (f.material as MeshBasicMaterial).opacity = 0.15 + 0.85 * s.dim.x })
     })
+    // at rest (nothing easing, the pointer still): the picture is already on screen
+    if (still([ndc.x, ndc.y, theme.get() === 'dark' ? 1 : 0, renderer.domElement.width, renderer.domElement.height, cam.zoom, ...slabs.flatMap((s) => [s.out.x, s.dim.x, s.rise.x])])) return
     renderer.render(scene, cam)
   }
   renderer.compileAsync(scene, cam).catch(() => {}).then(() => { if (alive) raf = requestAnimationFrame(frame) })

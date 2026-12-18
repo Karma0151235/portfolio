@@ -109,6 +109,8 @@ button { font: inherit; color: inherit; }
    is the same motion reversed. The box is driven frame by frame from script; here only the page being left dims. */
 :root { view-transition-name: none; }
 html.pop, html.pop-back { view-transition-name: root; }
+/* the new page is live underneath the moment it arrives: clicks and hovers go to it, never lost to the animation */
+html.pop::view-transition, html.pop-back::view-transition { pointer-events: none; }
 html.pop::view-transition-old(root) { animation: pop-dim var(--pop-ms) ease-out both; }
 html.pop::view-transition-new(root) { animation: none; }
 @keyframes pop-dim { to { filter: brightness(.9); } }

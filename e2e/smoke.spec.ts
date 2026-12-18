@@ -391,6 +391,18 @@ test('dark mode: a second tap while the ink spreads does not flip it back half-w
   await expect(html).toHaveAttribute('data-theme', 'dark')
 })
 
+test('right after a page opens, its buttons answer at once: the opening animation never swallows a click', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pf.hello', '1'))
+  await page.goto('/')
+  await page.waitForTimeout(1500)
+  await page.getByRole('link', { name: 'experience', exact: true }).first().click()
+  await page.waitForURL('**/experience')
+  await page.waitForTimeout(150) // the page is still growing open
+  const sw = await page.getByRole('switch', { name: 'Dark mode' }).boundingBox()
+  await page.mouse.click(sw!.x + sw!.width / 2, sw!.y + sw!.height / 2)
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark', { timeout: 4000 })
+})
+
 test.describe('dark mode under reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
   test('switches at once, no ink', async ({ page }) => {

@@ -68,14 +68,15 @@ describe('spreadTheme: the real new page from the first frame, under a still of 
     expect(theme.get()).toBe('light')
     expect(log.started).toBe(0)
   })
-  it('scrolled during the spread, the ink hurries to cover the rest (the still cannot scroll with the page)', async () => {
+  it('the ink always takes the same time: a scroll (or the page settling its own scroll) does not hurry it', async () => {
     const { log } = transitions()
     const done = spreadTheme('dark', [1395, 28])
     await vi.advanceTimersByTimeAsync(400)
     Object.defineProperty(window, 'scrollY', { value: 200, configurable: true })
-    await vi.advanceTimersByTimeAsync(450)
-    expect(log.skipped).toBe(1) // done well before the 1.7s it would have taken
+    await vi.advanceTimersByTimeAsync(900)
+    expect(log.skipped).toBe(0) // 1.3s in: still spreading
     Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
-    await done
+    await vi.advanceTimersByTimeAsync(1000); await done
+    expect(log.skipped).toBe(1)
   })
 })

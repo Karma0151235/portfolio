@@ -9,6 +9,7 @@ import { darkStroke, lightStroke } from '@/logos/darken'
 import { INK } from '@/styles/tokens'
 import type { Theme } from '@/ui/theme'
 import { theme } from '@/ui/theme'
+import { stillness } from '@/sketch/still'
 import { recolor, themeFollower, washed } from '@/sketch/theme3d'
 import { release } from '@/sketch/release'
 import { rng } from '@/sketch/rng'
@@ -280,6 +281,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
   const tmp = new Vector3()
   const toPx = (v: Vector3) => { tmp.copy(v).project(cam); return [((tmp.x + 1) / 2) * host.clientWidth, ((1 - tmp.y) / 2) * host.clientHeight] }
   let last = performance.now(), raf = 0, lastFront = -1, lastHover = -2
+  const still = stillness()
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame)
     if (!visible || document.hidden) { last = now; return }
@@ -327,6 +329,9 @@ export function createTurntable(o: TurntableOpts): Turntable {
     lastRot = rot
     rings.forEach((r) => stepLine(r, dt)); if (chord) stepLine(chord, dt, 3.5)
     follow()
+    // at rest (the row settled, or a pillar held at the front, the pointer still): the picture is already on screen
+    const lines = [...items.map((it) => it.tick), ...rings, ...(chord ? [chord] : [])].map((l) => l.userData.k as number)
+    if (still([rot, ndc.x, ndc.y, hover, sel, theme.get() === 'dark' ? 1 : 0, renderer.domElement.width, renderer.domElement.height, cam.zoom, ...items.flatMap((it) => [it.sp.x, it.hov.x]), ...lines])) return
     renderer.render(scene, cam)
   }
   // compile the shaders off the main thread where the browser can (KHR_parallel_shader_compile), then start drawing,
