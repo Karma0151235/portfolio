@@ -314,3 +314,26 @@ test('"say hello" on the plan opens the onboarding again, whenever the visitor w
   await page.getByRole('button', { name: 'say hello' }).click()
   await expect(page.getByRole('dialog', { name: 'Say hello' })).toBeVisible()
 })
+
+test('dark mode: the switch is on every page, is remembered, and a dark visitor never sees a light first paint', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pf.hello', '1'))
+  for (const r of ['/', '/experience', '/experience/ambank']) {
+    await page.goto(r)
+    await expect(page.getByRole('switch', { name: 'Dark mode' }), r).toBeVisible()
+  }
+  await page.getByRole('switch', { name: 'Dark mode' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.reload({ waitUntil: 'commit' })
+  // read as the first bytes of the body are parsed, before anything can paint
+  await page.waitForSelector('body', { state: 'attached' })
+  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark')
+})
+
+test.describe('a dark device', () => {
+  test.use({ colorScheme: 'dark' })
+  test('a first visit follows the device', async ({ page }) => {
+    await page.goto('/contact', { waitUntil: 'commit' })
+    await page.waitForSelector('body', { state: 'attached' })
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark')
+  })
+})

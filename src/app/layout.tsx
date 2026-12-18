@@ -11,6 +11,7 @@ import { Recorder } from '@/visits/Recorder'
 import './globals.css'
 import { SketchStage } from '@/sketch/SketchStage'
 import { JsonLd, personLd, websiteLd } from '@/seo/jsonLd'
+import { THEME_BOOT } from '@/ui/theme'
 
 // headings in Newsreader, a calm editorial serif with optical sizes; everything else in Hanken Grotesk
 const sans = Hanken_Grotesk({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--font-sans' })
@@ -28,7 +29,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+    // the theme is set by the script below before the first paint, so <html> differs from the server's on purpose
+    <html lang="en" data-theme="light" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+      </head>
       <body>
         <JsonLd items={[websiteLd(), personLd()]} />
         <a href="#main" className="skip">Skip to content</a>

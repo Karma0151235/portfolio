@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { site } from '@/content/site'
 import { subscribeNever, subscribeWebGL, webGLServerSnapshot, webGLSnapshot } from '@/sketch/hasWebGL'
 import { SoundToggle } from '@/ui/SoundToggle'
+import { ThemeToggle } from '@/ui/ThemeToggle'
 import { useReducedMotion } from '@/ui/useReducedMotion'
 import { PlanFallback } from './PlanFallback'
 import { takeReturn } from './PlanLink'
@@ -114,7 +115,7 @@ export function Home({ verger = [], employers }: { verger?: Entry[]; employers?:
         <button type="button" className={styles.navQuiet} onClick={() => setHello(true)}>say hello</button>
         <Link href="/privacy" data-pop className={styles.navQuiet}>privacy</Link>
       </nav>
-      <div className={styles.corner}><SoundToggle /></div>
+      <div className={styles.corner}><SoundToggle /><ThemeToggle /></div>
       {hello && <Hello reduced={reduced} onClose={() => setHello(false)} onTour={openTour} />}
       {gl && (
         <div className={styles.cap}>
