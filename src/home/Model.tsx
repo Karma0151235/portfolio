@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, EdgesGeometry, ExtrudeGeometry, Group, HemisphereLight, Line, LineBasicMaterial,
-  LineDashedMaterial, LineLoop, LineSegments, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, OrthographicCamera, PCFSoftShadowMap,
+  LineDashedMaterial, LineLoop, LineSegments, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, OrthographicCamera, PCFShadowMap,
   Plane, PlaneGeometry, Raycaster, Scene, ShadowMaterial, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three'
 import { INK } from '@/styles/tokens'
@@ -104,7 +104,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     try { renderer = new WebGLRenderer({ antialias: true, alpha: true }) } catch { onFail(); return }
     revealOnFirstFrame(renderer)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap
     el.appendChild(renderer.domElement)
 
     const scene = new Scene()
@@ -112,7 +112,8 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     const hemi = new HemisphereLight(0xffffff, 0xdfe4f2, 2.2); scene.add(hemi)
     const sun = new DirectionalLight(0xffffff, 1.6); sun.position.set(-60, 120, 70); sun.castShadow = true
     Object.assign(sun.shadow.camera, { left: -90, right: 90, top: 90, bottom: -90, near: 1, far: 400 })
-    sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; sun.shadow.bias = -0.0005
+    const small = el.clientWidth < 760 // phones: a quarter of the shadow map, which is plenty at their size
+    sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); sun.shadow.radius = 4; sun.shadow.bias = -0.0005
     const shade = new ShadowMaterial({ opacity: 0.07 })
     const ground = new Mesh(new PlaneGeometry(400, 400), shade)
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground)
@@ -250,7 +251,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     }
     /**
      * Phones: the copy and its buttons sit over the top of the screen and the verger's box near the bottom, so the
-     * model is shrunk (never below half size) and moved into the gap between them instead of drawn under them.
+     * model is shrunk (never below 40%) and moved into the gap between them instead of drawn under them.
      * Elsewhere the model sits beside the copy and this stays at rest.
      */
     const clear = { k: 1, cy: 0, top: -Infinity }
@@ -265,8 +266,8 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       const bottom = document.querySelector('[data-clear=bottom]')?.getBoundingClientRect()
       if (!top || !bottom || !bottom.height) return
       const t = top.bottom - r.top + 22, b = bottom.top - r.top - 10
-      if (b - t < 80) return
-      clear.k = Math.min(1, Math.max(0.5, (b - t) / (w * NEED)))
+      if (b - t < 60) return
+      clear.k = Math.min(1, Math.max(0.4, (b - t) / (w * NEED))) // short phones (an iPhone SE) need it at 0.4
       clear.cy = (t + b) / 2 + LEAN * w * clear.k
       clear.top = t - 12
     }

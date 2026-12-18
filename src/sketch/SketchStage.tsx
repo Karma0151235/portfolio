@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
 import type { OrthographicCamera, Scene, Group, WebGLRenderer } from 'three'
 import { computeProgress } from './progress'
-import { hasWebGL } from './hasWebGL'
+import { hasWebGL, webGLFailed } from './hasWebGL'
 
 export type FigureHandle = {
   el: HTMLElement
@@ -94,13 +94,13 @@ function RootStage({ children }: { children: React.ReactNode }) {
       if (started || !figures.current.size) return
       started = true
     // three.js arrives beside the page; the drawings start once it has
-    void import('three').then(({ WebGLRenderer, PCFSoftShadowMap }) => {
+    void import('three').then(({ WebGLRenderer, PCFShadowMap }) => {
     if (gone) return
-    try { renderer = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true }) } catch { return }
+    try { renderer = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true }) } catch { webGLFailed(); return }
     const r3 = renderer
     r3.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     r3.shadowMap.enabled = true
-    r3.shadowMap.type = PCFSoftShadowMap
+    r3.shadowMap.type = PCFShadowMap
     const compiled = new WeakMap<FigureHandle, boolean>()
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)

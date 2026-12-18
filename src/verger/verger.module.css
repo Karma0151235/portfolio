@@ -27,3 +27,5 @@
 .go:hover { filter: brightness(1.08); }
 @media (prefers-reduced-motion: reduce) { .answer { animation: none; } .cites { transition: none; } }
 @media (max-width: 640px) { .answer { max-height: 38vh; } .verger { bottom: calc(clamp(24px, 5vh, 44px) + 84px); } }
+/* phones: the room links fit on one line under it (see home.module.css), so it sits just above them */
+@media (max-width: 480px) { .verger { bottom: calc(clamp(24px, 5vh, 44px) + 50px); } }

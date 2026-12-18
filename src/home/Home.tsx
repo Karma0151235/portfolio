@@ -6,7 +6,7 @@ import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { site } from '@/content/site'
-import { subscribeNever, webGLServerSnapshot, webGLSnapshot } from '@/sketch/hasWebGL'
+import { subscribeNever, subscribeWebGL, webGLServerSnapshot, webGLSnapshot } from '@/sketch/hasWebGL'
 import { SoundToggle } from '@/ui/SoundToggle'
 import { useReducedMotion } from '@/ui/useReducedMotion'
 import { PlanFallback } from './PlanFallback'
@@ -45,9 +45,9 @@ const everyHalfMinute = (cb: () => void) => { const t = setInterval(cb, 30_000);
 
 const NO_VISITS: Visit[] = []
 
-export function Home({ verger = [] }: { verger?: Entry[] }) {
+export function Home({ verger = [], employers }: { verger?: Entry[]; employers?: React.ReactNode }) {
   const reduced = useReducedMotion()
-  const glOk = useSyncExternalStore(subscribeNever, webGLSnapshot, webGLServerSnapshot)
+  const glOk = useSyncExternalStore(subscribeWebGL, webGLSnapshot, webGLServerSnapshot)
   const [failed, setFailed] = useState(false)
   const gl = failed ? false : glOk
   const from = useSyncExternalStore(subscribeNever, readFrom, () => null)
@@ -98,6 +98,7 @@ export function Home({ verger = [] }: { verger?: Entry[] }) {
           <TourLink />
           <Link href="/drawings" className={styles.set} data-pop><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1v6M2.4 4.6 5 7.2l2.6-2.6M1.5 9h7" /></svg>Portfolio PDF</Link>
         </div>
+        {employers}
       </div>
       {verger.length > 0 && (
         <div className={styles.vergerWrap}><Verger index={verger} onLight={(rooms) => { lit.current = rooms }} onGo={(href, e) => {

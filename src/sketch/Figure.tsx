@@ -3,7 +3,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react'
 import type { Mesh } from 'three'
 import type { FigureSpec } from '@/content/types'
 import { useReducedMotion } from '@/ui/useReducedMotion'
-import { subscribeNever, webGLServerSnapshot, webGLSnapshot } from './hasWebGL'
+import { subscribeWebGL, webGLServerSnapshot, webGLSnapshot } from './hasWebGL'
 import { clamp } from './progress'
 import { useSketchStage } from './SketchStage'
 import styles from './figure.module.css'
@@ -51,7 +51,7 @@ export function Figure({ spec, seed, n, track, clip, className }: Props) {
   const chips = useRef<(HTMLDivElement | null)[]>([])
   const lines = useRef<(SVGLineElement | null)[]>([])
   const dots = useRef<(SVGCircleElement | null)[]>([])
-  const gl = useSyncExternalStore(subscribeNever, webGLSnapshot, webGLServerSnapshot)
+  const gl = useSyncExternalStore(subscribeWebGL, webGLSnapshot, webGLServerSnapshot)
   const mode: 'pending' | 'gl' | 'static' = gl === null ? 'pending' : gl ? 'gl' : 'static'
 
   useEffect(() => {

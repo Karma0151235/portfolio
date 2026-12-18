@@ -9,7 +9,8 @@ import { rng } from '@/sketch/rng'
 import { sketchBox } from '@/sketch/sketchBox'
 import { revealOnFirstFrame } from '@/sketch/reveal'
 
-export type Pillar = { title: string; color: string; logos: LogoDef[]; date?: string }
+/** name: the firm, written on the colonnade's floor over the role (title) and date */
+export type Pillar = { title: string; color: string; logos: LogoDef[]; date?: string; name?: string }
 export type TurntableOpts = {
   host: HTMLElement
   labels: HTMLElement
@@ -186,7 +187,15 @@ export function createTurntable(o: TurntableOpts): Turntable {
       : floorLine([[Math.sin(a) * (R - 2), Math.cos(a) * (R - 2)], [Math.sin(a) * (R - 2.7), Math.cos(a) * (R - 2.7)]], ringMat)
     pivot.add(tick); disposables.push(tick.geometry)
     // the ring numbers its pillars above them; the colonnade writes each date on the floor in front
-    const lbl = document.createElement('span'); lbl.textContent = row && p.date ? p.date : String(i + 1).padStart(2, '0'); labels.appendChild(lbl)
+    // the colonnade's floor reads firm, role, dates, so each pillar says whose it is without a click
+    const lbl = document.createElement('span')
+    if (row && p.date) {
+      for (const [tag, text] of [['b', p.name], ['em', p.title], ['i', p.date]] as const) {
+        if (!text) continue
+        const line = document.createElement(tag); line.textContent = text; lbl.appendChild(line)
+      }
+    } else lbl.textContent = String(i + 1).padStart(2, '0')
+    labels.appendChild(lbl)
     return { h, ah, g, box, face, tick, lbl, sp: { x: 0, v: 0, t: 0 } as Spring, hov: { x: 0, v: 0, t: 0 } as Spring, member: true }
   })
 
@@ -306,7 +315,8 @@ export function createTurntable(o: TurntableOpts): Turntable {
       it.g.localToWorld(tmp)
       const [x, y] = toPx(tmp)
       it.lbl.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, ${row ? '0' : '-100%'})`
-      it.lbl.style.opacity = String(Math.max(0, Math.min(1, it.sp.x)) * (row ? (it.member ? 0.4 + depth * 0.6 : 0.2) : it.member ? 0.35 + (0.65 * (depth + 1)) / 2 : 0.15))
+      if (row) it.lbl.toggleAttribute('data-front', depth === 1)
+      it.lbl.style.opacity = String(Math.max(0, Math.min(1, it.sp.x)) * (row ? (it.member ? 0.8 + depth * 0.2 : 0.25) : it.member ? 0.35 + (0.65 * (depth + 1)) / 2 : 0.15))
     })
     if (row) front = sel
     if (front >= 0 && front !== lastFront && arrived) { o.onFront(front, rot - lastRot >= 0 ? -1 : 1); lastFront = front }

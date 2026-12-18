@@ -27,7 +27,7 @@ const items: TurntableItem[] = experience.map((s) => {
     slug: s.slug, href: `/${s.kind}/${s.slug}`, title: s.title, org: [s.org.split(' · ')[0], r.firm].filter(Boolean).join(' · '),
     num: fmt(s.outcomes[0]), cap: s.outcomes[0].caption,
     color: INDUSTRY[r.industry], eyebrow: `${r.industry} · ${kindOf(s.term)}`,
-    logos: (s.logo ?? []).map((id) => LOGOS[id]), date: s.dates,
+    logos: (s.logo ?? []).map((id) => LOGOS[id]), date: s.dates, name: s.org.split(' · ')[0].replace(/ Sdn\. Bhd\.$/, ''),
   }
 })
 

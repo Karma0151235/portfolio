@@ -1,10 +1,11 @@
 'use client'
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { FIELDS, education } from '@/content/education'
 import type { LogoDef } from '@/logos'
 import tt from '@/rooms/turntable.module.css'
-import { subscribeNever, webGLServerSnapshot, webGLSnapshot } from '@/sketch/hasWebGL'
+import { subscribeWebGL, webGLFailed, webGLServerSnapshot, webGLSnapshot } from '@/sketch/hasWebGL'
 import { sound } from '@/ui/sound'
+import { usePill } from '@/ui/usePill'
 import { useReducedMotion } from '@/ui/useReducedMotion'
 import type { Strata as Scene } from './strataScene'
 import styles from './education.module.css'
@@ -24,7 +25,7 @@ const CHIPS: Chip[] = [
  * The crests arrive from the server (path data for the canvas, drawn marks for the card), so no logo library ships here.
  */
 export function Strata({ fallback, logos, marks }: { fallback: React.ReactNode; logos: LogoDef[][]; marks: React.ReactNode[][] }) {
-  const gl = useSyncExternalStore(subscribeNever, webGLSnapshot, webGLServerSnapshot)
+  const gl = useSyncExternalStore(subscribeWebGL, webGLSnapshot, webGLServerSnapshot)
   const reduced = useReducedMotion()
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<Scene | null>(null)
@@ -43,23 +44,18 @@ export function Strata({ fallback, logos, marks }: { fallback: React.ReactNode; 
     let gone = false
     import('./strataScene').then(({ createStrata }) => {
       if (gone || !host.current) return
-      scene.current = createStrata({
+      try { scene.current = createStrata({
         host: host.current, reduced,
         layers: education.map((e, i) => ({ color: FIELDS[e.field], thickness: e.thickness, logos: logos[i] })),
         onPick: (i) => show(i),
-      })
+      }) } catch { webGLFailed(); return }
       scene.current.arrive()
     })
     return () => { gone = true; scene.current?.dispose(); scene.current = null }
   }, [gl, reduced, logos])
 
   const bar = useRef<HTMLDivElement>(null)
-  const [pill, setPill] = useState<{ x: number; w: number } | null>(null)
-  useLayoutEffect(() => {
-    const measure = () => { const b = bar.current?.querySelectorAll<HTMLButtonElement>('button')[chip]; if (b) setPill({ x: b.offsetLeft, w: b.offsetWidth }) }
-    measure(); window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [chip])
+  const pill = usePill(bar, chip)
 
   // a chip pushes all its layers out together; any open drawer goes back in. A second press lets it go.
   const pick = (k: number) => {
@@ -75,7 +71,7 @@ export function Strata({ fallback, logos, marks }: { fallback: React.ReactNode; 
   return (
     <section className={`${tt.room} ${styles.strata}`} aria-label="Education">
       <div className={tt.chips} role="toolbar" aria-label="Sort the education" ref={bar}>
-        {pill && <span className={tt.pill} style={{ transform: `translateX(${pill.x}px)`, width: pill.w }} aria-hidden="true" />}
+        {pill && <span className={tt.pill} style={pill} aria-hidden="true" />}
         {CHIPS.map((c, k) => (
           <button key={c.name} type="button" className={tt.chip} aria-pressed={k === chip} onClick={() => pick(k)}>
             {c.color && <i className={tt.dot} style={{ background: c.color }} aria-hidden="true" />}{c.name}

@@ -1,11 +1,12 @@
 'use client'
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import { insetsOf, popTo } from '@/pop/pop'
 import type { LogoDef } from '@/logos'
-import { subscribeNever, webGLServerSnapshot, webGLSnapshot } from '@/sketch/hasWebGL'
+import { subscribeWebGL, webGLFailed, webGLServerSnapshot, webGLSnapshot } from '@/sketch/hasWebGL'
 import { NoteLink } from '@/ui/NoteLink'
 import { sound } from '@/ui/sound'
+import { usePill } from '@/ui/usePill'
 import { useReducedMotion } from '@/ui/useReducedMotion'
 import type { Turntable as Scene } from './turntableScene'
 import styles from './turntable.module.css'
@@ -17,6 +18,8 @@ export type TurntableItem = {
   color: string; eyebrow: string
   logos: LogoDef[]
   date?: string
+  /** the colonnade: the firm's short name, written on the floor */
+  name?: string
 }
 /** a chip: its members (null for all); sep draws a hairline after it; count shows a tally (a zero greys it out) */
 export type TurntableFilter = { name: string; color?: string; ids: number[] | null; sep?: boolean; count?: number }
@@ -29,7 +32,7 @@ export type TurntableFilter = { name: string; color?: string; ids: number[] | nu
 export function Turntable({ items, filters, fallback, name, layout = 'ring' }: {
   items: TurntableItem[]; filters: TurntableFilter[]; fallback: React.ReactNode; name: string; layout?: 'ring' | 'row'
 }) {
-  const gl = useSyncExternalStore(subscribeNever, webGLSnapshot, webGLServerSnapshot)
+  const gl = useSyncExternalStore(subscribeWebGL, webGLSnapshot, webGLServerSnapshot)
   const reduced = useReducedMotion()
   const router = useRouter()
   const host = useRef<HTMLDivElement>(null)
@@ -53,14 +56,14 @@ export function Turntable({ items, filters, fallback, name, layout = 'ring' }: {
     let gone = false
     import('./turntableScene').then(({ createTurntable }) => {
       if (gone || !host.current || !labels.current) return
-      scene.current = createTurntable({
+      try { scene.current = createTurntable({
         host: host.current, labels: labels.current, reduced, layout,
-        pillars: items.map((it) => ({ title: it.title, color: it.color, logos: it.logos, date: it.date })),
+        pillars: items.map((it) => ({ title: it.title, color: it.color, logos: it.logos, date: it.date, name: it.name })),
         onFront: (i, dir) => setCap((c) => (c.i === i ? c : { i, dir, n: c.n + 1, prev: c.i })),
         onHover: () => {},
         // a pillar only comes forward; Read the story (or Enter) is the way in
         onOpen: () => {},
-      })
+      }) } catch { webGLFailed(); return }
       scene.current.arrive()
     })
     return () => { gone = true; scene.current?.dispose(); scene.current = null }
@@ -70,16 +73,7 @@ export function Turntable({ items, filters, fallback, name, layout = 'ring' }: {
 
   // the pill slides under the chosen chip
   const bar = useRef<HTMLDivElement>(null)
-  const [pill, setPill] = useState<{ x: number; w: number } | null>(null)
-  useLayoutEffect(() => {
-    const measure = () => {
-      const b = bar.current?.querySelectorAll<HTMLButtonElement>('button')[filter]
-      if (b) setPill({ x: b.offsetLeft, w: b.offsetWidth })
-    }
-    measure()
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [filter])
+  const pill = usePill(bar, filter)
 
   // a second press on the chosen chip lets it go, back to all
   const pick = (k: number) => { const n = k === filter && k !== 0 ? 0 : k; setFilter(n); scene.current?.select(filters[n].ids) }
@@ -96,7 +90,7 @@ export function Turntable({ items, filters, fallback, name, layout = 'ring' }: {
   return (
     <section className={styles.room} aria-label={name} data-layout={layout}>
       <div className={styles.chips} role="toolbar" aria-label={`Sort the ${name.toLowerCase()}`} ref={bar}>
-        {pill && <span className={styles.pill} style={{ transform: `translateX(${pill.x}px)`, width: pill.w }} aria-hidden="true" />}
+        {pill && <span className={styles.pill} style={pill} aria-hidden="true" />}
         {filters.map((f, k) => (
           <button key={f.name} type="button" className={styles.chip} aria-pressed={k === filter} onClick={() => pick(k)} disabled={f.count === 0}>
             {f.color && <i className={styles.dot} style={{ background: f.color }} aria-hidden="true" />}{f.name}

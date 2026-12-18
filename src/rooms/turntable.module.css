@@ -14,8 +14,8 @@
 .count { font-size: 10px; color: var(--faint, #9aa3b5); margin-left: -2px; }
 .sep { position: absolute; right: -2px; top: 9px; bottom: 9px; width: 1px; background: var(--line); }
 .pill {
-  position: absolute; z-index: -1; top: 0; left: 0; height: 100%; border-radius: 999px; corner-shape: round;
-  background: rgba(31, 63, 191, .07); transition: transform .45s var(--sheet), width .45s var(--sheet);
+  position: absolute; z-index: -1; top: 0; left: 0; border-radius: 999px; corner-shape: round;
+  background: rgba(31, 63, 191, .07); transition: transform .45s var(--sheet), width .45s var(--sheet), height .45s var(--sheet);
 }
 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; corner-shape: round; flex: none; }
 
@@ -77,6 +77,14 @@
 
 /* the colonnade: a lower stage, the dates sit on the floor under the pillars */
 .room[data-layout='row'] .stage { height: clamp(600px, 80vh, 740px); cursor: default; }
-.room[data-layout='row'] .labels span { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.room[data-layout='row'] .labels span { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; text-align: center; transition: color .25s var(--ease-ui); }
+/* the colonnade's floor: firm, then role, then dates; the chosen pillar's firm in full weight */
+.room[data-layout='row'] .labels b, .room[data-layout='row'] .labels em, .room[data-layout='row'] .labels i { display: block; font-style: normal; }
+.room[data-layout='row'] .labels b { font: 500 12px/1.3 var(--sans); letter-spacing: 0; text-transform: none; color: var(--text); }
+.room[data-layout='row'] .labels em { font: 11.5px/1.3 var(--sans); letter-spacing: 0; text-transform: none; color: var(--mute); margin-bottom: 4px; }
+.room[data-layout='row'] .labels span:not([data-front]) b { font-weight: 400; }
 /* touch screens: the chips reach a finger-sized hit area without spreading the row out */
 @media (pointer: coarse) { .chip::after { content: ''; position: absolute; inset: -7px -2px; } }
+/* labels near the edge never widen the page; phones keep firm and dates under each pillar, the role is in the caption */
+.labels { overflow-x: clip; }
+@media (max-width: 640px) { .room[data-layout='row'] .labels em { display: none; } }

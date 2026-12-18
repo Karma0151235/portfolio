@@ -91,8 +91,9 @@ export function archedWalls(rect: [number, number, number, number], th: number, 
   const segs = routeSegments(), walls = rectWalls(rect, th, h, apse)
   const ops = walls.map((w) => openings(w, segs))
   if (!ops.some((o) => o.length)) return null
-  const parts = walls.map((w, i) => wallGeometry(w, ops[i]).toNonIndexed())
-  if (apse) parts.push(apseBand(rect, rect[2], th, h).toNonIndexed())
+  const flatten = (g: BufferGeometry) => (g.index ? g.toNonIndexed() : g) // some parts come out non-indexed already
+  const parts = walls.map((w, i) => flatten(wallGeometry(w, ops[i])))
+  if (apse) parts.push(flatten(apseBand(rect, rect[2], th, h)))
   for (const p of parts) p.clearGroups()
   return mergeGeometries(parts)
 }

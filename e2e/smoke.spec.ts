@@ -37,10 +37,13 @@ test.describe('reduced motion', () => {
   test('home links go straight to the room', async ({ page }) => {
     await page.goto('/')
     await page.waitForTimeout(500)
-    const t0 = Date.now()
+    // timed from the click reaching the page: the test browser draws WebGL in software, and Playwright's own wait for
+    // the page to settle before clicking (up to a second or so there) is not what a visitor waits for
+    await page.evaluate(() => document.addEventListener('click', () => { (window as unknown as { t0: number }).t0 = performance.now() }, { capture: true, once: true }))
     await page.getByRole('navigation', { name: 'Rooms' }).getByRole('link', { name: 'projects' }).click()
     await page.waitForURL('**/projects')
-    expect(Date.now() - t0).toBeLessThan(1000) // feedback is instant (ease-out); the room lands in ~0.7s
+    const ms = await page.evaluate(() => performance.now() - (window as unknown as { t0: number }).t0)
+    expect(ms).toBeLessThan(1000) // feedback is instant (ease-out); the room lands in ~0.7s
   })
 })
 

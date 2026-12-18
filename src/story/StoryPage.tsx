@@ -38,6 +38,15 @@ export function StoryPage({ story, total, prev, next }: Props) {
 
         {story.kind === 'projects' && <ProductBlock story={story} />}
 
+        {/* a reader the story won over gets somewhere to go before the previous and next */}
+        <section className={styles.talk} aria-label="Get in touch">
+          <p>Questions about this one? I&rsquo;m happy to talk it through.</p>
+          <div className={styles.talkLinks}>
+            <Link href="/contact" className={styles.talkCta}>Get in touch <span aria-hidden="true">→</span></Link>
+            <Link href="/resume" className={styles.talkSet}>Résumé</Link>
+          </div>
+        </section>
+
         <nav className={styles.nav} aria-label="More stories">
           <NoteLink href={base} note={0} kind="back" className={styles.back}>← all {room.toLowerCase()}</NoteLink>
           <div className={styles.pn}>

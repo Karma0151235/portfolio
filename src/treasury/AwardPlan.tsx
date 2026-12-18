@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import type { Award } from '@/content/types'
 import { grow } from '@/pop/pop'
 import { sound } from '@/ui/sound'
+import { usePill } from '@/ui/usePill'
 import bay from '@/rooms/bayplan.module.css'
 import tt from '@/rooms/turntable.module.css'
 import styles from './treasury.module.css'
@@ -89,18 +90,13 @@ export function AwardPlan({ awards, bayMarks, panelMarks, photos = {} }: { award
   }
 
   const bar = useRef<HTMLDivElement>(null)
-  const [pill, setPill] = useState<{ x: number; w: number } | null>(null)
-  useLayoutEffect(() => {
-    const measure = () => { const b = bar.current?.querySelectorAll<HTMLButtonElement>('button')[chip]; if (b) setPill({ x: b.offsetLeft, w: b.offsetWidth }) }
-    measure(); window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [chip])
+  const pill = usePill(bar, chip)
   const members = chips[chip].ids
 
   return (
     <>
       <div className={`${tt.chips} ${styles.chips}`} role="toolbar" aria-label="Sort the treasury" ref={bar}>
-        {pill && <span className={tt.pill} style={{ transform: `translateX(${pill.x}px)`, width: pill.w }} aria-hidden="true" />}
+        {pill && <span className={tt.pill} style={pill} aria-hidden="true" />}
         {chips.map((c, k) => (
           <button key={c.name} type="button" className={tt.chip} aria-pressed={k === chip} onClick={() => setChip(k === chip && k ? 0 : k)}>
             {c.name}

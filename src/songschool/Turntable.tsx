@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react'
 import {
   BoxGeometry, CircleGeometry, CylinderGeometry, DirectionalLight, EdgesGeometry, Group, HemisphereLight, LineBasicMaterial,
-  LineLoop, LineSegments, Mesh, MeshLambertMaterial, OrthographicCamera, PCFSoftShadowMap, PlaneGeometry, Raycaster, Scene,
+  LineLoop, LineSegments, Mesh, MeshLambertMaterial, OrthographicCamera, PCFShadowMap, PlaneGeometry, Raycaster, Scene,
   ShadowMaterial, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer, BufferGeometry, Float32BufferAttribute, type Material, type Object3D,
 } from 'three'
 import { INK } from '@/styles/tokens'
@@ -38,7 +38,7 @@ export default function Turntable({ reduced, labels, onFail }: { reduced: boolea
     try { renderer = new WebGLRenderer({ antialias: true, alpha: true }) } catch { onFail(); return }
     revealOnFirstFrame(renderer)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap
     el.appendChild(renderer.domElement)
 
     const scene = new Scene()
