@@ -4,7 +4,7 @@
 .lede { font: 300 18px/1.55 var(--sans); color: var(--mute); margin-top: 14px; max-width: 600px; }
 .list { margin-top: 56px; border-top: 1px solid var(--line); }
 .row { display: grid; grid-template-columns: 60px 1fr auto; gap: 18px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--line); text-decoration: none; transition: background .2s var(--ease-ui); }
-.row:hover { background: rgba(31, 63, 191, .03); }
+.row:hover { background: rgb(var(--ink-rgb) / .03); }
 .idx { font: 11px var(--mono); color: var(--ink); }
 .t { font: 500 17px var(--sans); letter-spacing: -.02em; }
 .s { display: block; font: 300 14px/1.5 var(--sans); color: var(--mute); margin-top: 3px; }

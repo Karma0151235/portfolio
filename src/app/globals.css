@@ -7,6 +7,19 @@
   --red: #B4361C;
   --floor: #EDF0F8;
   --line: rgba(31, 63, 191, .14);
+  /* the same colours as channels, for tints that follow the theme: rgb(var(--ink-rgb) / .14) */
+  --ink-rgb: 31 63 191;
+  --text-rgb: 14 26 51;
+  /* shadows: navy and soft on paper; near black and deeper in dark. Use rgb(var(--shadow-rgb) / calc(a * var(--shadow-k))) */
+  --shadow-rgb: 14 26 51;
+  --shadow-k: 1;
+  /* cards, sheets and fields that sit on the paper, and text on a filled ink button */
+  --surface: #fff;
+  --surface-rgb: 255 255 255;
+  --on-ink: #fff;
+  /* running text a step softer than headings, and faint labels that only decorate */
+  --body: #26324d;
+  --faint: #9aa3b5;
   --ease-ui: cubic-bezier(.23, 1, .32, 1);
   --ease-page: cubic-bezier(.77, 0, .175, 1);
   --sans: var(--font-sans), system-ui, sans-serif;
@@ -14,6 +27,28 @@
   --serif: var(--font-serif), Georgia, serif;
   /* labels, sheet numbers and callouts: the same grotesk in spaced capitals (the name is historical) */
   --mono: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Ink: the dark theme. Near-black paper, the blue lifted until it reads on it, the red turned coral; every text
+   colour at least 4.5:1 on the paper (text 16.6, mute 8.1, ink 8.3, red 8.0). */
+:root[data-theme='dark'] {
+  --paper: #0C0E13;
+  --paper-home: #0E1016;
+  --ink: #8EA6FF;
+  --text: #ECEEF4;
+  --mute: #A0A8BA;
+  --red: #FF8566;
+  --floor: #151925;
+  --line: rgba(142, 166, 255, .16);
+  --ink-rgb: 142 166 255;
+  --text-rgb: 236 238 244;
+  --shadow-rgb: 0 0 0;
+  --shadow-k: 3.5;
+  --surface: #161922;
+  --surface-rgb: 22 25 34;
+  --on-ink: #0C0E13;
+  --body: #D5D9E3;
+  --faint: #5D6578;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -27,13 +62,13 @@ body {
 }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
-::selection { background: rgba(31, 63, 191, .16); }
+::selection { background: rgb(var(--ink-rgb) / .22); }
 
 :focus-visible { outline: 1.5px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
 
 .skip {
   position: absolute; left: 12px; top: -40px; z-index: 100;
-  background: var(--ink); color: #fff; padding: 8px 12px; border-radius: 6px;
+  background: var(--ink); color: var(--on-ink); padding: 8px 12px; border-radius: 6px;
   font: 12px var(--mono); text-decoration: none; transition: top .2s var(--ease-ui);
 }
 .skip:focus { top: 12px; }
@@ -91,7 +126,7 @@ html[data-slide='in-prev'] main { animation-name: slide-from-l; }
 }
 
 /* a small label on a title: what kind of role it was */
-.tag { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 6px 1px; border: 1px solid rgba(31, 63, 191, .35); border-radius: 4px; font: 9.5px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
+.tag { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 6px 1px; border: 1px solid rgb(var(--ink-rgb) / .35); border-radius: 4px; font: 9.5px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* Apple-style continuous corners everywhere the browser can draw them: the curve eases into the straight edge instead

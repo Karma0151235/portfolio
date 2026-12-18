@@ -7,8 +7,8 @@
 /* a drawing sheet with a thin border and a sheet number; the logos sit on it */
 .plate {
   position: relative; display: flex; align-items: center; justify-content: center; gap: 8%;
-  min-height: 340px; padding: 40px 32px; border: 1px solid rgba(31, 63, 191, .22); background: #fff;
-  background-image: linear-gradient(rgba(31, 63, 191, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(31, 63, 191, .05) 1px, transparent 1px);
+  min-height: 340px; padding: 40px 32px; border: 1px solid rgb(var(--ink-rgb) / .22); background: var(--surface);
+  background-image: linear-gradient(rgb(var(--ink-rgb) / .05) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--ink-rgb) / .05) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 .mark { width: 80%; height: 220px; }
@@ -27,8 +27,8 @@
 .stage { position: relative; height: clamp(480px, 66vh, 600px); }
 .stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
 .card {
-  position: relative; min-height: 320px; padding: 26px; border: 1px solid var(--line); border-radius: 16px; background: #fff;
-  box-shadow: 0 20px 50px -26px rgba(14, 26, 51, .28); overflow: hidden;
+  position: relative; min-height: 320px; padding: 26px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface);
+  box-shadow: 0 20px 50px -26px rgb(var(--shadow-rgb) / calc(.28 * var(--shadow-k))); overflow: hidden;
 }
 .inner { animation: cardIn .5s cubic-bezier(.32, .72, 0, 1) both; }
 @keyframes cardIn { from { opacity: 0; transform: translateY(10px); } }

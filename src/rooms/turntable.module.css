@@ -15,7 +15,7 @@
 .sep { position: absolute; right: -2px; top: 9px; bottom: 9px; width: 1px; background: var(--line); }
 .pill {
   position: absolute; z-index: -1; top: 0; left: 0; border-radius: 999px; corner-shape: round;
-  background: rgba(31, 63, 191, .07); transition: transform .45s var(--sheet), width .45s var(--sheet), height .45s var(--sheet);
+  background: rgb(var(--ink-rgb) / .07); transition: transform .45s var(--sheet), width .45s var(--sheet), height .45s var(--sheet);
 }
 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; corner-shape: round; flex: none; }
 
@@ -47,10 +47,10 @@
 .open {
   position: absolute; left: 50%; bottom: 24px; translate: -50% 0; z-index: 2;
   font: 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); text-decoration: none;
-  padding: 8px 14px; border-radius: 999px; corner-shape: round; border: 1px solid rgba(31, 63, 191, .3);
+  padding: 8px 14px; border-radius: 999px; corner-shape: round; border: 1px solid rgb(var(--ink-rgb) / .3);
   transition: background .2s var(--ease-ui), border-color .2s var(--ease-ui), scale 150ms ease-out;
 }
-.open:hover { background: rgba(31, 63, 191, .06); border-color: var(--ink); }
+.open:hover { background: rgb(var(--ink-rgb) / .06); border-color: var(--ink); }
 .open:active { scale: .97; }
 .open span { display: inline-block; transition: transform .25s var(--ease-ui); }
 .open:hover span { transform: translateX(3px); }

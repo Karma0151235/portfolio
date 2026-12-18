@@ -9,7 +9,7 @@
 .copy p { font: 300 16px/1.5 var(--sans); color: var(--mute); margin-top: 12px; }
 .nav { position: absolute; left: clamp(24px, 4vw, 56px); bottom: clamp(24px, 5vh, 44px); z-index: 3; display: flex; flex-wrap: wrap; gap: 4px 8px; transition: opacity .35s var(--ease-ui); }
 .nav a, .nav button { font: 12.5px var(--mono); background: none; border: 0; cursor: pointer; color: var(--ink); text-decoration: none; padding: 10px 8px; margin-left: -8px; border-radius: 6px; transition: background .2s var(--ease-ui); }
-.nav a:hover, .nav button:hover { background: rgba(31, 63, 191, .06); }
+.nav a:hover, .nav button:hover { background: rgb(var(--ink-rgb) / .06); }
 .nav a:active, .nav button:active { transform: scale(.97); }
 /* phones: the five rooms on one line, spread edge to edge */
 @media (max-width: 480px) {
@@ -18,7 +18,7 @@
 }
 .corner { position: absolute; right: 18px; top: 16px; z-index: 3; display: flex; align-items: center; gap: 8px; transition: opacity .35s; }
 .cap { position: absolute; right: 22px; bottom: 18px; z-index: 3; font: 10.5px/1.6 var(--mono); color: var(--ink); opacity: .65; text-align: right; pointer-events: none; transition: opacity .35s; }
-.lbl { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; font: 10.5px/1.25 var(--mono); color: var(--ink); text-align: center; white-space: nowrap; will-change: transform; padding: 3px 7px 2px; border-radius: 4px; background: color-mix(in srgb, var(--paper-home) 90%, transparent); border: 1px solid rgba(31, 63, 191, .18); letter-spacing: .04em; }
+.lbl { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; font: 10.5px/1.25 var(--mono); color: var(--ink); text-align: center; white-space: nowrap; will-change: transform; padding: 3px 7px 2px; border-radius: 4px; background: color-mix(in srgb, var(--paper-home) 90%, transparent); border: 1px solid rgb(var(--ink-rgb) / .18); letter-spacing: .04em; }
 .lbl b { display: block; font-weight: 400; }
 .flying .copy { opacity: 0; transform: translateY(-6px); }
 .flying .nav, .flying .cap, .flying .lbl, .flying .corner { opacity: 0 !important; }
@@ -30,9 +30,9 @@
 
 .fallbackWrap { position: absolute; inset: 0; display: grid; place-items: center; padding: 160px 24px 100px; }
 .fallback { width: min(900px, 100%); height: auto; max-height: 100%; }
-.fbRoom path, .fbRoom rect, .fbRoom circle { fill: #fff; stroke: var(--ink); stroke-width: .35; transition: fill .2s; }
+.fbRoom path, .fbRoom rect, .fbRoom circle { fill: var(--surface); stroke: var(--ink); stroke-width: .35; transition: fill .2s; }
 .fbRoom text { font: 2.1px var(--mono); fill: var(--ink); text-anchor: middle; letter-spacing: .08em; }
-.fbRoom:hover path, .fbRoom:hover rect, .fbRoom:hover circle, .fbRoom:focus-visible rect { fill: rgba(31, 63, 191, .06); }
+.fbRoom:hover path, .fbRoom:hover rect, .fbRoom:hover circle, .fbRoom:focus-visible rect { fill: rgb(var(--ink-rgb) / .06); }
 .fbHidden circle { stroke-opacity: .35; }
 .fbHidden text { opacity: .4; }
 
@@ -41,20 +41,22 @@
 /* the sky over Kuala Lumpur: the paper stays light; it warms a little at golden hour and cools after dark */
 .home[data-sky='golden'] { --paper-home: #F8F2EA; }
 .home[data-sky='night'] { --paper-home: #EEF1F8; }
+/* in dark the sky has no say: the paper is the ink's own */
+:global([data-theme='dark']) .home[data-sky] { --paper-home: #0E1016; }
 @media (prefers-reduced-motion: reduce) { .home { transition: none; } }
-.set { display: inline-block; margin-top: 14px; pointer-events: auto; font: 12px var(--mono); color: var(--ink); text-decoration: none; border-bottom: 1px solid rgba(31, 63, 191, .35); padding-bottom: 2px; }
+.set { display: inline-block; margin-top: 14px; pointer-events: auto; font: 12px var(--mono); color: var(--ink); text-decoration: none; border-bottom: 1px solid rgb(var(--ink-rgb) / .35); padding-bottom: 2px; }
 .set:hover { border-bottom-color: var(--ink); }
 .flying .set { pointer-events: none; }
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 24px; }
 .links .set { margin-top: 0; padding-bottom: 0; }
 /* three pills of one height: the call to action filled, the two quieter ways in drawn in outline */
 .links .set, .links .cta { height: 38px; padding: 0 16px; box-sizing: border-box; }
-.links .set { display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(31, 63, 191, .28); border-radius: 999px; corner-shape: round; font: 500 13px var(--sans); color: var(--ink); background: color-mix(in srgb, var(--paper) 70%, transparent); transition: border-color .2s var(--ease-ui), background .2s var(--ease-ui), scale 150ms ease-out; }
+.links .set { display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgb(var(--ink-rgb) / .28); border-radius: 999px; corner-shape: round; font: 500 13px var(--sans); color: var(--ink); background: color-mix(in srgb, var(--paper) 70%, transparent); transition: border-color .2s var(--ease-ui), background .2s var(--ease-ui), scale 150ms ease-out; }
 .links .set:hover { border-color: var(--ink); background: var(--paper); }
 .links .set svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 /* the one call to action above the fold: a quiet ink pill, the same shape as the room's "Read the story" */
-.cta { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; corner-shape: round; background: var(--ink); color: #fff; text-decoration: none; font: 500 13px var(--sans); transition: background .2s var(--ease-ui), scale 150ms ease-out; }
-.cta:hover { background: #1a37ad; }
+.cta { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; corner-shape: round; background: var(--ink); color: var(--on-ink); text-decoration: none; font: 500 13px var(--sans); transition: background .2s var(--ease-ui), scale 150ms ease-out; }
+.cta:hover { background: color-mix(in srgb, var(--ink) 86%, var(--text)); }
 .cta span { display: inline-block; transition: transform .25s var(--ease-ui); }
 .cta:hover span { transform: translateX(3px); }
 .flying .cta { pointer-events: none; }
@@ -71,12 +73,12 @@
 .grab { cursor: grab; }
 
 
-.skel > * { display: block; border-radius: 4px; background: rgba(31, 63, 191, .055); }
+.skel > * { display: block; border-radius: 4px; background: rgb(var(--ink-rgb) / .055); }
 .skel i { width: 110px; height: 10px; }
 .skel b { width: min(340px, 60%); height: 52px; margin-top: 6px; }
 .skel span { width: min(600px, 88%); height: 13px; margin-top: 4px; }
 .skel .short { width: min(380px, 60%); }
-.skel em { width: 100%; height: min(46vh, 420px); margin-top: 44px; background: rgba(31, 63, 191, .03); }
+.skel em { width: 100%; height: min(46vh, 420px); margin-top: 44px; background: rgb(var(--ink-rgb) / .03); }
 
 /* after the rooms, a hairline and the quieter pages */
 .navSep { align-self: center; width: 1px; height: 12px; background: var(--line); }
@@ -101,7 +103,7 @@
 .employersLabel { font: 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
 .employers ul { display: flex; align-items: center; gap: 6px; list-style: none; margin: 0; padding: 0; }
 .employers a { pointer-events: auto; display: flex; align-items: center; height: 40px; padding: 0 10px; border-radius: 8px; transition: background .2s var(--ease-ui), scale 150ms ease-out; }
-.employers a:hover { background: rgba(31, 63, 191, .06); }
+.employers a:hover { background: rgb(var(--ink-rgb) / .06); }
 .employers a:active { scale: .97; }
 .employers svg { height: 26px; width: auto; max-width: 64px; }
 .flying .employers a { pointer-events: none; }

@@ -1,8 +1,8 @@
 /* the outcome as a title block: a ruled frame with tick marks at its corners, one numbered cell per figure */
 .grid {
-  --red-line: rgba(180, 54, 28, .28);
+  --red-line: color-mix(in srgb, var(--red) 28%, transparent);
   position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: 26px;
-  border: 1px solid var(--red-line); background: color-mix(in srgb, #fff 55%, transparent);
+  border: 1px solid var(--red-line); background: color-mix(in srgb, var(--surface) 55%, transparent);
 }
 .grid::before, .grid::after {
   content: ''; position: absolute; width: 9px; height: 9px; border: 1px solid var(--red); pointer-events: none;
@@ -11,10 +11,10 @@
 .grid::after { right: -5px; bottom: -5px; border-width: 0 1px 1px 0; }
 .cell { position: relative; padding: 34px 22px 24px; min-width: 0; }
 .cell + .cell { border-left: 1px solid var(--red-line); }
-.ref { position: absolute; top: 10px; left: 22px; font: 9.5px var(--mono); letter-spacing: .08em; color: rgba(180, 54, 28, .6); }
+.ref { position: absolute; top: 10px; left: 22px; font: 9.5px var(--mono); letter-spacing: .08em; color: color-mix(in srgb, var(--red) 60%, transparent); }
 .num { font: 500 clamp(38px, 4.6vw, 56px)/1 var(--sans); letter-spacing: -.05em; color: var(--red); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rule { display: block; height: 1px; width: 44px; margin-top: 16px; background: var(--red); transform-origin: 0 50%; }
-.cap { font: 10.5px/1.5 var(--mono); color: #7a5a50; margin-top: 12px; letter-spacing: .03em; text-transform: uppercase; max-width: 24ch; }
+.cap { font: 10.5px/1.5 var(--mono); color: color-mix(in srgb, var(--red) 35%, var(--mute)); margin-top: 12px; letter-spacing: .03em; text-transform: uppercase; max-width: 24ch; }
 
 /* inked one cell after another once in view */
 .grid[data-wait] .rule { transform: scaleX(0); }

@@ -1,0 +1,39 @@
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+
+/** every stylesheet the site ships */
+function sheets(dir = 'src'): string[] {
+  return readdirSync(dir).flatMap((f) => {
+    const p = join(dir, f)
+    return statSync(p).isDirectory() ? sheets(p) : p.endsWith('.css') ? [p] : []
+  })
+}
+/** a stylesheet without its @media print blocks (print stays light on purpose) */
+function screen(css: string) {
+  let out = '', i = 0
+  for (;;) {
+    const at = css.indexOf('@media print', i)
+    if (at < 0) return out + css.slice(i)
+    out += css.slice(i, at)
+    let depth = 0, j = css.indexOf('{', at)
+    for (; j < css.length; j++) { if (css[j] === '{') depth++; else if (css[j] === '}' && --depth === 0) break }
+    i = j + 1
+  }
+}
+
+// light-only literals: the ink blue, the navy text and shadow, and white surfaces. Each must come from a variable
+// so it follows the theme.
+const LIGHT = [/rgba?\(\s*31\s*,\s*63\s*,\s*191/i, /rgba?\(\s*14\s*,\s*26\s*,\s*51/i, /#1f3fbf\b/i, /#0e1a33\b/i, /#fff(fff)?\b/i, /(^|[^-\w])white(?![-\w])/i, /rgba?\(\s*255\s*,\s*255\s*,\s*255/i]
+
+describe('colours follow the theme', () => {
+  it('no stylesheet hard-codes a light-only colour outside print', () => {
+    const found: string[] = []
+    for (const f of sheets()) {
+      if (f.endsWith('globals.css')) continue // where the variables themselves are defined
+      screen(readFileSync(f, 'utf8')).split('\n').forEach((line, n) => {
+        if (LIGHT.some((re) => re.test(line))) found.push(`${f}:${n + 1}  ${line.trim().slice(0, 90)}`)
+      })
+    }
+    expect(found).toEqual([])
+  })
+})

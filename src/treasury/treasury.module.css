@@ -18,23 +18,23 @@
 .btn { transition: opacity .45s var(--ease-ui), filter .45s var(--ease-ui); }
 
 /* the open award: a small framed card over the plan, grown out of its bay */
-.veil { position: absolute; inset: 0; z-index: 3; background: rgba(250, 250, 247, .72); animation: veilIn .3s var(--ease-ui) both; transition: opacity .3s var(--ease-ui); }
+.veil { position: absolute; inset: 0; z-index: 3; background: color-mix(in srgb, var(--paper) 72%, transparent); animation: veilIn .3s var(--ease-ui) both; transition: opacity .3s var(--ease-ui); }
 @keyframes veilIn { from { opacity: 0; } }
 .veil[data-closing] { opacity: 0; pointer-events: none; }
 .panel[data-closing] { pointer-events: none; }
 .panel {
   position: absolute; z-index: 4; left: 50%; top: 50%; translate: -50% -50%; width: min(560px, calc(100% - 32px)); max-height: calc(100% - 32px);
-  overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 30px 70px -30px rgba(14, 26, 51, .35);
+  overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 30px 70px -30px rgb(var(--shadow-rgb) / calc(.35 * var(--shadow-k)));
 }
 .pText { padding: 22px 26px 24px; }
 .pHead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .close {
-  min-height: 36px; padding: 0 14px; border: 1px solid rgba(31, 63, 191, .3); border-radius: 999px; corner-shape: round; background: #fff;
+  min-height: 36px; padding: 0 14px; border: 1px solid rgb(var(--ink-rgb) / .3); border-radius: 999px; corner-shape: round; background: var(--surface);
   font: 11px var(--mono); color: var(--ink); cursor: pointer; transition: background-color .2s var(--ease-ui), scale .12s var(--ease-ui);
 }
 .close:active { scale: .97; }
 .close:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) { .close:hover { background: rgba(31, 63, 191, .06); } }
+@media (hover: hover) and (pointer: fine) { .close:hover { background: rgb(var(--ink-rgb) / .06); } }
 .pTitle { margin-top: 12px; font: 500 clamp(22px, 2.6vw, 28px)/1.15 var(--serif); letter-spacing: -.01em; }
 .pNum { margin-top: 8px; font: 500 16px/1.35 var(--sans); color: var(--red); }
 .blurb { margin-top: 12px; font: 15px/1.6 var(--sans); color: var(--text); }
