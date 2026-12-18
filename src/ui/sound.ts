@@ -155,6 +155,8 @@ export function unlockAudio() {
   // iPhones let audio run only once a sound has actually started inside a tap: one silent sample does it
   try { const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, ac.sampleRate); s.connect(ac.destination); s.start() } catch {}
 }
+/** sound is on, but the browser hasn't let it play yet (no press since the page loaded, or it suspended it since) */
+export const audioHeld = () => sound.enabled() && typeof AudioContext !== 'undefined' && (ctx === null || ctx.state !== 'running')
 let last = -Infinity
 const verbs = new Map<number, AudioBuffer>()
 export const NOTE_THROTTLE_MS = 120

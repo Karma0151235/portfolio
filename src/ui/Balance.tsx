@@ -1,8 +1,8 @@
 'use client'
 import Link from 'next/link'
-import { useEffect, useRef, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from 'react'
 import { piano } from './piano'
-import { fromBalance, levels, musicOn, needle, sound, toBalance, unlockAudio } from './sound'
+import { audioHeld, fromBalance, levels, musicOn, needle, sound, toBalance, unlockAudio } from './sound'
 import styles from './chrome.module.css'
 
 /** drawing space: a beam on a pivot, music on the left end, sound effects on the right */
@@ -37,6 +37,13 @@ export function Balance({ onLeave }: { onLeave?: () => void }) {
   const geo = useRef(g)
   const playingRef = useRef(playing)
   useEffect(() => { geo.current = g; playingRef.current = playing })
+  // whether the browser is holding the sound back, checked while the card is open (it changes without telling us)
+  const [held, setHeld] = useState(false)
+  useEffect(() => {
+    const check = () => setHeld(audioHeld())
+    check(); const id = setInterval(check, 400)
+    return () => clearInterval(id)
+  }, [])
 
   // the ball rolls to the low end, and the little record turns while the music plays
   useEffect(() => {
@@ -73,6 +80,7 @@ export function Balance({ onLeave }: { onLeave?: () => void }) {
   const drag = useRef<'music' | 'sfx' | 'master' | null>(null)
   const down = (part: 'music' | 'sfx' | 'master') => (e: PointerEvent) => {
     e.preventDefault()
+    unlockAudio() // now, in the press: browsers count a press as permission to play, and the drag that follows as nothing
     svg.current?.setPointerCapture?.(e.pointerId)
     drag.current = part
   }
@@ -165,7 +173,9 @@ export function Balance({ onLeave }: { onLeave?: () => void }) {
           : <span>music off: lift the lid</span>}
         <Link href="/song-school" data-pop className={styles.to} onClick={onLeave}>Song School →</Link>
       </div>
-      <p className={styles.hint}>{on ? 'tilt the beam · raise the pivot for both' : 'sound is off: move anything to turn it on'}</p>
+      {on && held
+        ? <button type="button" className={`${styles.hint} ${styles.held}`} onClick={() => unlockAudio()}>the browser is holding the sound back: tap here to let it play</button>
+        : <p className={styles.hint}>{on ? 'tilt the beam · raise the pivot for both' : 'sound is off: move anything to turn it on'}</p>}
     </div>
   )
 }
