@@ -78,10 +78,10 @@ export function createStrata(o: StrataOpts): Strata {
     const faces: Mesh[] = []
     const ah = Math.max(0.7, h * 0.78), aw = ah * 1.15
     l.logos.forEach((logo, k) => {
-      const fm = new MeshBasicMaterial({ map: drawLogos([logo], aw, ah, 2.6, theme.get()), transparent: true, depthWrite: false }), fg = new PlaneGeometry(aw, ah)
+      const fm = new MeshBasicMaterial({ map: drawLogos([logo], aw, ah, 3.8, theme.get()), transparent: true, depthWrite: false }), fg = new PlaneGeometry(aw, ah)
       const face = new Mesh(fg, fm); face.position.set(-W / 2 + 0.45 + aw / 2 + k * (aw + 0.2), h / 2, D / 2 + 0.015); g.add(face); faces.push(face)
       disposables.push(fm, fg)
-      crests.push({ fm, paint: (t: Theme) => drawLogos([logo], aw, ah, 2.6, t) })
+      crests.push({ fm, paint: (t: Theme) => drawLogos([logo], aw, ah, 3.8, t) })
     })
     box.traverse((c: Object3D) => { const m = c as Mesh; if (m.geometry) disposables.push(m.geometry) })
     lines.forEach((ls) => disposables.push(ls.material as Material)); disposables.push(mat)

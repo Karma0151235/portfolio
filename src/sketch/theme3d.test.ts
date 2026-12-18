@@ -101,3 +101,17 @@ describe('themeFollower', () => {
     expect(painted).toEqual([])
   })
 })
+
+describe('a part with its own dark colour', () => {
+  it('takes it in dark and gets its own colour back in light', () => {
+    const m = new MeshLambertMaterial({ color: 0x1d2333 }); m.userData.dark = 0xc9cfdc
+    const s = new Scene(); s.add(new Mesh(new BufferGeometry(), m))
+    recolor(s, 'dark'); expect(m.color.getHex()).toBe(0xc9cfdc)
+    recolor(s, 'light'); expect(m.color.getHex()).toBe(0x1d2333)
+  })
+  it('lines too', () => {
+    const m = new LineBasicMaterial({ color: INK }); m.userData.dark = 0x3a4a8a
+    const s = new Scene(); s.add(new Line(new BufferGeometry(), m))
+    recolor(s, 'dark'); expect(m.color.getHex()).toBe(0x3a4a8a)
+  })
+})

@@ -75,6 +75,8 @@ function recolorMaterial(m: Material, t: Theme, p: ReturnType<typeof palette3d>,
   const s = keep(m, () => ({ color: colored.color!.getHex(), opacity: m.opacity, emissive: em?.getHex() }))
   const c = colored.color, light = new Color(s.color!)
   if (t === 'light') { c.copy(light); if (em) em.set(s.emissive!); return }
+  // a part given its own dark colour (a record that turns pale, a bell that catches the light) takes it as it is
+  if (typeof m.userData.dark === 'number') { c.set(m.userData.dark); return }
   const isInk = s.color === INK, isRed = s.color === RED
   if (m instanceof LineBasicMaterial || m instanceof MeshBasicMaterial) {
     if (isInk) c.set(p.ink); else if (isRed) c.set(p.red)

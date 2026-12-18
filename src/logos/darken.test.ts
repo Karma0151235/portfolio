@@ -1,4 +1,4 @@
-import { contrast, darkStroke } from './darken'
+import { contrast, darkStroke, lightStroke, LIGHT_FACE } from './darken'
 import { LOGOS } from '.'
 
 describe('logo colours on the ink paper', () => {
@@ -19,5 +19,16 @@ describe('logo colours on the ink paper', () => {
   })
   it('gives a six-digit hex for every colour of every logo', () => {
     for (const l of Object.values(LOGOS)) for (const c of l.colors) expect(darkStroke(c)).toMatch(/^#[0-9a-f]{6}$/i)
+  })
+})
+
+describe('lightStroke: a pale brand colour deepened for the light card', () => {
+  it('a colour that already reads comes back unchanged', () => {
+    expect(lightStroke('#1F3FBF')).toBe('#1F3FBF')
+  })
+  it('a pale one is deepened, keeping its hue, until it reads at 4.5:1 on the card', () => {
+    const c = lightStroke('#FFB900')
+    expect(contrast(c, LIGHT_FACE)).toBeGreaterThanOrEqual(4.5)
+    expect(c).not.toBe('#FFB900')
   })
 })

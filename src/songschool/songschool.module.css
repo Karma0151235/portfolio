@@ -42,6 +42,9 @@
 .art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 60%, rgb(var(--shadow-rgb) / calc(.12 * var(--shadow-k)))); pointer-events: none; }
 .playing .art { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .playing .art img { filter: none; mix-blend-mode: normal; opacity: 1; }
+/* dark: the picture keeps its own lightness, tinted by the record's colour (multiplying it into dark paper drowned it) */
+:global([data-theme='dark']) .art img { mix-blend-mode: luminosity; opacity: .95; }
+:global([data-theme='dark']) .playing .art img { mix-blend-mode: normal; opacity: 1; }
 .sleeve:active .art { transform: scale(.97); }
 @media (hover: hover) and (pointer: fine) {
   .sleeve:hover .art { transform: translateY(-2px); }

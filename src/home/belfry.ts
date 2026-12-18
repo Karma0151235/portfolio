@@ -26,6 +26,7 @@ export function belfry(card: MeshLambertMaterial, ink: (opacity: number) => Line
   const bell = new Group(); bell.position.set(0, BELL_TOP, 0); bell.scale.setScalar(1.35); g.add(bell)
   const profile = [[0.001, 0], [0.32, 0], [0.52, -0.25], [0.58, -0.7], [0.62, -1.2], [0.8, -1.7], [1.02, -2.0], [1.1, -2.15]].map(([r, y]) => new Vector2(r, y))
   const shell = card.clone(); shell.side = DoubleSide
+  shell.userData = { dark: 0xd4dcf5 } // in dark the bell catches the light, so it reads against the night
   add(new LatheGeometry(profile, 28), shell, bell)
   // an invisible target around the whole cote, so a tap anywhere near it rings it
   const target = new BoxGeometry(5, 10, 5); target.translate(0, 5, 0)

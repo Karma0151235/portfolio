@@ -5,7 +5,7 @@ import {
 } from 'three'
 import type { LogoDef } from '@/logos'
 import { lineMats } from '@/sketch/materials'
-import { darkStroke } from '@/logos/darken'
+import { darkStroke, lightStroke } from '@/logos/darken'
 import { INK } from '@/styles/tokens'
 import type { Theme } from '@/ui/theme'
 import { theme } from '@/ui/theme'
@@ -47,8 +47,11 @@ const HEIGHTS = [5.8, 5.0, 5.5, 4.7, 5.2, 4.9]
 const ROW = { gap: 7.2, w: 3.4, d: 2.2, heights: [6.2, 7.0, 6.6, 6.4], nave: 3.2, az: -0.36, elev: 0.36, frustum: 17.5 }
 
 /** A logo's outlines on a transparent canvas, in its brand colour (a gradient across it when it has several). */
+/** the lit face a logo sits on in dark (graphite washed with its colour), which its outline has to stand out from */
+const DARK_FACE = '#242A3C'
 export function drawLogos(logos: LogoDef[], aw: number, ah: number, pen = 2.4, mode: Theme = 'light'): CanvasTexture {
-  const tone = (c: string) => (mode === 'dark' ? darkStroke(c) : c)
+  // in dark, lifted until it stands out from the face itself (7:1, not the page's 4:1), with a soft glow of its own colour
+  const tone = (c: string) => (mode === 'dark' ? darkStroke(c, DARK_FACE, 7) : lightStroke(c)) // pale ones deepened in light
   const PX = 300, cw = Math.round(aw * PX), ch = Math.round(ah * PX)
   const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch
   const ctx = cv.getContext('2d')!
@@ -67,6 +70,7 @@ export function drawLogos(logos: LogoDef[], aw: number, ah: number, pen = 2.4, m
       stroke = g
     }
     ctx.strokeStyle = stroke; ctx.lineWidth = pen / s; ctx.lineJoin = 'round'
+    if (mode === 'dark') { ctx.shadowColor = tone(l.colors[0]) + '99'; ctx.shadowBlur = pen * 2.2 }
     for (const d of l.paths) ctx.stroke(new Path2D(d))
     ctx.restore()
   })
@@ -184,7 +188,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
     let face: Mesh | null = null
     if (p.logos.length) {
       // the colonnade's logos are its main feature: a heavier pen, so they read from across the room
-      const pen = row ? 7 : 2.4, logos = p.logos
+      const pen = row ? 7 : 5.2, logos = p.logos
       const fm = new MeshBasicMaterial({ map: drawLogos(logos, aw, ah, pen, theme.get()), transparent: true, depthWrite: false, opacity: 0 })
       const fg = new PlaneGeometry(aw, ah)
       face = new Mesh(fg, fm); face.position.z = pd / 2 + 0.015; g.add(face)

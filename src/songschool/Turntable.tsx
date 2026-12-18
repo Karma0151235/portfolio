@@ -89,9 +89,14 @@ export default function Turntable({ reduced, labels, onFail }: { reduced: boolea
     const loader = new TextureLoader()
     const makeRecord = (id: string, colour: string) => {
       const g = new Group()
-      const disc = new Mesh(new CylinderGeometry(11.6, 11.6, 0.35, 72), new MeshLambertMaterial({ color: 0x1d2333 }))
+      // in dark the record is the other way round: a pale disc with dark grooves on the graphite deck
+      const vinyl = new MeshLambertMaterial({ color: 0x1d2333 }); vinyl.userData.dark = 0xdfe4f0
+      const disc = new Mesh(new CylinderGeometry(11.6, 11.6, 0.35, 72), vinyl)
       disc.castShadow = true; g.add(disc)
-      for (let r = 4.8; r < 11.4; r += 0.75) { const gr = new LineLoop(ring(r), line(r > 11 ? 0.5 : 0.18)); gr.position.y = 0.19; g.add(gr) }
+      for (let r = 4.8; r < 11.4; r += 0.75) {
+        const m = line(r > 11 ? 0.5 : 0.18); m.userData.dark = 0x2c3554
+        const gr = new LineLoop(ring(r), m); gr.position.y = 0.19; g.add(gr)
+      }
       // the label is the record's sleeve picture, so the one you chose is the one you see go on
       const labelMat = new MeshLambertMaterial({ color: colour })
       if (labels[id]) loader.load(labels[id], (tex) => { tex.colorSpace = SRGBColorSpace; labelMat.map = tex; labelMat.color.set(0xffffff); labelMat.needsUpdate = true })
@@ -100,6 +105,7 @@ export default function Turntable({ reduced, labels, onFail }: { reduced: boolea
       // a mark on the label, so the turn is visible
       const mark = new Mesh(new PlaneGeometry(0.5, 3), new MeshLambertMaterial({ color: 0xfdfdfe }))
       mark.rotation.x = -Math.PI / 2; mark.position.set(0, 0.2, 2.2); g.add(mark)
+      recolor(g, theme.get()) // a record put on later is made in the page's theme
       return g
     }
     let record = makeRecord(piano.hymn().id, piano.hymn().colour)
