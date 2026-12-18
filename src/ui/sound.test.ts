@@ -26,6 +26,11 @@ describe('switching sound on', () => {
     expect(sources).toBeGreaterThan(0)
     expect(oscillators).toBe(0) // the sound-effects level is zero: no audible note, only the silent unlock
   })
+  it('a quiet restore (the tour giving the sound back) makes no note', () => {
+    sound.set(true, { quiet: true })
+    expect(sound.enabled()).toBe(true)
+    expect(oscillators).toBe(0)
+  })
   it('switching off makes no sound', () => {
     sound.set(false)
     expect(oscillators).toBe(0)

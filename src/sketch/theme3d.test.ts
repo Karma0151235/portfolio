@@ -1,5 +1,6 @@
 import { Color, DirectionalLight, HemisphereLight, Line, LineBasicMaterial, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, Scene, ShadowMaterial, BufferGeometry } from 'three'
-import { palette3d, recolor, washed } from './theme3d'
+import { palette3d, recolor, themeFollower, washed } from './theme3d'
+import { theme } from '@/ui/theme'
 import { INK, RED } from '@/styles/tokens'
 
 const hex = (c: Color) => c.getHex()
@@ -76,5 +77,27 @@ describe('recolor', () => {
     expect(x.hemi.intensity).toBe(2.6)
     expect(x.sun.intensity).toBe(1.2)
     expect(hex(x.hemi.groundColor)).toBe(0xe6e9f4)
+  })
+})
+
+describe('themeFollower', () => {
+  afterEach(() => { delete document.documentElement.dataset.theme })
+  it('repaints pictures painted for one theme when the page is in another by the first frame drawn', () => {
+    const painted: string[] = [], m = new LineBasicMaterial({ color: INK }), s = new Scene(); s.add(new Line(new BufferGeometry(), m))
+    const follow = themeFollower(s, 'light', (t) => painted.push(t))
+    theme.set('dark') // flipped while the scene was off screen, before its first frame
+    follow()
+    expect(painted).toEqual(['dark'])
+    expect(m.color.getHex()).toBe(0x8ea6ff)
+    follow()
+    expect(painted).toEqual(['dark'])
+    theme.set('light'); follow()
+    expect(painted).toEqual(['dark', 'light'])
+  })
+  it('does not repaint what is already right', () => {
+    const painted: string[] = []
+    theme.set('dark')
+    themeFollower(new Scene(), 'dark', (t) => painted.push(t))()
+    expect(painted).toEqual([])
   })
 })

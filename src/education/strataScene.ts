@@ -9,7 +9,7 @@ import { rng } from '@/sketch/rng'
 import { sketchBox } from '@/sketch/sketchBox'
 import { revealOnFirstFrame } from '@/sketch/reveal'
 import { theme, type Theme } from '@/ui/theme'
-import { recolor, washed } from '@/sketch/theme3d'
+import { themeFollower, washed } from '@/sketch/theme3d'
 
 export type Layer = { color: string; thickness: number; logos: LogoDef[] }
 export type StrataOpts = { host: HTMLElement; layers: Layer[]; reduced: boolean; onPick(i: number): void }
@@ -66,13 +66,7 @@ export function createStrata(o: StrataOpts): Strata {
   let y = 0
   // the crests, repainted in the theme's colours when it changes
   const crests: { fm: MeshBasicMaterial; paint: (t: Theme) => ReturnType<typeof drawLogos> }[] = []
-  let drawn: Theme | null = null
-  const follow = () => {
-    const t = theme.get()
-    if (t === drawn) return
-    if (drawn !== null) for (const c of crests) { c.fm.map?.dispose(); c.fm.map = c.paint(t); c.fm.needsUpdate = true }
-    drawn = t; recolor(scene, t)
-  }
+  const follow = themeFollower(scene, theme.get(), (t) => { for (const c of crests) { c.fm.map?.dispose(); c.fm.map = c.paint(t); c.fm.needsUpdate = true } })
   const slabs = layers.map((l) => {
     const h = l.thickness * SCALE, g = new Group(); g.position.y = y; pivot.add(g)
     const mat = washed(new MeshLambertMaterial({ transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }), l.color, 0.3)

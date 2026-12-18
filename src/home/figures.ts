@@ -1,5 +1,7 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial } from 'three'
 import { INK } from '@/styles/tokens'
+import { palette3d } from '@/sketch/theme3d'
+import { theme } from '@/ui/theme'
 import { CONTEXT_WALLS, ROOMS, roomBBox, type RoomId } from './plan'
 import { Ragdoll } from './ragdoll'
 import { NODES, between, route, type NodeId } from './walk'
@@ -32,7 +34,7 @@ export function pose(phase: number, kind: 'walk' | 'stand' | 'point'): Pose {
 
 /** in the model: 1px ink lines like the building's edges, and a faint tint; it stands upright in its own plane (x, y) */
 const SEGS = 40, TRIS = 40
-const INK_RGB = [((INK >> 16) & 255) / 255, ((INK >> 8) & 255) / 255, (INK & 255) / 255]
+const rgbOf = (c: number) => [((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255]
 export function figureMesh(): Group {
   const g = new Group()
   const lg = new BufferGeometry()
@@ -52,7 +54,7 @@ export function setPose(g: Group, p: Pose, H: number, alpha: number) {
   const { lg, fg, fill } = g.userData as { lg: BufferGeometry; fg: BufferGeometry; fill: Mesh }
   const k = H / 140, X = (x: number) => (x - 32) * k, Y = (y: number) => (150 - y) * k
   const pos = lg.attributes.position.array as Float32Array, col = lg.attributes.color.array as Float32Array
-  const a = 0.6 * alpha
+  const a = 0.6 * alpha, INK_RGB = rgbOf(palette3d(theme.get()).ink) // the theme's ink, read each pose so a flip carries straight over
   let i = 0
   const seg = (m: Pt, n: Pt, am = 1, an = 1) => {
     if (i >= SEGS) return

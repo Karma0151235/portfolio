@@ -239,6 +239,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       figs = figsFor.slice(0, 6).map((visit) => {
         const f: Fig = { w: new Walker(visit, Math.random, { still: reduced }), g: figureMesh(), hit: new Mesh(hitG, hitM), visit }
         f.hit.userData.fig = f; pivot.add(f.g, f.hit)
+        recolor(f.g, theme.get()) // they arrive after the scene was coloured
         return f
       })
     }

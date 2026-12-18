@@ -1,6 +1,6 @@
 import { Color, HemisphereLight, Light, LineBasicMaterial, MeshBasicMaterial, MeshLambertMaterial, ShadowMaterial, type Material, type Object3D } from 'three'
 import { INK, RED } from '@/styles/tokens'
-import type { Theme } from '@/ui/theme'
+import { theme, type Theme } from '@/ui/theme'
 
 /**
  * The 3D drawings' colours in each theme. Light is the card-and-ink model as it has always been drawn; dark is the
@@ -86,5 +86,21 @@ function recolorMaterial(m: Material, t: Theme, p: ReturnType<typeof palette3d>,
     else if (lum(light) >= CARDISH) c.set(p.card)
     // a glow keeps its share of the face's colour, at the dark lights' level, so it never lifts graphite to grey
     if (em && s.emissive) em.copy(c).multiplyScalar(0.22 * p.light)
+  }
+}
+
+/**
+ * For a scene's frame loop: re-colours the scene when the theme changes, and repaints its pictures (logo faces,
+ * crests) whenever they were painted for another theme than the page's: `painted` is the theme they were built in,
+ * so a flip while the scene was still off screen is caught on its first frame.
+ */
+export function themeFollower(root: Object3D, painted: Theme, repaint?: (t: Theme) => void) {
+  let drawn: Theme | null = null
+  return () => {
+    const t = theme.get()
+    if (t === drawn) return
+    if (t !== painted && repaint) { repaint(t); painted = t }
+    drawn = t
+    recolor(root, t)
   }
 }

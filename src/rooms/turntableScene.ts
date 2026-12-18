@@ -6,9 +6,10 @@ import {
 import type { LogoDef } from '@/logos'
 import { lineMats } from '@/sketch/materials'
 import { darkStroke } from '@/logos/darken'
+import { INK } from '@/styles/tokens'
 import type { Theme } from '@/ui/theme'
 import { theme } from '@/ui/theme'
-import { recolor, washed } from '@/sketch/theme3d'
+import { recolor, themeFollower, washed } from '@/sketch/theme3d'
 import { rng } from '@/sketch/rng'
 import { sketchBox } from '@/sketch/sketchBox'
 import { revealOnFirstFrame } from '@/sketch/reveal'
@@ -157,7 +158,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
   const disposables: { dispose(): void }[] = [renderer, groundGeo, groundMat]
   const N = pillars.length, slot = (Math.PI * 2) / N, rand = rng(11)
   const pivot = new Group(); scene.add(pivot)
-  const ringMat = lineMats.inkSoft, chordMat = new LineBasicMaterial({ color: lineMats.ink.color, transparent: true, opacity: 0.85 })
+  const ringMat = lineMats.inkSoft, chordMat = new LineBasicMaterial({ color: INK, transparent: true, opacity: 0.85 })
   disposables.push(chordMat)
   const xAt = (i: number) => (i - (pillars.length - 1) / 2) * ROW.gap, span = (pillars.length - 1) * ROW.gap / 2 + 6
   const rings = row
@@ -167,13 +168,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
 
   // the logo faces, repainted in the theme's colours when it changes
   const faces: { fm: MeshBasicMaterial; paint: (t: Theme) => CanvasTexture }[] = []
-  let drawn: Theme | null = null
-  const follow = () => {
-    const t = theme.get()
-    if (t === drawn) return
-    if (drawn !== null) for (const f of faces) { f.fm.map?.dispose(); f.fm.map = f.paint(t); f.fm.needsUpdate = true }
-    drawn = t; recolor(scene, t)
-  }
+  const follow = themeFollower(scene, theme.get(), (t) => { for (const f of faces) { f.fm.map?.dispose(); f.fm.map = f.paint(t); f.fm.needsUpdate = true } })
   const items = pillars.map((p, i) => {
     const a = i * slot, h = row ? ROW.heights[i % ROW.heights.length] : HEIGHTS[i % HEIGHTS.length]
     const pw = row ? ROW.w : W, pd = row ? ROW.d : W
@@ -228,6 +223,7 @@ export function createTurntable(o: TurntableOpts): Turntable {
     for (let k = 0; k < pts.length - 1; k++) for (let s = 0; s < 28; s++) dense.push([pts[k][0] + ((pts[k + 1][0] - pts[k][0]) * s) / 28, pts[k][1] + ((pts[k + 1][1] - pts[k][1]) * s) / 28])
     dense.push(pts[pts.length - 1])
     chord = floorLine(dense, chordMat); chord.userData.t = 1; pivot.add(chord)
+    recolor(chord, theme.get()) // drawn after the scene was coloured: give it the theme's ink
     if (reduced) chord.userData.k = 1
   }
   const restHeight = (i: number) => (members === null ? 1 : members.includes(i) ? (row ? 1.05 : LIFT) : SINK)

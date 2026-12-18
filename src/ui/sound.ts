@@ -226,12 +226,13 @@ export const sound = {
   enabled(): boolean {
     try { return localStorage.getItem(KEY) === '1' } catch { return false }
   },
-  set(on: boolean) {
+  /** `quiet`: sound given back by the site (the tour closing), not switched on by the visitor: no confirming note */
+  set(on: boolean, { quiet = false }: { quiet?: boolean } = {}) {
     try { localStorage.setItem(KEY, on ? '1' : '0') } catch {}
     if (on) unlockAudio() // first, so listeners (the background piano) find the context ready
     listeners.forEach((l) => l(on))
     // a soft note the moment sound comes on, so the visitor hears it worked before the music fades in
-    if (on && typeof AudioContext !== 'undefined') { last = Date.now(); tone(SCALE[5], DECAY.medium, 0.16, 0.9) }
+    if (on && !quiet && typeof AudioContext !== 'undefined') { last = Date.now(); tone(SCALE[5], DECAY.medium, 0.16, 0.9) }
   },
   subscribe(l: (on: boolean) => void) { listeners.add(l); return () => { listeners.delete(l) } },
   /** A soft tone with reverb sized to the room you entered. */

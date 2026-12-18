@@ -75,8 +75,10 @@ describe('the tour', () => {
     const { unmount } = render(<TourLink />)
     await userEvent.click(screen.getByRole('button', { name: /watch the tour/i }))
     expect(sound.enabled()).toBe(false)
+    const set = vi.spyOn(sound, 'set')
     unmount()
     expect(sound.enabled()).toBe(true)
+    expect(set).toHaveBeenCalledWith(true, { quiet: true }) // giving the sound back is not the visitor switching it on: no note
     sound.set(false)
   })
 
