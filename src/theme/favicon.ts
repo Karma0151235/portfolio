@@ -47,8 +47,8 @@ const set = (svg: string | null, raster: string | null = null, file: string | nu
   // the page's own icon links (the layout's, in the head from the start) are only ever pointed somewhere new, never removed
   document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]').forEach((l) => { if (l.id !== LIVE_ID) { l.href = href; l.type = type } })
   document.getElementById(LIVE_ID)?.remove()
-  if (file) return
-  // a drawn frame of the ink also goes in as a fresh link, last in the head: Chrome looks again at the tab icon when one is added
+  // and a fresh link, last in the head, every time (the final icon too): Chrome looks again at the tab icon only when one
+  // is added, and otherwise keeps showing the last drawn frame of the ink
   const l = document.createElement('link')
   l.id = LIVE_ID; l.rel = 'icon'; l.type = type; l.setAttribute('sizes', 'any'); l.href = href
   document.head.appendChild(l)

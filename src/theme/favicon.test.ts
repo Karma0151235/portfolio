@@ -31,7 +31,7 @@ describe('the tab icon follows the theme', () => {
     expect([...seen].some((h) => decodeURIComponent(h).includes('clipPath'))).toBe(true)
     expect(link().href).toMatch(/\/icon-dark\.png$/)
   })
-  it('the page\'s own icon link is only pointed somewhere new, never removed or doubled; an ink frame gets a fresh link of its own', () => {
+  it('the page\'s own icon link is only pointed somewhere new, never removed; the ink\'s frames and its final icon go in as one fresh link', () => {
     document.head.innerHTML = '<link id="theme-icon" rel="icon" href="/icon-light.png">'
     const own = document.getElementById('theme-icon')
     inkIcon('dark', 1000)
@@ -40,8 +40,12 @@ describe('the tab icon follows the theme', () => {
     expect(document.head.lastElementChild!.id).toBe('theme-icon-live')
     vi.advanceTimersByTime(900)
     expect(document.getElementById('theme-icon')).toBe(own)
-    expect(document.getElementById('theme-icon-live')).toBeNull()
-    expect(document.querySelectorAll('link[rel~="icon"]')).toHaveLength(1)
     expect((own as HTMLLinkElement).href).toMatch(/\/icon-dark\.png$/)
+    // the ink ends on a fresh link to the final icon, last in the head, so Chrome drops the last drawn frame; still only one extra
+    const live = document.querySelectorAll<HTMLLinkElement>('#theme-icon-live')
+    expect(live).toHaveLength(1)
+    expect(live[0].href).toMatch(/\/icon-dark\.png$/)
+    expect(document.head.lastElementChild).toBe(live[0])
+    expect(document.querySelectorAll('link[rel~="icon"]')).toHaveLength(2)
   })
 })

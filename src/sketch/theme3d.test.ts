@@ -34,6 +34,12 @@ describe('recolor', () => {
     s.add(new Mesh(g, card), new Mesh(g, tint), new Line(new BufferGeometry(), ink), new Line(new BufferGeometry(), red), new Mesh(g, shade), new Mesh(g, vinyl), new Mesh(g, logo), hemi, sun)
     return { s, card, tint, ink, red, shade, vinyl, logo, hemi, sun }
   }
+  it('a shadow that asks for its own dark depth gets it, and goes back to its light one', () => {
+    const m = new ShadowMaterial({ opacity: 0.08 }); m.userData.dark = 0.26
+    const s = new Scene(); s.add(new Mesh(new BufferGeometry(), m))
+    recolor(s, 'dark'); expect(m.opacity).toBeCloseTo(0.26, 3)
+    recolor(s, 'light'); expect(m.opacity).toBe(0.08)
+  })
   it('turns a scene dark: cards to graphite, lines to the lifted ink, shadows deeper, lights down', () => {
     const x = scene()
     recolor(x.s, 'dark')

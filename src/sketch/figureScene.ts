@@ -12,7 +12,9 @@ function makeScene() {
   Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 0.5, far: 60 })
   sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 5
   scene.add(sun)
-  const ground = new Mesh(new PlaneGeometry(80, 80), new ShadowMaterial({ opacity: 0.08 }))
+  // in dark, a softer shadow than the home model's: a tall piece throws a long one, which at full depth reads as a black bar
+  const shadow = new ShadowMaterial({ opacity: 0.08 }); shadow.userData.dark = 0.26
+  const ground = new Mesh(new PlaneGeometry(80, 80), shadow)
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground)
   const root = new Group(); scene.add(root)
   return { scene, root, cam: new OrthographicCamera(-1, 1, 1, -1, -100, 200) }

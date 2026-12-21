@@ -66,7 +66,9 @@ export function recolor(root: Object3D, t: Theme) {
 function recolorMaterial(m: Material, t: Theme, p: ReturnType<typeof palette3d>, keep: (x: Material, s: () => Saved) => Saved) {
   if (m instanceof ShadowMaterial) {
     const s = keep(m, () => ({ opacity: m.opacity }))
-    m.opacity = shade(s.opacity, t)
+    // a shadow can ask for its own depth in dark (userData.dark): a story drawing's long shadows, at the model's depth,
+    // read as black slabs across the drawing
+    m.opacity = t === 'dark' && typeof m.userData.dark === 'number' ? m.userData.dark : shade(s.opacity, t)
     return
   }
   const colored = m as Material & { color?: Color; map?: unknown }

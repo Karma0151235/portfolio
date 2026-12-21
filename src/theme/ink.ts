@@ -24,6 +24,8 @@ const TAU = Math.PI * 2
 const LOBE_MAX = 120
 /** an outline that hides everything: what a frame draws before any grid point is inked */
 const NOTHING = 'M0 0Z'
+/** a field this strong is deep inside the ink: the sum stops there */
+const DEEP = 4
 
 export function createInk({ origin: o, width: W, height: H, rnd = Math.random, cell }: InkOpts) {
   const C = cell ?? (W * H > 1_000_000 ? 8 : 6)
@@ -69,8 +71,10 @@ export function createInk({ origin: o, width: W, height: H, rnd = Math.random, c
       const y = j * C
       for (let i = 0; i < cols; i++) {
         const x = i * C
+        // deep inside, the sum need go no further: nothing reads the field past DEEP (the outline only needs where it
+        // crosses 1, the drawings' split saturates well before), and most of the page is that deep for most of the spread
         let f = 0
-        for (let b = 0; b < n; b++) { const dx = x - bx[b], dy = y - by[b]; f += br2[b] / (dx * dx + dy * dy + 1e-3) }
+        for (let b = 0; b < n && f < DEEP; b++) { const dx = x - bx[b], dy = y - by[b]; f += br2[b] / (dx * dx + dy * dy + 1e-3) }
         v[j * cols + i] = f - 1
         if (f >= 1) inside++
       }
