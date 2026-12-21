@@ -13,8 +13,8 @@ export const CAPTIONS: Record<string, SceneCaption | undefined> = {
   enter: { eyebrow: 'Each room is a section', text: 'Click a room and you are taken down into it.' },
   verger: { eyebrow: 'The verger', text: 'Ask about the work in plain words. He points you to the room.', right: true },
   palette: { eyebrow: '⌘K', text: 'Or go straight to any room or story.', until: 140 },
-  // the sun study is a transition: a day in fast motion, with no caption of its own
-  sunstudy: undefined,
+  song: { eyebrow: 'The Song School', text: "The site's music plays from a turntable. Pick a record and it plays live in your browser.", right: true },
+  ink: { eyebrow: 'Dark mode', text: 'Flip the switch and the new look spreads out of it as ink.', until: 170 },
   visitors: { eyebrow: 'Visitors', text: 'Past visitors walk the plan. Ring the bell to leave a note.' },
   end: undefined,
 }

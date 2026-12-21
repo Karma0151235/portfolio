@@ -33,6 +33,7 @@ for (const def of SCENES) {
   await ctx.route('**/api/visits**', (r) => r.request().method() === 'GET' ? r.continue() : r.fulfill({ status: 204 }))
   const page = await ctx.newPage()
   page.on('pageerror', (e) => console.error(`${def.id}: page error`, e.message))
+  if (def.dark) await ctx.addInitScript(() => { try { localStorage.setItem('pf.theme', 'dark') } catch {} })
   await page.clock.install({ time: new Date(def.time.getTime() - 1000) })
   await page.clock.pauseAt(def.time)
   await page.goto(base + def.path, { waitUntil: 'networkidle' })
@@ -46,7 +47,8 @@ for (const def of SCENES) {
   await ctx.close()
 }
 
-// keep the film's order, whatever was re-shot
+// keep the film's order, whatever was re-shot, and only the scenes the film still has
+manifest.scenes = manifest.scenes.filter((s) => SCENES.some((d) => d.id === s.id))
 manifest.scenes.sort((a, b) => SCENES.findIndex((s) => s.id === a.id) - SCENES.findIndex((s) => s.id === b.id))
 writeFileSync(manifestPath, JSON.stringify(manifest))
 console.log(`bell intercepted: ${intercepted}`)

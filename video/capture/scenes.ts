@@ -9,6 +9,8 @@ export type SceneDef = {
   path: string
   time: Date
   reducedMotion?: boolean
+  /** opens in dark mode */
+  dark?: boolean
   /** ms the page runs, unfilmed, before the first frame */
   warmup?: number
   shoot: (s: Shot) => Promise<void>
@@ -82,15 +84,14 @@ export const SCENES: SceneDef[] = [
     },
   },
   {
-    // the sun study in fast motion: a day on the model, the camera still
-    id: 'sunstudy', path: HOME, time: kl(6, 30), reducedMotion: true, warmup: 1500,
+    // the Song School: the site's music comes off a turntable; a record is picked from the crate and set playing
+    id: 'song', path: '/song-school?me', time: kl(15), warmup: 1500,
     shoot: async (s) => {
-      const frames = 150, t0 = kl(6, 30).getTime()
-      for (let i = 0; i < frames; i++) {
-        await s.page.clock.setSystemTime(new Date(t0 + (i / (frames - 1)) * 24 * 3_600_000))
-        await s.page.clock.fastForward(30_000) // the page reads the sky every half minute; this fires that once
-        await s.frame()
-      }
+      s.place(1500, 950)
+      await s.hold(15)
+      await s.moveTo(await s.centre('button[aria-label="Scarborough Fair"]'), 40)
+      await s.click()
+      await s.hold(110)
     },
   },
   {
@@ -106,7 +107,21 @@ export const SCENES: SceneDef[] = [
     },
   },
   {
-    id: 'end', path: HOME, time: kl(17, 40), warmup: 1500,
+    // dark mode: the switch is flipped and the night spreads out of it as ink, the model still turning underneath
+    id: 'ink', path: HOME, time: kl(18, 30), warmup: 1500,
+    shoot: async (s) => {
+      s.place(1300, 700)
+      await s.hold(12)
+      await s.moveTo(await s.centre('[role="switch"][aria-label="Dark mode"]'), 40)
+      await s.click()
+      await s.hold(75)
+      await s.moveTo([1300, 640], 30)
+      await s.drag([900, 620], 40)
+      await s.hold(40)
+    },
+  },
+  {
+    id: 'end', path: HOME, time: kl(18, 45), warmup: 1500, dark: true,
     shoot: (s) => s.hold(150),
   },
 ]

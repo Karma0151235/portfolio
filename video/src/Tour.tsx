@@ -11,6 +11,8 @@ const MONO = SANS
 
 // the site's own colours
 const INK = '#1F3FBF', PAPER = '#FAFAF7', TEXT = '#141B33', RED = '#B4361C'
+// and its dark ones: the film ends at night, after the ink
+const NIGHT = { paper: '12, 14, 19', ink: '#8EA6FF', text: '#E6E9F2' }
 
 export type TourProps = { scenes: { id: string; frames: number; cursor: CursorPoint[] }[] }
 
@@ -101,12 +103,12 @@ function Closing() {
   const o = interpolate(f, [0, 24], [0, 1], { extrapolateRight: 'clamp' })
   const t = interpolate(f, [14, 36], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
   return (
-    <AbsoluteFill style={{ background: `rgba(250, 250, 247, ${0.94 * o})`, alignItems: 'center', justifyContent: 'center' }}>
+    <AbsoluteFill style={{ background: `rgba(${NIGHT.paper}, ${0.94 * o})`, alignItems: 'center', justifyContent: 'center' }}>
       <div style={{ opacity: t, transform: `translateY(${(1 - t) * 12}px)`, textAlign: 'center' }}>
-        <div style={{ font: `500 88px/1.1 ${SERIF}`, letterSpacing: '-0.015em', color: TEXT }}>{CLOSING.title}</div>
-        <div style={{ font: `400 24px/1.4 ${MONO}`, letterSpacing: '0.06em', color: INK, marginTop: 26 }}>{CLOSING.url}</div>
+        <div style={{ font: `500 88px/1.1 ${SERIF}`, letterSpacing: '-0.015em', color: NIGHT.text }}>{CLOSING.title}</div>
+        <div style={{ font: `400 24px/1.4 ${MONO}`, letterSpacing: '0.06em', color: NIGHT.ink, marginTop: 26 }}>{CLOSING.url}</div>
       </div>
-      <div style={{ position: 'absolute', bottom: 46, opacity: t * 0.7, font: `400 15px/1.4 ${MONO}`, color: TEXT, letterSpacing: '0.03em' }}>{CLOSING.credit}</div>
+      <div style={{ position: 'absolute', bottom: 46, opacity: t * 0.7, font: `400 15px/1.4 ${MONO}`, color: NIGHT.text, letterSpacing: '0.03em' }}>{CLOSING.credit}</div>
     </AbsoluteFill>
   )
 }
