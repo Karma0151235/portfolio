@@ -3,15 +3,20 @@ import { Home } from '@/home/Home'
 import { JsonLd, profileLd } from '@/seo/jsonLd'
 import { buildIndex } from '@/verger/search'
 import Link from 'next/link'
-import { experience } from '@/content'
+import { education, experience } from '@/content'
+import type { LogoId } from '@/logos'
 import { Logo } from '@/ui/Logo'
 import styles from '@/home/home.module.css'
 
 // only the address: the preview (title, text, picture) is the layout's
 export const metadata: Metadata = { alternates: { canonical: '/', types: { 'text/plain': '/resume.txt' } } }
 
-/** where I've worked, as their outline logos, each a way into its story. Drawn here so no logo data ships to the plan */
+/** the schools, latest first, each a way into Foundations */
+const STUDIED: LogoId[] = ['um', 'lancaster', 'sunway', 'sptc', '42']
+
+/** where I've worked and studied, as outline logos, each a way into its story. Drawn here so no logo data ships to the plan */
 function employers() {
+  const school = (id: LogoId) => education.find((e) => e.logo?.includes(id))!
   return (
     <div className={styles.employers}>
       <span className={styles.employersLabel}>Worked at</span>
@@ -20,6 +25,16 @@ function employers() {
           <li key={s.slug}>
             <Link href={`/${s.kind}/${s.slug}`} data-pop title={`${s.title}, ${s.org.split(' · ')[0]}`}>
               <Logo id={s.logo![0]} strokeWidth={1} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <span className={styles.employersLabel}>Studied at</span>
+      <ul>
+        {STUDIED.map((id) => (
+          <li key={id}>
+            <Link href="/education" data-pop title={`${school(id).credential}, ${school(id).school.split(' (')[0]}`}>
+              <Logo id={id} strokeWidth={1} />
             </Link>
           </li>
         ))}

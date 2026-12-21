@@ -99,7 +99,7 @@
 @media (max-width: 480px) { .hour span, .north { display: none; } }
 
 /* where I've worked: the firms' outline logos under the buttons, each a way into its story */
-.employers { margin-top: 28px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.employers { margin-top: 28px; display: grid; grid-template-columns: max-content auto; justify-content: start; align-items: center; column-gap: 18px; row-gap: 4px; }
 .employersLabel { font: 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
 .employers ul { display: flex; align-items: center; gap: 6px; list-style: none; margin: 0; padding: 0; }
 .employers a { pointer-events: auto; display: flex; align-items: center; height: 40px; padding: 0 10px; border-radius: 8px; transition: background .2s var(--ease-ui), scale 150ms ease-out; }
@@ -107,7 +107,7 @@
 .employers a:active { scale: .97; }
 .employers svg { height: 26px; width: auto; max-width: 64px; }
 .flying .employers a { pointer-events: none; }
-@media (max-width: 480px) { .employers { margin-top: 20px; gap: 10px; } .employers svg { height: 22px; } }
+@media (max-width: 480px) { .employers { margin-top: 20px; column-gap: 10px; row-gap: 0; } .employers svg { height: 22px; } }
 /* the sun sits under the rooms' tags, so a tag that lands on it stays readable */
 .sunMark { z-index: 1; }
 /* small phones (375px wide): the three buttons, a little tighter, still fit on one line */
