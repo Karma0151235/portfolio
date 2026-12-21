@@ -150,7 +150,7 @@ test('essay PDFs and site icons are served', async ({ request }) => {
     expect(r.status()).toBe(200)
     expect(r.headers()['content-type']).toContain('pdf')
   }
-  for (const u of ['/icon.svg', '/favicon.ico', '/apple-icon.png']) expect((await request.get(u)).status()).toBe(200)
+  for (const u of ['/icon-light.png', '/icon-dark.png', '/favicon.ico', '/apple-icon.png']) expect((await request.get(u)).status()).toBe(200)
 })
 
 test('the résumé turns to its source and fits a phone', async ({ page }) => {
@@ -343,15 +343,16 @@ test('dark mode: the ink spreads over a live page, then the page is dark, and st
   await page.goto('/experience')
   await page.waitForTimeout(500)
   await page.getByRole('switch', { name: 'Dark mode' }).click()
-  // the page beneath is really dark at once; a still of the light page lies over it while the ink eats it away, and the
-  // live page keeps working underneath: it scrolls
+  // the page beneath is really dark at once; a still of the light page lies over it while the ink eats it away. The still
+  // cannot scroll, so a scroll mid-ink finishes the ink at once (well before its 1.7s), and the page then scrolls as usual
   const html = page.locator('html')
   await expect(html).toHaveClass(/\binking\b/, { timeout: 1000 })
   await expect(html).toHaveAttribute('data-theme', 'dark')
   await page.mouse.move(640, 400)
   await page.mouse.wheel(0, 300)
+  await expect(html).not.toHaveClass(/\binking\b/, { timeout: 700 })
+  await page.mouse.wheel(0, 300)
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
-  await expect(html).not.toHaveClass(/\binking\b/, { timeout: 4000 })
   await expect(html).toHaveAttribute('data-theme', 'dark')
   await page.reload()
   await expect(html).toHaveAttribute('data-theme', 'dark')

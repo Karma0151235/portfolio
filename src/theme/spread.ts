@@ -5,6 +5,8 @@ import { setInkLive, type Box, type InkLive } from './inkLive'
 
 /** how long the ink takes to flood the page, ms */
 export const SPREAD_MS = 1700
+/** once the visitor scrolls, how long the ink takes to finish what it has left (their scroll waits for it) */
+export const SCROLLED_MS = 200
 
 let busy = false
 /** the ink is spreading: a second flip waits for it */
@@ -56,12 +58,15 @@ export async function spreadTheme(next: Theme, origin: [number, number]): Promis
     const ink = createInk({ origin, width: w, height: h })
     const n = ink.grid.cols * ink.grid.rows, scene = new Uint8Array(n)
     let last = -1, k = 0, t0 = Infinity, clip = ''
+    // scrolled while the ink spreads: from when, and how far along the ink was then
+    let ts = Infinity, ks = 0
     const L: InkLive = {
       prev, next, scene, grid: ink.grid, gen: 0,
       at(now) {
         if (now === last || t0 === Infinity) return
         last = now
         k = Math.min(1, Math.max(0, (now - t0) / SPREAD_MS))
+        if (now > ts) k = Math.max(k, Math.min(1, ks + (1 - ks) * (now - ts) / SCROLLED_MS))
         const f = ink.frame(k, (now - t0) / 1000)
         if (f.full) k = 1
         // the drawings' split: soft across the ink's edge, so it lands where the clip's outline does
@@ -82,18 +87,45 @@ export async function spreadTheme(next: Theme, origin: [number, number]): Promis
     try { await vt.ready } catch { return } // skipped (the tab was hidden, another transition): the theme is set
     inkIcon(next, SPREAD_MS)
     // two equal keyframes: the shape holds as it is (one alone would ease from no clip, flipping only half-way through)
-    const hold = (clipPath: string) => [{ clipPath }, { clipPath }]
-    const anim = html.animate(hold(outside('', w, h)), { duration: SPREAD_MS * 4, fill: 'forwards', pseudoElement: OLD })
-    t0 = performance.now()
-    await new Promise<void>((done) => {
-      const step = (now: number) => {
-        L.at(now)
-        if (k >= 1) { done(); return }
-        ;(anim.effect as KeyframeEffect).setKeyframes(hold(outside(clip, w, h)))
-        requestAnimationFrame(step)
+    const still = (clipPath: string) => [{ clipPath }, { clipPath }]
+    const anim = html.animate(still(outside('', w, h)), { duration: SPREAD_MS * 4, fill: 'forwards', pseudoElement: OLD })
+    // the still is a picture of the page and cannot scroll: if the visitor scrolls, the live page would slide under a
+    // picture that stays put, and the two would show out of line. So their first scroll is held back, and the ink finishes
+    // what it has left at once; the page scrolls freely again a moment later. (The page settling its own scroll is not
+    // the visitor: it does not hurry the ink.)
+    const KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '])
+    const hold = (e: Event) => {
+      if (e.type === 'keydown') {
+        const ke = e as KeyboardEvent, t = ke.target as HTMLElement | null
+        if (!KEYS.has(ke.key) || t?.closest?.('input, textarea, select, [contenteditable]')) return
       }
-      requestAnimationFrame(step)
-    })
+      if (e.cancelable) e.preventDefault()
+      if (ts === Infinity) { ts = performance.now(); ks = k }
+    }
+    const INPUT = ['wheel', 'touchmove', 'keydown'] as const
+    for (const t of INPUT) addEventListener(t, hold, { passive: false, capture: true })
+    // some browsers (Safari) scroll during a transition without sending the wheel first: the page has already moved under
+    // the still, so the ink ends that moment and the real page shows, rather than two out of line for even a frame
+    const y0 = scrollY
+    let cut = false
+    const moved = () => { if (!cut && Math.abs(scrollY - y0) > 0.5) { cut = true; vt.skipTransition() } }
+    addEventListener('scroll', moved, { passive: true, capture: true })
+    t0 = performance.now()
+    try {
+      await new Promise<void>((done) => {
+        const step = (now: number) => {
+          L.at(now)
+          if (cut) k = 1
+          if (k >= 1) { done(); return }
+          ;(anim.effect as KeyframeEffect).setKeyframes(still(outside(clip, w, h)))
+          requestAnimationFrame(step)
+        }
+        requestAnimationFrame(step)
+      })
+    } finally {
+      for (const t of INPUT) removeEventListener(t, hold, { capture: true })
+      removeEventListener('scroll', moved, { capture: true })
+    }
     vt.skipTransition()
     await vt.finished.catch(() => {})
   } finally {

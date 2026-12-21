@@ -31,4 +31,4 @@ export const theme = {
  */
 export const THEME_BOOT = `(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem(${JSON.stringify(KEY)})}catch(e){}
 if(t!=="dark"&&t!=="light"){t="light";try{if(matchMedia("(prefers-color-scheme: dark)").matches)t="dark"}catch(e){}}
-d.dataset.theme=t;d.style.colorScheme=t})()`
+d.dataset.theme=t;d.style.colorScheme=t;var i=document.getElementById("theme-icon");if(!i){i=document.createElement("link");i.id="theme-icon";i.rel="icon";i.type="image/png";i.sizes="64x64";document.head.appendChild(i)}i.href="/icon-"+t+".png"})()`

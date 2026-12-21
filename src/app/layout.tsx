@@ -34,6 +34,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // the theme is set by the script below before the first paint, so <html> differs from the server's on purpose
     <html lang="en" data-theme="light" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
       <head>
+        {/* sets the theme and puts in the tab icon for it, before anything loads: Safari reads the icon only then. Without
+            scripts, browsers fall back to /favicon.ico */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
       </head>
       <body>

@@ -10,6 +10,19 @@ describe('ThemeIcon', () => {
     const fresh = document.createElement('link'); fresh.rel = 'icon'; fresh.type = 'image/x-icon'; fresh.href = '/favicon.ico'
     document.head.appendChild(fresh) // as the next page's metadata does
     await new Promise((r) => setTimeout(r, 0))
-    for (const l of document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]')) expect(decodeURIComponent(l.href)).toContain('#0C0E13')
+    for (const l of document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]')) expect(l.href).toMatch(/\/icon-dark\.png$/)
+  })
+  it('settles: setting the icon does not set itself off again', async () => {
+    document.documentElement.dataset.theme = 'dark'
+    document.head.innerHTML = '<link id="theme-icon" rel="icon" href="/icon-light.png">'
+    render(<ThemeIcon />)
+    let changes = 0
+    const mo = new MutationObserver((ms) => { changes += ms.length })
+    mo.observe(document.head, { childList: true, subtree: true, attributes: true })
+    for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0))
+    const settled = changes
+    for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0))
+    mo.disconnect()
+    expect(changes).toBe(settled)
   })
 })

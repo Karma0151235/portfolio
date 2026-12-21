@@ -69,7 +69,7 @@ describe('spreadTheme: the real new page from the first frame, under a still of 
     expect(theme.get()).toBe('light')
     expect(log.started).toBe(0)
   })
-  it('the ink always takes the same time: a scroll (or the page settling its own scroll) does not hurry it', async () => {
+  it('the ink keeps one speed: time alone sets it, not where the page happens to be scrolled', async () => {
     const { log } = transitions()
     const done = spreadTheme('dark', [1395, 28])
     await vi.advanceTimersByTimeAsync(400)
@@ -79,6 +79,31 @@ describe('spreadTheme: the real new page from the first frame, under a still of 
     Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
     await vi.advanceTimersByTimeAsync(1000); await done
     expect(log.skipped).toBe(1)
+  })
+  it('the visitor scrolling mid-ink: the scroll is held back and the ink finishes at once, so the still never sits out of line', async () => {
+    const { log } = transitions()
+    const done = spreadTheme('dark', [1395, 28])
+    await vi.advanceTimersByTimeAsync(400)
+    const wheel = new WheelEvent('wheel', { deltaY: 120, cancelable: true, bubbles: true })
+    window.dispatchEvent(wheel)
+    expect(wheel.defaultPrevented).toBe(true)
+    await vi.advanceTimersByTimeAsync(300)
+    expect(log.skipped).toBe(1) // finished well before the full 1.7s
+    await done
+    const after = new WheelEvent('wheel', { deltaY: 120, cancelable: true, bubbles: true })
+    window.dispatchEvent(after)
+    expect(after.defaultPrevented).toBe(false) // scrolling is free again
+  })
+  it('a browser that scrolls without telling us first (Safari during a transition): the moment the page moves, the ink ends', async () => {
+    const { log } = transitions()
+    const done = spreadTheme('dark', [1395, 28])
+    await vi.advanceTimersByTimeAsync(400)
+    Object.defineProperty(window, 'scrollY', { value: 120, configurable: true })
+    window.dispatchEvent(new Event('scroll'))
+    expect(log.skipped).toBe(1) // at once, not a frame later
+    await vi.advanceTimersByTimeAsync(50); await done
+    expect(spreading()).toBe(false)
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
   })
   it('what moves stays live: a label on a drawing keeps the old theme until the ink reaches it, then all hands back', async () => {
     transitions()
@@ -104,13 +129,13 @@ describe('spreadTheme: the real new page from the first frame, under a still of 
     document.body.innerHTML = ''
   })
   it('the tab icon ends on the new theme even when the browser skips the transition', async () => {
-    document.head.innerHTML = '<link rel="icon" href="/icon.svg">'
+    document.head.innerHTML = '<link id="theme-icon" rel="icon" href="/icon-light.png">'
     ;(document as unknown as { startViewTransition: unknown }).startViewTransition = (update: () => void) => {
       update(); return { ready: Promise.reject(new Error('skipped')), finished: Promise.resolve(), updateCallbackDone: Promise.resolve(), skipTransition() {} }
     }
     await spreadTheme('dark', [10, 10])
     expect(spreading()).toBe(false)
-    expect(decodeURIComponent(document.querySelector<HTMLLinkElement>('#theme-icon')!.href)).toContain('#0C0E13')
+    expect(document.querySelector<HTMLLinkElement>('#theme-icon')!.href).toMatch(/\/icon-dark\.png$/)
   })
   it('a spread that never finishes cannot lock the switch', async () => {
     ;(document as unknown as { startViewTransition: unknown }).startViewTransition = (update: () => void) => {

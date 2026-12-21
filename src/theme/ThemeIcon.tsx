@@ -1,7 +1,7 @@
 'use client'
 import { useEffect } from 'react'
 import { theme } from '@/ui/theme'
-import { syncIcon } from './favicon'
+import { iconHref, syncIcon } from './favicon'
 import { spreading } from './spread'
 
 /**
@@ -12,7 +12,9 @@ export function ThemeIcon() {
   useEffect(() => {
     syncIcon(theme.get())
     const off = theme.subscribe((t) => { if (!spreading()) syncIcon(t) })
-    const ours = (n: Node) => n instanceof HTMLLinkElement && /\bicon\b/.test(n.rel) && !n.href.startsWith('data:')
+    // an icon link pointing anywhere but at this theme's icon (or a drawn frame of the ink): put the right one back.
+    // Our own setting of the icon lands on the right file, so it never sets this off again
+    const ours = (n: Node) => n instanceof HTMLLinkElement && /\bicon\b/.test(n.rel) && !n.href.startsWith('data:') && !n.href.endsWith(iconHref(theme.get()))
     const mo = new MutationObserver((ms) => {
       if (!spreading() && ms.some((m) => [...m.addedNodes].some(ours) || (m.type === 'attributes' && ours(m.target)))) syncIcon(theme.get())
     })

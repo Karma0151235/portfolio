@@ -8,6 +8,20 @@ beforeEach(() => { delete html.dataset.theme; html.style.colorScheme = ''; devic
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); localStorage.clear() })
 
 describe('theme', () => {
+  it('boot: a dark visitor gets the dark tab icon before the page loads (Safari reads it only then)', () => {
+    document.head.innerHTML = '<link id="theme-icon" rel="icon" href="/icon-light.png">'
+    localStorage.setItem('pf.theme', 'dark'); boot()
+    expect(document.querySelector<HTMLLinkElement>('#theme-icon')!.href).toMatch(/\/icon-dark\.png$/)
+    localStorage.setItem('pf.theme', 'light'); boot()
+    expect(document.querySelector<HTMLLinkElement>('#theme-icon')!.href).toMatch(/\/icon-light\.png$/)
+  })
+  it('boot: puts in the tab icon itself when the page has none, and only one', () => {
+    document.head.innerHTML = ''
+    localStorage.setItem('pf.theme', 'dark'); boot(); boot()
+    const ls = document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]')
+    expect(ls).toHaveLength(1)
+    expect(ls[0].href).toMatch(/\/icon-dark\.png$/)
+  })
   it('set: marks the page, remembers the choice and tells listeners', () => {
     const heard: string[] = []
     const off = theme.subscribe((t) => heard.push(t))

@@ -33,22 +33,34 @@ function png(from: Theme, to: Theme | null, r: number): string | null {
   try { return cv.toDataURL('image/png') } catch { return null }
 }
 
-const set = (svg: string, raster: string | null = null) => {
-  const href = raster ?? 'data:image/svg+xml,' + encodeURIComponent(svg), type = raster ? 'image/png' : 'image/svg+xml'
-  document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]').forEach((l) => { l.href = href; l.type = type })
-  // and a fresh link of our own, last in the head: some browsers only look again at the tab icon when one is added
-  document.getElementById('theme-icon')?.remove()
+/** the icon for each theme as a real file (public/): Safari only takes a tab icon from a file, and only as the page loads */
+export const iconHref = (t: Theme) => `/icon-${t}.png`
+/**
+ * Safari reads the tab icon once, as the page loads, and ignores every change after (it shows a blank for a drawn one):
+ * there the page's first icon (set by the theme boot script) is the one it keeps, and nothing is drawn.
+ */
+const safari = () => typeof navigator !== 'undefined' && /^((?!chrome|chromium|crios|edg|fxios|android).)*safari/i.test(navigator.userAgent)
+
+const LIVE_ID = 'theme-icon-live'
+const set = (svg: string | null, raster: string | null = null, file: string | null = null) => {
+  const href = file ?? raster ?? 'data:image/svg+xml,' + encodeURIComponent(svg ?? ''), type = file || raster ? 'image/png' : 'image/svg+xml'
+  // the page's own icon links (the layout's, in the head from the start) are only ever pointed somewhere new, never removed
+  document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]').forEach((l) => { if (l.id !== LIVE_ID) { l.href = href; l.type = type } })
+  document.getElementById(LIVE_ID)?.remove()
+  if (file) return
+  // a drawn frame of the ink also goes in as a fresh link, last in the head: Chrome looks again at the tab icon when one is added
   const l = document.createElement('link')
-  l.id = 'theme-icon'; l.rel = 'icon'; l.type = type; l.setAttribute('sizes', 'any'); l.href = href
+  l.id = LIVE_ID; l.rel = 'icon'; l.type = type; l.setAttribute('sizes', 'any'); l.href = href
   document.head.appendChild(l)
 }
 let timer: ReturnType<typeof setTimeout> | undefined
 /** the icon for `t`, at once */
-export function syncIcon(t: Theme) { clearTimeout(timer); set(iconSvg(t), png(t, null, 0)) }
+export function syncIcon(t: Theme) { clearTimeout(timer); set(null, null, iconHref(t)) }
 
 /** the ink floods the tab icon too: a circle of the new theme grows from its top right corner (where the switch sits) over `ms` */
 export function inkIcon(next: Theme, ms: number) {
   clearTimeout(timer)
+  if (safari()) { syncIcon(next); return }
   const from: Theme = next === 'dark' ? 'light' : 'dark', FRAMES = 10, t0 = Date.now()
   const frame = () => {
     const k = Math.min(1, (Date.now() - t0) / ms)
