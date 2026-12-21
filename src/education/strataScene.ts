@@ -15,6 +15,9 @@ import { theme, type Theme } from '@/ui/theme'
 import { themeFollower, washed } from '@/sketch/theme3d'
 
 export type Layer = { color: string; thickness: number; logos: LogoDef[] }
+
+/** how wide a crest's face is at a given height: its own proportions, a wordmark held to twice its height */
+export const crestWidth = (logo: LogoDef, ah: number) => { const [, , w, h] = logo.viewBox.split(' ').map(Number); return ah * Math.min(2, w / h) }
 export type StrataOpts = { host: HTMLElement; layers: Layer[]; reduced: boolean; onPick(i: number): void }
 export type Strata = {
   /** members slide out a little and the rest fade back; null for all */
@@ -80,12 +83,16 @@ export function createStrata(o: StrataOpts): Strata {
     const box = sketchBox(W, h - 0.06, D, { rand, material: mat }); g.add(box)
     // the lines get their own materials, so a layer can fade back without touching the others
     const lines = box.children.slice(1).map((c) => { const ls = c as LineSegments; ls.material = (ls.material as LineBasicMaterial).clone(); (ls.material as Material).transparent = true; return ls })
-    // each crest drawn on its own on the front face, side by side, as tall as the layer allows
+    // each crest drawn on its own on the front face, side by side, as tall as the layer allows. Each face is cut to
+    // its crest's own shape, so every layer's first crest starts on the same line, whatever its height or width
     const faces: Mesh[] = []
-    const ah = Math.max(0.7, h * 0.78), aw = ah * 1.15
-    l.logos.forEach((logo, k) => {
+    const ah = Math.max(0.7, h * 0.78)
+    let x = -W / 2 + 0.45
+    l.logos.forEach((logo) => {
+      const aw = crestWidth(logo, ah)
       const fm = new MeshBasicMaterial({ map: drawLogos([logo], aw, ah, 3.8, theme.get()), transparent: true, depthWrite: false }), fg = new PlaneGeometry(aw, ah)
-      const face = new Mesh(fg, fm); face.position.set(-W / 2 + 0.45 + aw / 2 + k * (aw + 0.2), h / 2, D / 2 + 0.015); g.add(face); faces.push(face)
+      const face = new Mesh(fg, fm); face.position.set(x + aw / 2, h / 2, D / 2 + 0.015); g.add(face); faces.push(face)
+      x += aw + 0.25
       disposables.push(fm, fg)
       crests.push({ fm, paint: (t: Theme) => drawLogos([logo], aw, ah, 3.8, t), maps: { [theme.get()]: fm.map! } })
     })
