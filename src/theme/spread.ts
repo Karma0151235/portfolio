@@ -1,6 +1,6 @@
 import { theme, type Theme } from '@/ui/theme'
 import { createInk } from './ink'
-import { inkIcon } from './favicon'
+import { inkIcon, syncIcon } from './favicon'
 import { setInkLive, type Box, type InkLive } from './inkLive'
 
 /** how long the ink takes to flood the page, ms */
@@ -104,5 +104,7 @@ export async function spreadTheme(next: Theme, origin: [number, number]): Promis
     for (const a of html.getAnimations?.() ?? []) if ((a.effect as KeyframeEffect | null)?.pseudoElement?.startsWith('::view-transition')) a.cancel()
     clearTimeout(watchdog)
     busy = false
+    // whatever happened on the way (a skipped transition, a page change putting the site's own icon back), end on the right one
+    syncIcon(theme.get())
   }
 }

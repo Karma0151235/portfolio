@@ -17,7 +17,11 @@ export function ThemeIcon() {
       if (!spreading() && ms.some((m) => [...m.addedNodes].some(ours) || (m.type === 'attributes' && ours(m.target)))) syncIcon(theme.get())
     })
     mo.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] })
-    return () => { off(); mo.disconnect() }
+    // back from another tab or the back-forward cache, the browser may show the icon it kept: give it ours again
+    const again = () => { if (!spreading() && document.visibilityState === 'visible') syncIcon(theme.get()) }
+    document.addEventListener('visibilitychange', again)
+    addEventListener('pageshow', again)
+    return () => { off(); mo.disconnect(); document.removeEventListener('visibilitychange', again); removeEventListener('pageshow', again) }
   }, [])
   return null
 }

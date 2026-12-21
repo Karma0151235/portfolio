@@ -103,4 +103,22 @@ describe('spreadTheme: the real new page from the first frame, under a still of 
     expect([near.dataset.theme, far.dataset.theme]).toEqual([undefined, undefined])
     document.body.innerHTML = ''
   })
+  it('the tab icon ends on the new theme even when the browser skips the transition', async () => {
+    document.head.innerHTML = '<link rel="icon" href="/icon.svg">'
+    ;(document as unknown as { startViewTransition: unknown }).startViewTransition = (update: () => void) => {
+      update(); return { ready: Promise.reject(new Error('skipped')), finished: Promise.resolve(), updateCallbackDone: Promise.resolve(), skipTransition() {} }
+    }
+    await spreadTheme('dark', [10, 10])
+    expect(spreading()).toBe(false)
+    expect(decodeURIComponent(document.querySelector<HTMLLinkElement>('#theme-icon')!.href)).toContain('#0C0E13')
+  })
+  it('a spread that never finishes cannot lock the switch', async () => {
+    ;(document as unknown as { startViewTransition: unknown }).startViewTransition = (update: () => void) => {
+      update(); return { ready: new Promise(() => {}), finished: new Promise(() => {}), updateCallbackDone: Promise.resolve(), skipTransition() {} }
+    }
+    void spreadTheme('dark', [10, 10])
+    expect(spreading()).toBe(true)
+    await vi.advanceTimersByTimeAsync(6000)
+    expect(spreading()).toBe(false)
+  })
 })
