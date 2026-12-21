@@ -36,6 +36,9 @@ export const education: Stratum[] = [
     dates: 'Aug 2023 – Aug 2026',
     thickness: 1.0,
     logo: ['sptc'],
+    ties: ['diocese', 'mellitus', 'ata'],
+    note: 'A college of the Anglican Diocese of West Malaysia, affiliated with St Mellitus College and accredited by the Asia Theological Association.',
+    site: 'https://www.sptc.my',
     points: [
       'A three-year leadership formation track',
       'Debated ethical strategy and corporate governance with corporate, civic and clerical leaders, including Dato\' Sri Idris Jala, BCG-SEA\'s Head of Alumni and an ex-Khazanah VP',
@@ -51,6 +54,7 @@ export const education: Stratum[] = [
     dates: 'Oct 2025 – Sep 2026',
     thickness: 0.45,
     logo: ['42'],
+    site: 'https://42malaysia.edu.my',
     points: ['Peer-to-peer C and systems curriculum: Libft, ft_printf, get_next_line, Born2BeRoot'],
   },
   {

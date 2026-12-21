@@ -9,6 +9,7 @@ import { usePill } from '@/ui/usePill'
 import { useReducedMotion } from '@/ui/useReducedMotion'
 import type { Strata as Scene } from './strataScene'
 import styles from './education.module.css'
+import { Ties } from './Ties'
 
 type Chip = { name: string; color?: string; ids: number[] | null; sep?: boolean; count?: number }
 const ids = (f: (e: (typeof education)[number]) => boolean) => education.flatMap((e, i) => (f(e) ? [i] : []))
@@ -91,6 +92,7 @@ export function Strata({ fallback, logos, marks }: { fallback: React.ReactNode; 
               <p className={styles.cred}>{e.credential}</p>
               <div className={`eyebrow ${styles.when}`}>{e.dates}</div>
               <ul className={styles.points}>{e.points.map((p) => <li key={p}>{p}</li>)}</ul>
+              <Ties e={e} />
               {!!marks[open]?.length && <div className={styles.marks}>{marks[open]}</div>}
               <button type="button" className={styles.close} onClick={() => show(open)}>Close <span aria-hidden="true">↑</span></button>
             </div>

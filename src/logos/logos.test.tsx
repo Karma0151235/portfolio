@@ -85,3 +85,11 @@ describe('the public-good work', () => {
     expect(LOGOS.madani.paths).toHaveLength(5)
   })
 })
+
+describe('a solid logo', () => {
+  it('draws in its first colour, with no gradient', () => {
+    const { container } = render(<Logo id="um" solid />)
+    expect(container.querySelector('linearGradient')).toBeNull()
+    expect(render(<Logo id="um" />).container.querySelector('linearGradient')).not.toBeNull()
+  })
+})

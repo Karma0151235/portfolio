@@ -416,7 +416,7 @@ test.describe('dark mode under reduced motion', () => {
   })
 })
 
-test('under the logos of where I worked, the schools, latest first, each opens Foundations', async ({ page }) => {
+test('under the logos of where I worked, the schools: the degrees, the current one first, then 42; each opens Foundations', async ({ page }) => {
   await page.goto('/')
   const titles = await page.locator('a[href="/education"][title]').evaluateAll((as) => as.map((a) => a.getAttribute('title')))
   expect(titles.map((t) => t!.split(', ').at(-1))).toEqual(['University of Malaya', 'Lancaster University & Sunway University', 'Lancaster University & Sunway University', 'St. Paul\'s Theological College', '42 Malaysia'])

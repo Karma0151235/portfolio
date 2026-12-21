@@ -22,3 +22,19 @@ describe('EducationPage', () => {
     expect(screen.getByRole('region', { name: /St. Paul/ }).textContent).toContain('Idris Jala')
   })
 })
+
+describe('ties and sites', () => {
+  it('St Paul\'s shows the church, partner and accreditor it answers to, and its own site', () => {
+    render(<EducationPage />)
+    const sp = screen.getByRole('region', { name: /St. Paul/ })
+    for (const n of ['St. Paul\'s Theological College', 'Anglican Diocese of West Malaysia', 'St Mellitus College', 'Asia Theological Association']) expect(within(sp).getByRole('img', { name: n })).toBeInTheDocument()
+    expect(sp.textContent).toContain('accredited by the Asia Theological Association')
+    expect(within(sp).getByRole('link', { name: /sptc\.my/ })).toHaveAttribute('href', 'https://www.sptc.my')
+  })
+
+  it('42 links its own site; the well-known universities link none', () => {
+    render(<EducationPage />)
+    expect(within(screen.getByRole('region', { name: /42 Malaysia/ })).getByRole('link', { name: /42malaysia\.edu\.my/ })).toHaveAttribute('href', 'https://42malaysia.edu.my')
+    expect(within(screen.getByRole('region', { name: /University of Malaya/ })).queryByRole('link')).toBeNull()
+  })
+})

@@ -126,6 +126,12 @@ export type Stratum = {
   points: string[]
   /** logos shown beside the entry; omitted until artwork exists */
   logo?: LogoId[]
+  /** the bodies it answers to (a church, a partner college, an accreditor), drawn smaller after its own marks */
+  ties?: LogoId[]
+  /** one line on those ties */
+  note?: string
+  /** its own site, for a place a reader may not know */
+  site?: string
 }
 
 export type RepoItem = {

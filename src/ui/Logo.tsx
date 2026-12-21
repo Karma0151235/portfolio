@@ -12,6 +12,8 @@ type Props = {
   /** decorative copies (e.g. a header watermark) are hidden from assistive tech */
   decorative?: boolean
   strokeWidth?: number
+  /** one colour, its first, in place of the gradient: a gradient across a small crest muddies its detail */
+  solid?: boolean
 }
 
 /**
@@ -23,11 +25,11 @@ const palette = (colors: string[]) =>
 const k = (i: number) => `var(--k${i})`
 
 /** An organisation's logo as outlines only, stroked in its brand colour (a gradient when it has several). Server-rendered: no path data ships to the client. */
-export function Logo({ id, draw = 'none', className, decorative, strokeWidth = 0.9 }: Props) {
+export function Logo({ id, draw = 'none', className, decorative, strokeWidth = 0.9, solid }: Props) {
   const logo = LOGOS[id]
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const [, , w] = logo.viewBox.split(' ').map(Number)
-  const multi = logo.colors.length > 1 && !logo.tones
+  const multi = logo.colors.length > 1 && !logo.tones && !solid
   const stroke = multi ? `url(#g${uid})` : k(0)
   const svg = (
     <svg viewBox={logo.viewBox} className={`${styles.logo} ${draw === 'scroll' ? styles.draw : ''} ${className ?? ''}`}

@@ -106,8 +106,9 @@
 .employers a:hover { background: rgb(var(--ink-rgb) / .06); }
 .employers a:active { scale: .97; }
 .employers svg { height: 26px; width: auto; max-width: 64px; }
+.employers .crest { height: 34px; }
 .flying .employers a { pointer-events: none; }
-@media (max-width: 480px) { .employers { margin-top: 20px; column-gap: 10px; row-gap: 0; } .employers svg { height: 22px; } }
+@media (max-width: 480px) { .employers { margin-top: 20px; column-gap: 10px; row-gap: 0; } .employers svg { height: 22px; } .employers .crest { height: 30px; } }
 /* the sun sits under the rooms' tags, so a tag that lands on it stays readable */
 .sunMark { z-index: 1; }
 /* small phones (375px wide): the three buttons, a little tighter, still fit on one line */
