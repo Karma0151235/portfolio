@@ -39,8 +39,8 @@
 .marks > * { height: 64px; width: auto; max-width: 120px; }
 /* the bodies a school answers to: smaller, set apart by a hairline from its own mark */
 .marks { align-items: center; flex-wrap: wrap; height: auto; row-gap: 12px; }
-.marks > .tie { height: 44px; max-width: 70px; }
-.marks > :not(.tie) + .tie { margin-left: 2px; padding-left: 18px; border-left: 1px solid var(--line); height: 44px; box-sizing: content-box; }
+.marks > .tie { height: 54px; max-width: 80px; }
+.marks > :not(.tie) + .tie { margin-left: 2px; padding-left: 18px; border-left: 1px solid var(--line); height: 54px; box-sizing: content-box; }
 .ties { margin-top: 12px; font: 14px/1.55 var(--sans); color: var(--mute); }
 .ties a { color: var(--ink); white-space: nowrap; text-decoration: underline; text-decoration-color: rgb(var(--ink-rgb) / .3); text-underline-offset: 3px; }
 .ties a:hover { text-decoration-color: currentColor; }

@@ -51,9 +51,20 @@ export function Strata({ fallback, logos, marks }: { fallback: React.ReactNode; 
         onPick: (i) => show(i),
       }) } catch { webGLFailed(); return }
       scene.current.arrive()
+      // a layer asked for by the address (a school's logo on the plan) slides out once the stack has landed
+      if (openRef.current >= 0) scene.current.open(openRef.current)
     })
     return () => { gone = true; scene.current?.dispose(); scene.current = null }
   }, [gl, reduced, logos])
+
+  // /education?open=um: that school's card is open on arrival, its layer out
+  useEffect(() => {
+    const i = education.findIndex((e) => e.id === new URLSearchParams(location.search).get('open'))
+    if (i < 0) return
+    // on the first frame, so the page is drawn before the card changes
+    const raf = requestAnimationFrame(() => { openRef.current = i; setOpen(i); scene.current?.open(i) })
+    return () => cancelAnimationFrame(raf)
+  }, [])
 
   const bar = useRef<HTMLDivElement>(null)
   const pill = usePill(bar, chip)

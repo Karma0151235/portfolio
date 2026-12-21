@@ -29,7 +29,7 @@ export function EducationPage() {
         logos={education.map((e) => (e.logo ?? []).map((id) => LOGOS[id]))}
         marks={education.map((e) => [
           ...(e.logo ?? []).map((l) => <Logo key={l} id={l} strokeWidth={0.7} />),
-          ...(e.ties ?? []).map((l) => <Logo key={l} id={l} strokeWidth={0.6} className={styles.tie} />),
+          ...(e.ties ?? []).map((l) => <Logo key={l} id={l} strokeWidth={0.35} className={styles.tie} />),
         ])}
         fallback={<>
         {education.map((e, i) => (

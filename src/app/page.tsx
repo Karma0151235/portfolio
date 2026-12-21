@@ -11,7 +11,7 @@ import styles from '@/home/home.module.css'
 // only the address: the preview (title, text, picture) is the layout's
 export const metadata: Metadata = { alternates: { canonical: '/', types: { 'text/plain': '/resume.txt' } } }
 
-/** the schools: the degrees, the current one first, then 42; each a way into Foundations. Crests are drawn larger and
+/** the schools: the degrees, the current one first, then 42; each opening its own entry in Foundations. Crests are drawn larger and
  * finer than the marks beside them, so their detail stays legible */
 const STUDIED: LogoId[] = ['um', 'lancaster', 'sunway', 'sptc', '42']
 const CRESTS = new Set<LogoId>(['um', 'lancaster', 'sunway'])
@@ -35,8 +35,8 @@ function employers() {
       <ul>
         {STUDIED.map((id) => (
           <li key={id}>
-            <Link href="/education" data-pop title={`${school(id).credential}, ${school(id).school.split(' (')[0]}`}>
-              <Logo id={id} strokeWidth={CRESTS.has(id) ? 0.6 : 0.9} solid className={CRESTS.has(id) ? styles.crest : undefined} />
+            <Link href={`/education?open=${school(id).id}`} data-pop title={`${school(id).credential}, ${school(id).school.split(' (')[0]}`}>
+              <Logo id={id} strokeWidth={CRESTS.has(id) ? 0.45 : 0.9} solid className={CRESTS.has(id) ? styles.crest : undefined} />
             </Link>
           </li>
         ))}
