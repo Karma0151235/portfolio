@@ -44,8 +44,9 @@ describe('projects room', () => {
 })
 
 describe('other content', () => {
-  it('has four education strata with formation woven into St Paul\'s', () => {
-    expect(education).toHaveLength(4)
+  it('has five education strata, school at the bottom, with formation woven into St Paul\'s', () => {
+    expect(education).toHaveLength(5)
+    expect(education[0]).toMatchObject({ id: 'igcse', points: ['8 A* and 2 A'] })
     expect(text(education.find((e) => e.id === 'stpauls'))).toContain('Idris Jala')
   })
   it('has a repository with products including the Scratch game', () => {

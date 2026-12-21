@@ -60,7 +60,7 @@ export function buildIndex(): Entry[] {
     id: `education/${e.id}`, room: 'education', href: '/education',
     cite: `Education · ${e.school.split(' (')[0].replace(' & Sunway University', '')}`, name: e.school.split(' (')[0].replace(' & Sunway University', ''),
     answer: `**${e.credential}, ${e.school}** (${e.dates}). ${e.points.join('. ')}.`,
-    strong: `${e.school} ${e.credential} education study studied degree school university`,
+    strong: `${e.school} ${e.credential} education study studied degree school university${e.kind === 'School' ? ' igcse secondary high school o-levels' : ''}`,
     text: e.points.join(' '),
   }))
   const firsts = experience.map((s) => `${short(s.org)}: ==${fig(s.outcomes[0])}== ${s.outcomes[0].caption.toLowerCase()}`)

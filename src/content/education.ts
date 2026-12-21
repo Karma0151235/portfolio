@@ -1,10 +1,21 @@
 import type { Stratum } from './types'
 
 /** each field's colour, washing its layers */
-export const FIELDS = { 'Computer Science': '#1F3FBF', Theology: '#8E3F86', Statistics: '#2E7A57' } as const
+export const FIELDS = { 'Computer Science': '#1F3FBF', Theology: '#8E3F86', Statistics: '#2E7A57', General: '#A8741A' } as const
 
 /** Ordered bottom (deepest, earliest) to top. */
 export const education: Stratum[] = [
+  {
+    id: 'igcse',
+    field: 'General',
+    kind: 'School',
+    school: 'Cambridge IGCSE',
+    credential: 'International GCSE, ten subjects',
+    dates: '2018 – 2021',
+    thickness: 0.7,
+    logo: ['cambridge'],
+    points: ['8 A* and 2 A'],
+  },
   {
     id: 'lancaster',
     field: 'Computer Science',

@@ -96,7 +96,7 @@ export function Strata({ fallback, logos, marks }: { fallback: React.ReactNode; 
             </div>
           ) : (
             <div key={`list${chip}`} className={styles.inner}>
-              <div className="eyebrow">{chip ? `${CHIPS[chip].name} · ${members.length}` : 'Four layers, earliest at the bottom'}</div>
+              <div className="eyebrow">{chip ? `${CHIPS[chip].name} · ${members.length}` : `${['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][education.length] ?? education.length} layers, earliest at the bottom`}</div>
               <ol className={styles.list}>
                 {members.slice().reverse().map((i) => (
                   <li key={education[i].id}>

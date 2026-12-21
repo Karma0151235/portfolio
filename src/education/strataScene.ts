@@ -56,9 +56,11 @@ export function createStrata(o: StrataOpts): Strata {
   const disposables: { dispose(): void }[] = [renderer, groundGeo, groundMat]
 
   const total = layers.reduce((a, l) => a + l.thickness * SCALE, 0)
+  // the stack the frustum was set for: a taller one draws back to keep its foot in view
+  const FITS = 3.45 * SCALE
   const cam = new OrthographicCamera(-1, 1, 1, -1, -200, 400)
   const resize = () => {
-    const w = host.clientWidth, h = host.clientHeight, a = w / Math.max(1, h), f = FRUSTUM * Math.max(1, 1.1 / a)
+    const w = host.clientWidth, h = host.clientHeight, a = w / Math.max(1, h), f = FRUSTUM * Math.max(1, 1.1 / a) * Math.max(1, total / FITS)
     renderer.setSize(w, h, false)
     cam.left = (-f * a) / 2; cam.right = (f * a) / 2; cam.top = f / 2; cam.bottom = -f / 2; cam.updateProjectionMatrix()
   }

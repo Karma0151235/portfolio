@@ -19,7 +19,7 @@ export function EducationPage() {
   return (
     <>
       <header className={s.head}>
-        <div className="eyebrow">Education · 2022 – 2028</div>
+        <div className="eyebrow">Education · 2018 – 2028</div>
         <h1 className={s.title}>Foundations</h1>
         <p className={s.org}>Computer science, theology and statistics</p>
       </header>
