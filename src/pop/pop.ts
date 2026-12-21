@@ -77,8 +77,10 @@ function run(cls: string, ms: number, go: () => void, motion: { pseudo: string; 
     arrived.push(() => { onLand?.(); res() }); go()
     setTimeout(res, 3000) // never hold the old page longer than this
   }))
-  if (motion) vt.ready.then(() => { html.animate(motion.frames, { duration: ms, easing: 'linear', fill: 'both', pseudoElement: motion.pseudo }) }).catch(() => {})
-  void vt.finished.finally(() => html.classList.remove(cls))
+  let a: Animation | undefined
+  if (motion) vt.ready.then(() => { a = html.animate(motion.frames, { duration: ms, easing: 'linear', fill: 'both', pseudoElement: motion.pseudo }) }).catch(() => {})
+  // its frames are held with fill: let them go with the transition, or the next one (the dark-mode ink) inherits them
+  void vt.finished.finally(() => { html.classList.remove(cls); a?.cancel() })
 }
 
 /**

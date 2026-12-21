@@ -38,6 +38,12 @@ export async function spreadTheme(next: Theme, origin: [number, number]): Promis
   const html = document.documentElement
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || typeof document.startViewTransition !== 'function') { theme.set(next); return }
   busy = true
+  // a page transition still on its way out (or its leftover frames, held with fill) would hide or clip the ink's still:
+  // clear it first, so the ink plays the same however the visitor got here
+  html.classList.remove('pop', 'pop-back')
+  for (const a of html.getAnimations?.() ?? []) if ((a.effect as KeyframeEffect | null)?.pseudoElement?.startsWith('::view-transition')) a.cancel()
+  // never let a stalled spread (a hidden tab, a skipped transition) lock the switch
+  const watchdog = setTimeout(() => { busy = false }, SPREAD_MS * 3)
   const prev = theme.get()
   // the live parts on screen, each lifted out of the still under a name of its own; the labels keep the old theme
   const live = [...document.querySelectorAll<HTMLElement>(LIVE)].filter(onScreen)
@@ -95,6 +101,8 @@ export async function spreadTheme(next: Theme, origin: [number, number]): Promis
     for (const el of live) { el.style.removeProperty('view-transition-name'); el.style.removeProperty('view-transition-class') }
     for (const l of labels) delete l.dataset.theme
     html.classList.remove('inking')
+    for (const a of html.getAnimations?.() ?? []) if ((a.effect as KeyframeEffect | null)?.pseudoElement?.startsWith('::view-transition')) a.cancel()
+    clearTimeout(watchdog)
     busy = false
   }
 }
