@@ -27,13 +27,14 @@ export type ShotDef = {
 const MID = { x: 640, y: 360 }
 
 export const SHOTS: ShotDef[] = [
-  // the promise, in one sentence, over three drawings of it being kept
-  { id: 'problem', beats: 8, figure: { path: '/experience/ambank', step: 1, from: 0.3, over: 170 },
-    copy: { eyebrow: 'Stephen Tee · Kuala Lumpur', title: 'I turn a business problem', note: 'AmBank Group: 90+ artefacts for every project' } },
+  // the promise, in one sentence, kept by one project: the problem, the product and the number are all FinIntel's.
+  // (never mix stories here: three shots under one sentence read as cause and effect)
+  { id: 'problem', beats: 8, figure: { path: '/projects/finintel', step: 0, from: 0.3, over: 170 },
+    copy: { eyebrow: 'Stephen Tee · Kuala Lumpur', title: 'I turn a business problem', note: 'Before FinIntel, analysts spent days gathering' } },
   { id: 'product', beats: 8, figure: { path: '/projects/finintel', step: 1, from: 0.2, over: 170 },
     copy: { title: 'into a working product,', note: 'FinIntel: AI agents that share out the analysis' } },
-  { id: 'measure', beats: 8, figure: { path: '/experience/ambank', step: 2, from: 0.3, over: 150 },
-    copy: { title: 'and measure what it changed.', stat: { value: 60, prefix: '~', suffix: '%', caption: 'faster phase-gate compliance (est.)' } } },
+  { id: 'measure', beats: 8, figure: { path: '/projects/finintel', step: 2, from: 0.3, over: 150 },
+    copy: { title: 'and measure what it changed.', stat: { value: 60, suffix: '%', caption: 'of manual analysis automated by FinIntel' } } },
 
   // the site: a building you can turn, and walk into
   // (one take, so the model never jumps: it is turned, then the camera goes down into Experience)
@@ -41,9 +42,12 @@ export const SHOTS: ShotDef[] = [
     { f: 0, x: 850, y: 330, z: 1.55 }, { f: 90, x: 820, y: 335, z: 1.4 }, { f: 190, ...MID, z: 1 }, { f: 372, ...MID, z: 1 },
     { f: 450, ...MID, z: 1 }, { f: 560, x: 620, y: 415, z: 1.32 }, { f: 600, x: 620, y: 415, z: 1.34 },
   ] },
-  { id: 'junzo', beats: 6, figure: { path: '/experience/junzo', step: 2, from: 0.3, over: 110 },
+  // the three roles, each with its own result, in the order they happened
+  { id: 'junzo', beats: 4, figure: { path: '/experience/junzo', step: 2, from: 0.35, over: 85 },
     copy: { eyebrow: 'Junzo · Digital Transformation', stat: { value: 95, suffix: '%', caption: 'platform adoption' } } },
-  { id: 'axium', beats: 6, figure: { path: '/experience/axium', step: 2, from: 0.3, over: 120 },
+  { id: 'ambank', beats: 4, figure: { path: '/experience/ambank', step: 2, from: 0.35, over: 85 },
+    copy: { eyebrow: 'AmBank Group · Strategic Transformation', stat: { value: 60, prefix: '~', suffix: '%', caption: 'faster phase-gate compliance (est.)' } } },
+  { id: 'axium', beats: 4, figure: { path: '/experience/axium', step: 2, from: 0.35, over: 85 },
     copy: { eyebrow: 'Axium · AI Forward Deployed Engineer', stat: { value: 10, prefix: 'USD ', suffix: 'M+', caption: 'enterprise pipeline supported' } } },
 
   // ask it something

@@ -22,7 +22,7 @@ export function soundtrack(filmed: Filmed): Cue[] {
     if (s.figure) {
       put('paper', t, 0.4)
       // a soft low note under each cut: C and G by turns, fuller once the music opens up
-      put(i % 2 ? 'low-g' : 'low-c', t, s.beats === 4 ? 0.4 : 0.34)
+      put(i % 2 ? 'low-g' : 'low-c', t, t >= at('aegis') ? 0.4 : 0.34)
       if (typeof s.copy?.stat?.value === 'number') put('count', t + (s.copy.title ? 14 : 4), 0.65)
     }
     let key = 0

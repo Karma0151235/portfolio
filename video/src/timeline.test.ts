@@ -14,6 +14,11 @@ describe('the edit', () => {
   it('opens the run of projects where the music opens up, at 38 seconds', () => {
     expect(starts[SHOTS.findIndex((s) => s.id === 'aegis')] / FPS).toBe(38)
   })
+  it('keeps the opening sentence to one story, so no result is lent to another', () => {
+    const opening = SHOTS.slice(0, 3)
+    expect(new Set(opening.map((s) => s.figure?.path)).size).toBe(1)
+    expect(opening.map((s) => s.figure?.step)).toEqual([0, 1, 2])
+  })
   it('has each shot named once, with its camera moves in order and inside the shot', () => {
     expect(new Set(SHOTS.map((s) => s.id)).size).toBe(SHOTS.length)
     for (const s of SHOTS) (s.camera ?? []).forEach((k, i, all) => {

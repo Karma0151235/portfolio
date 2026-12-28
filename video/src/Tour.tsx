@@ -89,7 +89,7 @@ function Words({ copy, f }: { copy: Copy; f: number }) {
   return (
     <div style={{ position: 'absolute', left: 112, top: 0, bottom: 0, width: 760, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 30 }}>
       {eyebrow && <div style={{ font: `500 27px/1.35 ${SANS}`, color: DAY.ink, opacity: between(f, 2, 18) }}>{eyebrow}</div>}
-      {title && <div style={{ font: `500 ${stat && eyebrow ? 92 : 104}px/1.04 ${SERIF}`, letterSpacing: '-0.025em', color: DAY.text, maxWidth: stat && eyebrow ? 600 : undefined }}><Rise text={title} f={f} at={at} /></div>}
+      {title && <div style={{ font: `500 ${stat && eyebrow ? 92 : 104}px/1.04 ${SERIF}`, letterSpacing: '-0.025em', color: DAY.text, maxWidth: stat ? (eyebrow ? 600 : 640) : undefined }}><Rise text={title} f={f} at={at} /></div>}
       {stat && <Number stat={stat} f={f - (title ? 14 : 4)} big={!title} />}
       {note && <div style={{ font: `400 34px/1.4 ${SANS}`, color: DAY.text, maxWidth: 560, opacity: 0.78 * between(f, 44, 66) }}>{note}</div>}
     </div>
