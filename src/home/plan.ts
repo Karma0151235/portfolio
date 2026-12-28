@@ -24,9 +24,9 @@ export const ROOMS: Room[] = [
   { id: 'songschool', label: 'Song School', index: '06', href: '/song-school', rect: [24, 4, 16, 12], h: 8, tone: 1, aside: true },
   // beside the Song School: where the masons drew the building's plans at full size, and where this site's are laid out
   { id: 'tracingfloor', label: 'Tracing Floor', index: '07', href: '/tracing-floor', rect: [10, 6, 14, 10], h: 7, tone: 1, aside: true },
-  // out in front, past the west door and clear of the nave's corner: where the stone came in and the crane
-  // stands. The powerlifting
-  { id: 'liftingyard', label: 'Lifting Yard', index: '08', href: '/lifting-yard', rect: [-10, 63, 16, 13], h: 4, tag: [-1.4, 71.8, 11.4], tone: 1, aside: true },
+  // on its own to the south, across from the transept's end and in line with its west wall, where the masons would have
+  // worked: the stone, the crane, and the powerlifting
+  { id: 'liftingyard', label: 'Lifting Yard', index: '08', href: '/lifting-yard', rect: [50, 78, 18, 13], h: 4, tag: [61, 84.5, 14.6], tone: 1, aside: true },
   { id: 'repository', label: 'Repository', index: '∗', href: '/repository', oct: [33, 71, 5.2], h: 7, hidden: true, tone: 0 },
 ]
 

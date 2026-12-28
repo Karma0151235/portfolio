@@ -144,7 +144,7 @@ describe('a visitor picked up and put down', () => {
     while (w.state !== 'paused') w.update(0.05) // in the Treasury
     const rag = w.grab()
     const j = rag.joints()
-    for (let i = 0; i < 60; i++) { rag.pin('head', [j.head[0] + 14 * Math.min(1, i / 40), j.head[1] + 1]); w.update(1 / 60, [0, 1]) } // carried south, out of the building
+    for (let i = 0; i < 60; i++) { rag.pin('head', [j.head[0] + 9 * Math.min(1, i / 40), j.head[1] + 1]); w.update(1 / 60, [0, 1]) } // carried south, onto the open ground short of the Lifting Yard
     w.release()
     const seen: string[] = []
     for (let s = 0; s < 40; s += 1 / 30) { w.update(1 / 30, [0, 1]); if (seen[seen.length - 1] !== w.state) seen.push(w.state); if (seen.includes('outside') && (w.state as string) === 'walking') break }

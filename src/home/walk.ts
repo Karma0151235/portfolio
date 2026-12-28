@@ -11,15 +11,15 @@ export const NODES = {
   x: [56, 38], e1: [70, 38], e2: [82, 38],
   pn: [56, 22], pn2: [56, 10], ps: [56, 61], ps2: [56, 67], tr: [68, 61],
   an1: [18.5, 19], tf: [18.5, 11], an2: [33.5, 19], ss: [33.5, 10],
-  // straight across the forecourt from the way in
-  ly: [-7, 67],
+  // out through the end of the south transept and straight across to the yard
+  ly: [56, 82],
 } satisfies Record<string, [number, number]>
 
 export const EDGES: [NodeId, NodeId][] = [
   ['out', 'contact'], ['contact', 'n0'], ['n0', 'n1'], ['n1', 'exp'], ['exp', 'n2'], ['n2', 'n3'], ['n3', 'x'],
   ['x', 'e1'], ['e1', 'e2'], ['x', 'pn'], ['pn', 'pn2'], ['x', 'ps'], ['ps', 'ps2'], ['ps', 'tr'],
   ['n1', 'an1'], ['an1', 'tf'], ['n2', 'an2'], ['an2', 'ss'],
-  ['out', 'ly'],
+  ['ps2', 'ly'],
 ]
 
 /** where a visit to each room pauses; the Repository stays hidden, so nobody is ever seen walking to it */

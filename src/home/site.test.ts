@@ -19,7 +19,7 @@ describe('the sun study ring', () => {
   })
 
   it('stays close round the building and the yard, so the sun arc still fits the frame', () => {
-    expect(r).toBeLessThanOrEqual(66)
+    expect(r).toBeLessThanOrEqual(63)
   })
 })
 

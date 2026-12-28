@@ -1,11 +1,11 @@
 import { BoxGeometry, BufferGeometry, EdgesGeometry, Group, type LineBasicMaterial, LineSegments, Mesh, type MeshLambertMaterial, Vector3 } from 'three'
 
 /**
- * The treadwheel crane in the Lifting Yard: a wheel big enough to walk in, a leaning jib, and a stone on the rope,
- * in the model's card and ink. It only stands there; the yard under it is what opens.
+ * The masons' end of the Lifting Yard: a treadwheel crane with a stone on its rope, and a few cut blocks waiting on the
+ * ground, in the model's card and ink. The crane stands well over the walls, so the yard reads from across the plan.
  */
-/** plan units: the back of the yard, clear of the door in its north wall */
-export const CRANE_AT: [number, number] = [1.4, 71.8]
+/** plan units: the east end of the yard, clear of the door in its north wall */
+export const CRANE_AT: [number, number] = [64, 84.5]
 
 export function crane(card: MeshLambertMaterial, ink: (opacity: number) => LineBasicMaterial) {
   const g = new Group()
@@ -16,17 +16,20 @@ export function crane(card: MeshLambertMaterial, ink: (opacity: number) => LineB
     const m = new Mesh(geo, card); m.castShadow = true
     g.add(m, new LineSegments(new EdgesGeometry(geo, 30), line))
   }
-  const R = 2.6, HUB = 3.1
-  // the wheel in single lines, two rims and the spokes of the near one: any solider and it blots at the plan's size
+  const R = 2.5, HUB = 2.9
+  // the wheel in single lines, two rims and a cross of spokes: any more and it blots at the plan's size
   const on = (a: number, z: number) => new Vector3(Math.cos(a) * R, HUB + Math.sin(a) * R, z), wheel: Vector3[] = [], N = 36
-  for (const z of [-0.7, 0.7]) for (let i = 0; i < N; i++) wheel.push(on((i / N) * Math.PI * 2, z), on(((i + 1) / N) * Math.PI * 2, z))
-  for (let i = 0; i < 3; i++) wheel.push(on((i * Math.PI) / 3, 0.7), on((i * Math.PI) / 3 + Math.PI, 0.7))
+  for (const z of [-0.8, 0.8]) for (let i = 0; i < N; i++) wheel.push(on((i / N) * Math.PI * 2, z), on(((i + 1) / N) * Math.PI * 2, z))
+  for (const a of [Math.PI / 4, (Math.PI * 3) / 4]) wheel.push(on(a, 0.8), on(a + Math.PI, 0.8))
   g.add(new LineSegments(new BufferGeometry().setFromPoints(wheel), line))
-  for (const z of [-1.2, 1.2]) { const post = new BoxGeometry(0.35, HUB + 0.4, 0.35); post.translate(0, (HUB + 0.4) / 2, z); add(post) }
-  // the jib leans out over the yard, and the rope hangs from its end
-  const [jx, jy] = [-4, 10], len = Math.hypot(jx, jy - HUB)
-  const jib = new BoxGeometry(0.35, len, 0.35); jib.rotateZ(Math.atan2(-jx, jy - HUB)); jib.translate(jx / 2, (HUB + jy) / 2, 0); add(jib)
-  const rope = new BoxGeometry(0.06, 4.4, 0.06); rope.translate(jx, jy - 2.2, 0); add(rope)
-  const stone = new BoxGeometry(1.7, 1.1, 1.3); stone.translate(jx, jy - 4.9, 0); add(stone)
+  // a mast through the wheel, and a jib from its head out over the yard
+  const TOP = 11.5, OUT = -5, RISE = 1.6
+  const mast = new BoxGeometry(0.6, TOP, 0.6); mast.translate(0, TOP / 2, 0); add(mast)
+  const jib = new BoxGeometry(Math.hypot(OUT, RISE) + 0.6, 0.5, 0.5); jib.rotateZ(Math.atan2(-RISE, -OUT)); jib.translate(OUT / 2, TOP + RISE / 2 - 0.4, 0); add(jib)
+  const rope = new BoxGeometry(0.06, 6.4, 0.06); rope.translate(OUT, TOP + RISE - 3.8, 0); add(rope)
+  const block = (x: number, y: number, z: number, w = 2, d = 1.4) => { const b = new BoxGeometry(w, 1.2, d); b.translate(x, y + 0.6, z); add(b) }
+  block(OUT, TOP + RISE - 8.2, 0)
+  // cut and waiting: two on the ground, one across them
+  block(-9.2, 0, 2.7); block(-6.9, 0, 2.7); block(-8.1, 1.2, 2.7)
   return g
 }

@@ -127,7 +127,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     // the sun belongs to the building's site, so it turns with the model: its shadows fall where they really would
     pivot.add(sun, sun.target)
     const narrow = () => el.clientWidth < 760
-    const modelX = () => (narrow() ? 0 : 32)
+    const modelX = () => (narrow() ? 0 : 28)
     pivot.position.x = modelX()
 
     const cardMat = new MeshLambertMaterial({ color: 0xfdfdfe })
