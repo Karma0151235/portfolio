@@ -98,13 +98,16 @@ export function Figure({ spec, seed, n, track, clip, className }: Props) {
           if (dot) dot.style.opacity = '0'
         })
       }
+      let laid: ReturnType<typeof layout> | null = null
       remove = stage.add({
         el: host, track: track?.current, clip: clip?.current, scene, cam, root, frustum: spec.frustum ?? 15, lookY: built.lookY ?? 1.6, reduced,
         update: built.update,
         extent,
-        insets: (w, h) => layout(w, h).insets,
+        // the stage asks for the insets, then places the labels, in the same frame: one layout serves both
+        insets: (w, h) => (laid = layout(w, h)).insets,
         place(w, h, p) {
-          const { at } = layout(w, h)
+          const { at } = laid ?? layout(w, h)
+          laid = null
           placeTags(w, h, p)
           spec.labels.forEach((l, i) => {
             if (l.tag) return

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { FIELDS, education } from '@/content/education'
 import type { LogoDef } from '@/logos'
+import { LogoMark } from '@/ui/LogoMark'
 import tt from '@/rooms/turntable.module.css'
 import { subscribeWebGL, webGLFailed, webGLServerSnapshot, webGLSnapshot } from '@/sketch/hasWebGL'
 import { sound } from '@/ui/sound'
@@ -9,6 +10,7 @@ import { usePill } from '@/ui/usePill'
 import { useReducedMotion } from '@/ui/useReducedMotion'
 import type { Strata as Scene } from './strataScene'
 import styles from './education.module.css'
+import { Sections } from './Sections'
 import { Ties } from './Ties'
 
 type Chip = { name: string; color?: string; ids: number[] | null; sep?: boolean; count?: number }
@@ -23,9 +25,10 @@ const CHIPS: Chip[] = [
  * Education as layers, one per school, as thick as the time spent there, earliest at the bottom. A chip pushes its
  * layers out a little (Degree: all three degrees; Computer Science: the degree and 42); a layer, or its name in the
  * card, slides it out like a drawer and opens it in the card. Without WebGL, the plain sections stand in.
- * The crests arrive from the server (path data for the canvas, drawn marks for the card), so no logo library ships here.
+ * The crests' outlines arrive from the server once, and are drawn from that one copy on the layers, in the card and in
+ * the sections: sent as finished drawings for each, they made this the heaviest page on the site.
  */
-export function Strata({ fallback, logos, marks }: { fallback: React.ReactNode; logos: LogoDef[][]; marks: React.ReactNode[][] }) {
+export function Strata({ logos, ties }: { logos: LogoDef[][]; ties: LogoDef[][] }) {
   const gl = useSyncExternalStore(subscribeWebGL, webGLSnapshot, webGLServerSnapshot)
   const reduced = useReducedMotion()
   const host = useRef<HTMLDivElement>(null)
@@ -75,7 +78,7 @@ export function Strata({ fallback, logos, marks }: { fallback: React.ReactNode; 
     setChip(n); openRef.current = -1; setOpen(-1); scene.current?.open(-1); scene.current?.select(CHIPS[n].ids)
   }
 
-  if (gl === false) return <>{fallback}</>
+  if (gl === false) return <Sections logos={logos} ties={ties} />
 
   const members = CHIPS[chip].ids ?? education.map((_, i) => i)
   const e = open >= 0 ? education[open] : null
@@ -104,7 +107,12 @@ export function Strata({ fallback, logos, marks }: { fallback: React.ReactNode; 
               <div className={`eyebrow ${styles.when}`}>{e.dates}</div>
               <ul className={styles.points}>{e.points.map((p) => <li key={p}>{p}</li>)}</ul>
               <Ties e={e} />
-              {!!marks[open]?.length && <div className={styles.marks}>{marks[open]}</div>}
+              {!!(logos[open].length + ties[open].length) && (
+                <div className={styles.marks}>
+                  {logos[open].map((l) => <LogoMark key={l.name} logo={l} strokeWidth={0.7} />)}
+                  {ties[open].map((l) => <LogoMark key={l.name} logo={l} strokeWidth={0.35} className={styles.tie} />)}
+                </div>
+              )}
               <button type="button" className={styles.close} onClick={() => show(open)}>Close <span aria-hidden="true">↑</span></button>
             </div>
           ) : (

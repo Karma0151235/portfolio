@@ -254,11 +254,14 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     // lift: how far the phone layout's fit (below) applies; 1 resting on the plan, 0 framed over a room
     const view = { elev: Math.PI / 2 - 0.001, az: 0, rot: 0, zoom: 1, tx: 0, tz: 0, lift: 1 }
     let rotVel = IDLE, elevT = REST.elev
+    // the sizes each frame needs, kept as they change: read from the page mid-frame, after the labels have been moved, each
+    // would make the browser lay the page out again
+    const size = { w: el.clientWidth, h: el.clientHeight }, tagSize = ROOMS.map(() => ({ w: 0, h: 0 }))
     const placeCam = () => {
       const R = 300, e = view.elev
       cam.position.set(view.tx + Math.sin(view.az) * Math.cos(e) * R, Math.sin(e) * R, view.tz + Math.cos(view.az) * Math.cos(e) * R)
       cam.lookAt(view.tx, 0, view.tz); cam.zoom = view.zoom
-      const w = el.clientWidth, h = el.clientHeight, l = view.lift
+      const { w, h } = size, l = view.lift
       const k = 1 + (clear.k - 1) * l, cy = h / 2 + (clear.cy - h / 2) * l
       // shrink by k about the screen's middle, then move the middle down to cy (in pixels, whatever the zoom)
       if (Math.abs(k - 1) < 1e-3 && Math.abs(cy - h / 2) < 0.5) cam.clearViewOffset()
@@ -292,12 +295,17 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     const fit = () => Math.max(1, ACROSS / (FR * (el.clientWidth / el.clientHeight)))
     const resize = () => {
       const w = el.clientWidth, h = el.clientHeight, a = w / h, f = FR * fit()
+      size.w = w; size.h = h
       renderer.setSize(w, h)
       measureClear()
       cam.left = (-f * a) / 2; cam.right = (f * a) / 2; cam.top = f / 2; cam.bottom = -f / 2; cam.updateProjectionMatrix()
       if (mode === 'model' || mode === 'intro') pivot.position.x = modelX()
     }
     const ro = new ResizeObserver(() => { resize(); placeCam() })
+    // a tag's size changes only with its font
+    const measureTags = () => labels.current.forEach((l, i) => { if (l) tagSize[i] = { w: l.offsetWidth, h: l.offsetHeight } })
+    const tagRo = new ResizeObserver(measureTags)
+    measureTags(); labels.current.forEach((l) => { if (l) tagRo.observe(l) })
     // the copy can change height after the model starts (fonts arriving, a returning visitor's name)
     const copyEl = document.querySelector('[data-clear=top]')
 
@@ -433,6 +441,8 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     }
     // a figure in front of a room is what the pointer is on: it wins over the room
     const pick = () => {
+      // the pointer is off the model: nothing is under it, so there is nothing to search for
+      if (ndc.x < -1) { bellHover = false; figHover = hover = null; return }
       ray.setFromCamera(ndc, cam)
       const hit = ray.intersectObjects([...cote.hits, ...figs.filter((f) => f.g.visible).map((f) => f.hit), ...pickables], false)[0]?.object
       bellHover = !!hit?.userData.bell
@@ -530,12 +540,12 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
         L.g.scale.y = Math.max(0.001, L.sp.x * (1 + L.hov.x * 0.18))
         const lbl = labels.current[i]; if (!lbl) return
         const c = roomCenter(L.r); tmp.set(c.x, L.r.h * L.g.scale.y + 3, -c.y); pivot.localToWorld(tmp); tmp.project(cam)
-        tags.push({ lbl, x: ((tmp.x + 1) / 2) * el.clientWidth, y: ((1 - tmp.y) / 2) * el.clientHeight, w: lbl.offsetWidth, h: lbl.offsetHeight })
+        tags.push({ lbl, x: ((tmp.x + 1) / 2) * size.w, y: ((1 - tmp.y) / 2) * size.h, w: tagSize[i].w, h: tagSize[i].h })
         lbl.style.opacity = String(mode === 'intro' ? 0 : L.r.hidden ? Math.max(0, Math.min(1, L.hov.x)) : 1)
       })
       tags.sort((a, b) => b.y - a.y)
       // phones: a tag nudged up into the copy above goes sideways instead, kept on screen
-      const ceil = view.lift > 0.5 ? clear.top : -Infinity, W = el.clientWidth
+      const ceil = view.lift > 0.5 ? clear.top : -Infinity, W = size.w
       for (let i = 0; i < tags.length; i++) for (let j = 0; j < i; j++) {
         const a = tags[j], b = tags[i] // b is the higher on screen (smaller y)
         if (Math.abs(a.x - b.x) >= (a.w + b.w) / 2 + 4 || a.y - b.y >= b.h + 3) continue
@@ -562,7 +572,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
         if (!node) return
         if (!v || o <= 0) { node.style.opacity = '0'; return }
         tmp.copy(v); study.localToWorld(tmp); tmp.project(cam) // the study's own frame
-        node.style.transform = `translate(${((tmp.x + 1) / 2) * el.clientWidth}px, ${((1 - tmp.y) / 2) * el.clientHeight}px) translate(-50%, -50%)`
+        node.style.transform = `translate(${((tmp.x + 1) / 2) * size.w}px, ${((1 - tmp.y) / 2) * size.h}px) translate(-50%, -50%)`
         node.style.opacity = String(o)
       }
       hourPos.forEach((v, h) => put(hourEls.current[h], s ? v : null, shown * (s && Math.abs(h - hourNow(s)) < 0.6 ? 0.2 : 0.55)))
@@ -592,7 +602,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
         if (show) {
           const [px, py] = show.w.position
           tmp.set(px - 50, FIGURE_H + 0.15, py - 38); pivot.localToWorld(tmp); tmp.project(cam)
-          labelEl.current.style.transform = `translate(${((tmp.x + 1) / 2) * el.clientWidth}px, ${((1 - tmp.y) / 2) * el.clientHeight}px) translate(-50%, calc(-100% - 14px))`
+          labelEl.current.style.transform = `translate(${((tmp.x + 1) / 2) * size.w}px, ${((1 - tmp.y) / 2) * size.h}px) translate(-50%, calc(-100% - 14px))`
         }
         labelEl.current.style.opacity = show ? '1' : '0'
       }
@@ -604,7 +614,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
 
     return () => {
       running = false
-      cancelAnimationFrame(raf); cancelAnimationFrame(tweenRaf); timers.forEach(clearTimeout); ro.disconnect()
+      cancelAnimationFrame(raf); cancelAnimationFrame(tweenRaf); timers.forEach(clearTimeout); ro.disconnect(); tagRo.disconnect()
       el.removeEventListener('pointerdown', onDown); el.removeEventListener('pointermove', onMove)
       el.removeEventListener('pointerup', onUp); el.removeEventListener('pointercancel', onUp); el.removeEventListener('pointerleave', onLeave)
       scene.traverse((o) => { (o as Mesh).geometry?.dispose?.() })
