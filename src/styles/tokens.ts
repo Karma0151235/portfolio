@@ -1,12 +1,12 @@
 export const tokens = {
   color: {
-    paper: '#FAFAF7',
-    paperHome: '#F7F8FA',
+    paper: '#F5F4EF',
+    paperHome: '#F3F4F7',
     ink: '#1F3FBF',
-    text: '#0E1A33',
+    text: '#1B2740',
     mute: '#4A5570',
     red: '#B4361C',
-    floor: '#EDF0F8',
+    floor: '#E8ECF5',
   },
   ease: {
     ui: 'cubic-bezier(.23, 1, .32, 1)',

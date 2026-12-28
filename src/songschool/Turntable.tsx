@@ -54,7 +54,7 @@ export default function Turntable({ reduced, labels, onFail }: { reduced: boolea
     const ground = new Mesh(new PlaneGeometry(200, 200), new ShadowMaterial({ opacity: 0.08 }))
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground)
 
-    const card = new MeshLambertMaterial({ color: 0xfdfdfe })
+    const card = new MeshLambertMaterial({ color: 0xf8f7f3 })
     const line = (o: number) => new LineBasicMaterial({ color: INK, transparent: true, opacity: o })
     const solid = (g: BufferGeometry, m: Material = card, edgeOpacity = 0.7) => {
       const grp = new Group(), mesh = new Mesh(g, m); mesh.castShadow = mesh.receiveShadow = true
@@ -105,7 +105,7 @@ export default function Turntable({ reduced, labels, onFail }: { reduced: boolea
       const label = new Mesh(new CircleGeometry(4, 48), labelMat)
       label.rotation.x = -Math.PI / 2; label.position.y = 0.19; g.add(label)
       // a mark on the label, so the turn is visible
-      const mark = new Mesh(new PlaneGeometry(0.5, 3), new MeshLambertMaterial({ color: 0xfdfdfe }))
+      const mark = new Mesh(new PlaneGeometry(0.5, 3), new MeshLambertMaterial({ color: 0xf8f7f3 }))
       mark.rotation.x = -Math.PI / 2; mark.position.set(0, 0.2, 2.2); g.add(mark)
       recolor(g, theme.get()) // a record put on later is made in the page's theme
       return g

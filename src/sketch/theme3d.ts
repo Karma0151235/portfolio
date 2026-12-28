@@ -10,7 +10,7 @@ import { theme, type Theme } from '@/ui/theme'
 export function palette3d(t: Theme) {
   const dark = t === 'dark'
   return {
-    card: dark ? 0x1e2230 : 0xfcfbf7,
+    card: dark ? 0x262b3a : 0xf8f7f2,
     ink: dark ? 0x8ea6ff : INK,
     red: dark ? 0xff8566 : RED,
     /** the opacity of a shadow drawn at 0.08 in light; others scale with it */

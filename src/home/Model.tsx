@@ -65,7 +65,7 @@ type Props = {
 
 /** the light for a sky: the sun's direction in the plan's frame (east +x, north -z), colours and levels */
 const C = {
-  card: new Color(0xfdfdfe), cardNight: new Color(0xf1f3fa),
+  card: new Color(0xf8f7f3), cardNight: new Color(0xf1f3fa),
   sun: new Color(0xffffff), gold: new Color(0xffbd7a),
   sky: new Color(0xffffff), skyNight: new Color(0xe6ebfb), ground: new Color(0xdfe4f2), groundNight: new Color(0xd9dff2),
 }
@@ -130,7 +130,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     const modelX = () => (narrow() ? 0 : 28)
     pivot.position.x = modelX()
 
-    const cardMat = new MeshLambertMaterial({ color: 0xfdfdfe })
+    const cardMat = new MeshLambertMaterial({ color: 0xf8f7f3 })
     const lineMat = (o: number) => { return new LineBasicMaterial({ color: INK, transparent: true, opacity: o }) }
     // the light now, eased towards the sky's (snapped on the first frame)
     const light = { day: 1, warm: 0, dir: DEFAULT_DIR.clone(), ready: false }
@@ -160,7 +160,8 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       if (t === 'dark') {
         // dark: graphite card under dimmed lights; the sky still moves the sun and its shadows, but not the colours
         const p = palette3d('dark')
-        sun.intensity *= p.light; hemi.intensity *= p.light
+        // brighter than the rooms' drawings: here the walls are big, and any darker they fall below the paper to near-black
+        sun.intensity *= 0.62; hemi.intensity *= 0.62
         hemi.color.copy(C.sky); hemi.groundColor.set(p.hemiGround); sun.color.copy(C.sun)
         cardMat.color.set(p.card)
         shade.opacity = shadeIn(0.07, 'dark') * Math.max(0.35, d)

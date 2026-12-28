@@ -1,7 +1,7 @@
 import { MATRIX } from '@/theme/lensMatrix'
 
 /** the Ink theme's paper, which every logo has to read against in dark */
-export const INK_PAPER = '#0C0E13'
+export const INK_PAPER = '#14171F'
 
 const rgb = (hex: string) => {
   const h = hex.replace('#', ''), f = h.length === 3 ? h.split('').map((c) => c + c).join('') : h
@@ -30,7 +30,7 @@ export function darkStroke(color: string, bg = INK_PAPER, min = 4): string {
     const m = hex(c.map((v) => v + (255 - v) * t))
     if (contrast(m, bg) >= min) return m
   }
-  return '#ffffff'
+  return '#F5F4EF'
 }
 
 /** the light card a 3D logo sits on (white washed with its colour, under the lights) */
@@ -38,7 +38,7 @@ export const LIGHT_FACE = '#E8EBF0'
 /** a pale brand colour for the light card: mixed towards the ink-black text in small steps until it reads at `min` */
 export function lightStroke(color: string, bg = LIGHT_FACE, min = 4.5): string {
   if (contrast(color, bg) >= min) return color
-  const c = rgb(color), to = [14, 26, 51]
+  const c = rgb(color), to = [27, 39, 64]
   for (let t = 0.02; t <= 1; t += 0.02) {
     const m = hex(c.map((v, i) => v + (to[i] - v) * t))
     if (contrast(m, bg) >= min) return m

@@ -2,8 +2,8 @@ import type { Theme } from '@/ui/theme'
 
 /** the tab icon's colours in each theme: the dark one is the light one inverted, in the site's own dark palette */
 const C: Record<Theme, { tile: string; arch: string; ink: string }> = {
-  light: { tile: '#FAFAF7', arch: '#EDF0F8', ink: '#1F3FBF' },
-  dark: { tile: '#0C0E13', arch: '#151925', ink: '#8EA6FF' },
+  light: { tile: '#F5F4EF', arch: '#E8ECF5', ink: '#1F3FBF' },
+  dark: { tile: '#14171F', arch: '#1C212E', ink: '#8EA6FF' },
 }
 const art = (t: Theme) => {
   const c = C[t]

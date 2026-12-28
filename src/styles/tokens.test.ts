@@ -8,8 +8,8 @@ describe('design tokens', () => {
   it('pins the spec colours', () => {
     expect(tokens.color.red).toBe('#B4361C')
     expect(tokens.color.ink).toBe('#1F3FBF')
-    expect(tokens.color.paper).toBe('#FAFAF7')
-    expect(tokens.color.floor).toBe('#EDF0F8')
+    expect(tokens.color.paper).toBe('#F5F4EF')
+    expect(tokens.color.floor).toBe('#E8ECF5')
   })
   it('exposes the same values as CSS variables', () => {
     expect(css).toContain('--red: #B4361C')

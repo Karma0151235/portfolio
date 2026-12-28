@@ -39,10 +39,10 @@
 @media (max-width: 640px) { .cap { display: none; } .copy h1 { font-size: 32px; } }
 
 /* the sky over Kuala Lumpur: the paper stays light; it warms a little at golden hour and cools after dark */
-.home[data-sky='golden'] { --paper-home: #F8F2EA; }
-.home[data-sky='night'] { --paper-home: #EEF1F8; }
+.home[data-sky='golden'] { --paper-home: #F5EFE6; }
+.home[data-sky='night'] { --paper-home: #ECEFF6; }
 /* in dark the sky has no say: the paper is the ink's own */
-:global([data-theme='dark']) .home[data-sky] { --paper-home: #0E1016; }
+:global([data-theme='dark']) .home[data-sky] { --paper-home: #161922; }
 @media (prefers-reduced-motion: reduce) { .home { transition: none; } }
 .set { display: inline-block; margin-top: 14px; pointer-events: auto; font: 12px var(--mono); color: var(--ink); text-decoration: none; border-bottom: 1px solid rgb(var(--ink-rgb) / .35); padding-bottom: 2px; }
 .set:hover { border-bottom-color: var(--ink); }
@@ -62,9 +62,9 @@
 .flying .cta { pointer-events: none; }
 /* the sun-path drawing over the model */
 .hour, .sunMark, .north { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; will-change: transform; color: var(--ink); }
-.hour i { display: block; width: 4px; height: 4px; border-radius: 50%; corner-shape: round; background: var(--paper-home, #f7f8fa); border: 1px solid var(--ink); }
+.hour i { display: block; width: 4px; height: 4px; border-radius: 50%; corner-shape: round; background: var(--paper-home, #f3f4f7); border: 1px solid var(--ink); }
 .hour span { position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); font: 9.5px/1 var(--mono); letter-spacing: .04em; white-space: nowrap; }
-.sunMark svg { display: block; width: 26px; height: 26px; fill: var(--paper-home, #f7f8fa); stroke: var(--red); stroke-width: 1.3; stroke-linecap: round; }
+.sunMark svg { display: block; width: 26px; height: 26px; fill: var(--paper-home, #f3f4f7); stroke: var(--red); stroke-width: 1.3; stroke-linecap: round; }
 .home[data-sky='golden'] .sunMark svg { fill: #ffe2bf; }
 .north { font: 500 10px/1 var(--mono); }
 .flying .hour, .flying .sunMark, .flying .north { opacity: 0 !important; }

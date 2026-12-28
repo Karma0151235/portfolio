@@ -6,8 +6,8 @@ afterEach(() => { vi.useRealTimers() })
 
 describe('the tab icon follows the theme', () => {
   it('dark is the light icon inverted: dark tile, pale arch lines', () => {
-    expect(iconSvg('light')).toContain('#FAFAF7')
-    expect(iconSvg('dark')).toContain('#0C0E13')
+    expect(iconSvg('light')).toContain('#F5F4EF')
+    expect(iconSvg('dark')).toContain('#14171F')
     expect(iconSvg('dark')).toContain('#8EA6FF')
     expect(iconSvg('dark')).not.toContain('#1F3FBF')
   })

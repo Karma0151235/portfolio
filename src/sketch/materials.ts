@@ -10,5 +10,5 @@ export const lineMats = {
 }
 
 export const cardMat = new MeshLambertMaterial({
-  color: 0xfcfbf7, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+  color: 0xf8f7f2, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
 })

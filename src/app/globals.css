@@ -1,25 +1,27 @@
+/* No pure white and no pure black in either theme, on the screen: both are softened a step so nothing glares, and text
+   keeps at least 5:1 on every surface. Paper stays white in print. */
 /* the light theme's colours: on the page, and on any part the ink has given the light theme while the page is still dark */
 :root, [data-theme='light'] {
-  --paper: #FAFAF7;
-  --paper-home: #F7F8FA;
+  --paper: #F5F4EF;
+  --paper-home: #F3F4F7;
   --ink: #1F3FBF;
-  --text: #0E1A33;
+  --text: #1B2740;
   --mute: #4A5570;
   --red: #B4361C;
-  --floor: #EDF0F8;
+  --floor: #E8ECF5;
   --line: rgba(31, 63, 191, .14);
   /* the same colours as channels, for tints that follow the theme: rgb(var(--ink-rgb) / .14) */
   --ink-rgb: 31 63 191;
-  --text-rgb: 14 26 51;
+  --text-rgb: 27 39 64;
   /* shadows: navy and soft on paper; near black and deeper in dark. Use rgb(var(--shadow-rgb) / calc(a * var(--shadow-k))) */
   --shadow-rgb: 14 26 51;
   --shadow-k: 1;
   /* cards, sheets and fields that sit on the paper, and text on a filled ink button */
-  --surface: #fff;
-  --surface-rgb: 255 255 255;
-  --on-ink: #fff;
+  --surface: #FBFAF6;
+  --surface-rgb: 251 250 246;
+  --on-ink: #F5F4EF;
   /* running text a step softer than headings, and faint labels that only decorate */
-  --body: #26324d;
+  --body: #303C56;
   --faint: #9aa3b5;
 }
 :root {
@@ -32,29 +34,29 @@
   --mono: var(--font-sans), system-ui, sans-serif;
 }
 
-/* Ink: the dark theme. Near-black paper, the blue lifted until it reads on it, the red turned coral; every text
-   colour at least 4.5:1 on the paper (text 16.6, mute 8.1, ink 8.3, red 8.0). On screen only: printing from dark
+/* Ink: the dark theme. Graphite paper, the blue lifted until it reads on it, the red turned coral; every text
+   colour at least 4.5:1 on the paper (text 13.7, mute 7.5, ink 7.7, red 7.5). On screen only: printing from dark
    still gives dark ink on white paper. */
 @media screen {
   /* on the page, or on a part of it the ink has already reached (theme/spread.ts) */
   [data-theme='dark'] {
-    --paper: #0C0E13;
-    --paper-home: #0E1016;
+    --paper: #14171F;
+    --paper-home: #161922;
     --ink: #8EA6FF;
-    --text: #ECEEF4;
+    --text: #DDE1EA;
     --mute: #A0A8BA;
     --red: #FF8566;
-    --floor: #151925;
+    --floor: #1C212E;
     --line: rgba(142, 166, 255, .16);
     --ink-rgb: 142 166 255;
-    --text-rgb: 236 238 244;
+    --text-rgb: 221 225 234;
     --shadow-rgb: 0 0 0;
     --shadow-k: 3.5;
-    --surface: #161922;
-    --surface-rgb: 22 25 34;
-    --on-ink: #0C0E13;
-    --body: #D5D9E3;
-    --faint: #5D6578;
+    --surface: #1E222D;
+    --surface-rgb: 30 34 45;
+    --on-ink: #14171F;
+    --body: #C8CDD9;
+    --faint: #697186;
   }
 }
 

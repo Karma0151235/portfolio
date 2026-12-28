@@ -6,13 +6,13 @@ import { INK, RED } from '@/styles/tokens'
 const hex = (c: Color) => c.getHex()
 
 describe('palette3d', () => {
-  it('light is the site as it has always been drawn', () => {
-    expect(palette3d('light').card).toBe(0xfcfbf7)
+  it('light is the card-and-ink model, on card a step off white', () => {
+    expect(palette3d('light').card).toBe(0xf8f7f2)
     expect(palette3d('light').ink).toBe(INK)
   })
   it('dark: graphite cards, the lifted ink and coral, deep shadows', () => {
     const p = palette3d('dark')
-    expect(p.card).toBe(0x1e2230)
+    expect(p.card).toBe(0x262b3a)
     expect(p.ink).toBe(0x8ea6ff)
     expect(p.red).toBe(0xff8566)
     expect(p.shadow).toBe(0.55)
@@ -22,7 +22,7 @@ describe('palette3d', () => {
 describe('recolor', () => {
   function scene() {
     const s = new Scene()
-    const card = new MeshLambertMaterial({ color: 0xfcfbf7 })
+    const card = new MeshLambertMaterial({ color: 0xf8f7f2 })
     const tint = washed(new MeshLambertMaterial(), '#1F7A4D', 0.34)
     const ink = new LineBasicMaterial({ color: INK, transparent: true, opacity: 0.85 })
     const red = new LineBasicMaterial({ color: RED })
@@ -43,7 +43,7 @@ describe('recolor', () => {
   it('turns a scene dark: cards to graphite, lines to the lifted ink, shadows deeper, lights down', () => {
     const x = scene()
     recolor(x.s, 'dark')
-    expect(hex(x.card.color)).toBe(0x1e2230)
+    expect(hex(x.card.color)).toBe(0x262b3a)
     expect(hex(x.ink.color)).toBe(0x8ea6ff)
     expect(x.ink.opacity).toBe(0.85)
     expect(hex(x.red.color)).toBe(0xff8566)
@@ -55,7 +55,7 @@ describe('recolor', () => {
     const x = scene()
     recolor(x.s, 'dark')
     const c = x.tint.color
-    expect(hex(c)).not.toBe(0x1e2230)
+    expect(hex(c)).not.toBe(0x262b3a)
     expect(c.g).toBeGreaterThan(c.r) // still green
     expect(c.getHSL({ h: 0, s: 0, l: 0 }).l).toBeLessThan(0.3) // and dark
   })
@@ -77,7 +77,7 @@ describe('recolor', () => {
   it('back to light restores every value exactly, however many times it flips', () => {
     const x = scene()
     for (let i = 0; i < 3; i++) { recolor(x.s, 'dark'); recolor(x.s, 'light') }
-    expect(hex(x.card.color)).toBe(0xfcfbf7)
+    expect(hex(x.card.color)).toBe(0xf8f7f2)
     expect(hex(x.ink.color)).toBe(INK)
     expect(x.shade.opacity).toBe(0.08)
     expect(x.hemi.intensity).toBe(2.6)

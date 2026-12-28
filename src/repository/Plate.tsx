@@ -22,7 +22,7 @@ export function Plate({ seed }: { seed: string }) {
         const { x, y, h } = b, c = b.red ? 'var(--red)' : 'var(--ink)'
         return (
           <g key={i} stroke={c} strokeWidth=".8" strokeLinejoin="round">
-            <polygon points={face([iso(x, y, h), iso(x + 1, y, h), iso(x + 1, y + 1, h), iso(x, y + 1, h)])} fill="#fff" />
+            <polygon points={face([iso(x, y, h), iso(x + 1, y, h), iso(x + 1, y + 1, h), iso(x, y + 1, h)])} fill="#FBFAF6" />
             <polygon points={face([iso(x, y + 1, 0), iso(x + 1, y + 1, 0), iso(x + 1, y + 1, h), iso(x, y + 1, h)])} fill="#f3f4f8" />
             <polygon points={face([iso(x + 1, y, 0), iso(x + 1, y + 1, 0), iso(x + 1, y + 1, h), iso(x + 1, y, h)])} fill="#e8eaf2" />
           </g>

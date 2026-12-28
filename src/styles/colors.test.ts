@@ -23,7 +23,7 @@ function screen(css: string) {
 
 // light-only literals: the ink blue, the navy text and shadow, and white surfaces. Each must come from a variable
 // so it follows the theme.
-const LIGHT = [/rgba?\(\s*31\s*,\s*63\s*,\s*191/i, /rgba?\(\s*14\s*,\s*26\s*,\s*51/i, /#1f3fbf\b/i, /#0e1a33\b/i, /#fff(fff)?\b/i, /(^|[^-\w])white(?![-\w])/i, /rgba?\(\s*255\s*,\s*255\s*,\s*255/i]
+const LIGHT = [/rgba?\(\s*31\s*,\s*63\s*,\s*191/i, /rgba?\(\s*(14\s*,\s*26\s*,\s*51|27\s*,\s*39\s*,\s*64)/i, /#1f3fbf\b/i, /#1b2740\b/i, /#fff(fff)?\b/i, /(^|[^-\w])white(?![-\w])/i, /rgba?\(\s*255\s*,\s*255\s*,\s*255/i]
 
 describe('colours follow the theme', () => {
   it('no stylesheet hard-codes a light-only colour outside print', () => {
