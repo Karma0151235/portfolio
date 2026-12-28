@@ -10,6 +10,8 @@ import { roomsSeen } from '@/visits/roomsSeen'
 const SEEN = 'pf.tour'
 /** rooms opened after which the visitor clearly knows their way, so the tour stops calling */
 export const WANDERED = 3
+/** how loud the film starts, of 1; the player's own slider takes it from there */
+export const VOLUME = 0.4
 /** open the tour from anywhere on the plan (the hello's last card does) */
 export const openTour = () => window.dispatchEvent(new Event('pf-tour'))
 
@@ -50,6 +52,7 @@ export function TourLink() {
   }
   // the player grows out of the Tour button, and shrinks back into it
   useLayoutEffect(() => {
+    if (video.current) video.current.volume = VOLUME
     if (!open || !player.current || !opener.current) return
     backdrop.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' })
     // the film starts once the player has finished opening, so loading it never stutters the growth

@@ -30,6 +30,12 @@ describe('the tour', () => {
     expect(video).not.toHaveAttribute('autoplay')
   })
 
+  it('starts at 40% volume, before it can play', async () => {
+    render(<TourLink />)
+    await userEvent.click(screen.getByRole('button', { name: /watch the tour/i }))
+    expect(screen.getByRole('dialog').querySelector('video')!.volume).toBe(0.4)
+  })
+
   it('credits the music', async () => {
     render(<TourLink />)
     await userEvent.click(screen.getByRole('button', { name: /watch the tour/i }))
