@@ -5,7 +5,7 @@ import { FooterSheet } from './FooterSheet'
 /** room path → [series letter, sheet title]; stories take their room's letter and their place in it */
 const ROOMS: Record<string, [string, string]> = {
   experience: ['A', 'Experience'], projects: ['B', 'Projects'], education: ['C', 'Education'], treasury: ['D', 'Treasury'],
-  repository: ['E', 'Repository'], contact: ['F', 'Contact'], 'song-school': ['G', 'Song School'], 'tracing-floor': ['H', 'Tracing Floor'],
+  repository: ['E', 'Repository'], contact: ['F', 'Contact'], 'song-school': ['G', 'Song School'], 'tracing-floor': ['H', 'Tracing Floor'], 'lifting-yard': ['J', 'Lifting Yard'],
   resume: ['R', 'Résumé'], drawings: ['S', 'Drawing set'], privacy: ['P', 'Privacy'],
 }
 

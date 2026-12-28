@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { education, experience, recognition, site, work } from '@/content'
 import type { Outcome, Story } from '@/content/types'
-import { ROOMS, roomBBox, type RoomId } from '@/home/plan'
+import { planBox, ROOMS, roomBBox, type RoomId } from '@/home/plan'
 import { Logo } from '@/ui/Logo'
 import { RichText } from '@/ui/RichText'
 import styles from './drawings.module.css'
@@ -52,7 +52,7 @@ function TitleBlock({ meta, kind }: { meta: SheetMeta; kind?: string }) {
 function KeyPlan({ room }: { room?: RoomId }) {
   return (
     <figure className={styles.key}>
-      <svg viewBox="-3 1 102 76" aria-hidden="true">
+      <svg viewBox={planBox(3)} aria-hidden="true">
         {ROOMS.map((r) => {
           const [x, y, w, h] = roomBBox(r), on = r.id === room
           const cls = on ? styles.keyOn : r.hidden ? styles.keyHidden : undefined

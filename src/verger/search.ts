@@ -95,6 +95,12 @@ export function buildIndex(): Entry[] {
       strong: 'music song school sound piano organ harp hymn record',
       text: 'music sound instrument',
     },
+    {
+      id: 'lifting', room: 'liftingyard', href: '/lifting-yard', cite: 'Lifting Yard', name: 'Lifting Yard',
+      answer: '**He powerlifts, and keeps a log of all of it**: best lifts of 190 kg squat, 120 kg bench and 220 kg deadlift, with every session since May 2023 in the Lifting Yard.',
+      strong: 'powerlifting lifting gym hobby hobbies squat bench deadlift strength training sport fitness outside work',
+      text: 'powerlifting barbell coach meet competition log',
+    },
   ]
   return [...about, ...stories, ...awards, ...studies]
 }

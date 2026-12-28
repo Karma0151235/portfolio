@@ -1,11 +1,11 @@
 import Link from 'next/link'
-import { ROOMS, roomBBox } from './plan'
+import { planBox, ROOMS, roomBBox } from './plan'
 import styles from './home.module.css'
 
 /** The same plan as a flat drawing with real links: no WebGL needed. */
 export function PlanFallback() {
   return (
-    <svg className={styles.fallback} viewBox="-4 2 92 76" role="group" aria-label="Floor plan">
+    <svg className={styles.fallback} viewBox={planBox(3)} role="group" aria-label="Floor plan">
       {ROOMS.map((r) => {
         const [x, y, w, h] = roomBBox(r)
         return (

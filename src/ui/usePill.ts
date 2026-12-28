@@ -13,7 +13,10 @@ export function usePill(bar: RefObject<HTMLElement | null>, index: number): CSSP
     }
     measure()
     window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
+    // a bar inside a card that is still opening has no size yet: measured again once it does
+    const ro = typeof ResizeObserver === 'undefined' || !bar.current ? null : new ResizeObserver(measure)
+    if (bar.current) ro?.observe(bar.current)
+    return () => { window.removeEventListener('resize', measure); ro?.disconnect() }
   }, [bar, index])
   return pill && { transform: `translate(${pill.x}px, ${pill.y}px)`, width: pill.w, height: pill.h }
 }

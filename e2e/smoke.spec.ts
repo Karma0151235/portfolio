@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const ROUTES = ['/', '/experience', '/projects', '/education', '/treasury', '/contact', '/repository', '/resume', '/song-school', '/tracing-floor', '/drawings',
+const ROUTES = ['/', '/experience', '/projects', '/education', '/treasury', '/contact', '/repository', '/resume', '/song-school', '/tracing-floor', '/lifting-yard', '/drawings',
   '/experience/junzo', '/experience/ambank', '/experience/axium',
   '/projects/finintel', '/projects/aegis', '/projects/terang', '/projects/minto', '/projects/maustudy', '/projects/mst']
 

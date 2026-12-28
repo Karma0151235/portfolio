@@ -1,0 +1,152 @@
+/* the Lifting Yard */
+.section { margin-top: 88px; }
+.section h2 { font: 500 22px var(--sans); letter-spacing: -.02em; }
+.section p { font: 300 15px/1.6 var(--sans); color: var(--mute); margin-top: 8px; max-width: 68ch; }
+.section p a { color: var(--ink); text-underline-offset: 3px; }
+.section .tried { font-weight: 400; color: var(--body); margin: 0 0 24px; min-height: 8em; }
+.section .key { font: 13px/1.55 var(--sans); color: var(--mute); margin-top: 14px; }
+.section .chips { justify-content: flex-start; margin: 20px 0 16px -12px; }
+.gap { height: 24px; }
+.swap { animation: in .38s var(--ease-ui) both; }
+@keyframes in { from { opacity: 0; } }
+
+/* the wall */
+.wall { position: relative; touch-action: manipulation; }
+.wall svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wall rect { fill: var(--ink); stroke: var(--ink); stroke-opacity: .4; stroke-width: .7; cursor: pointer; transition: fill-opacity .5s var(--ease-ui); }
+.wall rect[data-record] { fill: var(--red); stroke: var(--red); }
+.lay rect { animation: in .5s ease-out both; animation-delay: var(--d); }
+.wall .socket { fill: var(--paper); stroke-opacity: .25; pointer-events: none; }
+.wall .held { fill: color-mix(in srgb, var(--ink) 38%, var(--paper)); stroke-opacity: 1; stroke-width: 1.2; pointer-events: none; transform: translateY(-5px); animation: draw-out .26s var(--ease-ui); filter: drop-shadow(0 7px 5px rgb(var(--shadow-rgb) / .28)); }
+@keyframes draw-out { from { transform: none; } }
+
+/* the note that follows the pointer, on the wall and the graphs */
+.tip {
+  position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; white-space: nowrap; padding: 7px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+  font: 13px/1.45 var(--sans); color: var(--mute); font-variant-numeric: tabular-nums; box-shadow: 0 12px 26px -16px rgb(var(--shadow-rgb) / calc(.5 * var(--shadow-k)));
+  opacity: 0; transition: opacity .15s, transform .25s cubic-bezier(.32, .72, 0, 1);
+}
+.tip[data-on] { opacity: 1; }
+.tip b { font-weight: 500; color: var(--text); }
+.tip b:global(.red) { color: var(--red); }
+
+/* graphs */
+.chart { position: relative; outline-offset: 6px; touch-action: pan-y; }
+.chart svg { display: block; overflow: visible; }
+.chart text { font: 12px var(--sans); fill: var(--mute); font-variant-numeric: tabular-nums; }
+.chart .cap { fill: var(--text); }
+.chart .red { fill: var(--red); }
+.chart .said { font-size: 15px; font-weight: 500; fill: var(--red); }
+.chart .halo { paint-order: stroke; stroke: var(--halo, var(--paper)); stroke-width: 4px; }
+.rule { stroke: var(--line); }
+.hair { stroke: var(--ink); stroke-opacity: .4; }
+.band { fill: var(--red); opacity: .07; }
+.line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; animation: ink .8s cubic-bezier(.32, .72, 0, 1) both; }
+@keyframes ink { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.bar { fill: rgb(var(--ink-rgb) / .26); }
+.bar2 { fill: rgb(var(--ink-rgb) / .7); }
+.rise { transform-box: fill-box; transform-origin: 50% 100%; animation: rise .5s var(--ease-ui) both; animation-delay: calc(var(--d) * .4); }
+@keyframes rise { from { transform: scaleY(0); } }
+.dot { fill: var(--ink); stroke: var(--halo, var(--paper)); stroke-width: 1.5; animation: in .4s ease-out both; animation-delay: calc(var(--d) * .6); }
+.dotFaint { fill-opacity: .3; stroke: none; }
+.dotRed { fill: var(--red); }
+.late { animation: in .5s ease-out .8s both; }
+.numbers { margin-top: 14px; font: 13px/1.5 var(--sans); color: var(--mute); }
+.numbers summary { width: max-content; padding: 6px 0; color: var(--ink); cursor: pointer; }
+.numbers div { max-height: 240px; overflow: auto; }
+.numbers table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.numbers th, .numbers td { padding: 4px 22px 4px 0; text-align: left; font-weight: 400; }
+.numbers th { color: var(--text); }
+
+/* the lifts */
+.cards { list-style: none; margin-top: 24px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; }
+.cards li { grid-column: span 3; }
+.cards li:nth-child(-n + 3) { grid-column: span 4; }
+.card {
+  display: flex; flex-direction: column; width: 100%; height: 100%; padding: 12px 16px 16px; text-align: left; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface); transition: border-color .2s var(--ease-ui), scale 150ms ease-out;
+}
+@media (hover: hover) { .card:hover { border-color: rgb(var(--ink-rgb) / .4); } }
+.card strong { margin-top: 12px; font: 500 16px/1.3 var(--sans); letter-spacing: -.015em; }
+.card span { margin-top: 3px; font: 300 14px/1.5 var(--sans); color: var(--mute); font-variant-numeric: tabular-nums; }
+.card b { font-weight: 500; color: var(--red); }
+.figure {
+  display: block; width: 100%; border-radius: 8px;
+  background: repeating-linear-gradient(0deg, transparent 0 15px, rgb(var(--ink-rgb) / .045) 15px 16px), repeating-linear-gradient(90deg, transparent 0 15px, rgb(var(--ink-rgb) / .045) 15px 16px);
+}
+.figure path { fill: none; stroke: var(--ink); stroke-width: 1.35; stroke-linejoin: round; stroke-linecap: round; }
+.figure .thin { opacity: .35; stroke-width: 1.1; }
+.figure .fill { fill: rgb(var(--ink-rgb) / .07); }
+
+/* the card that grows out of a stone or a lift */
+.panel {
+  --halo: var(--surface);
+  margin: auto; width: min(860px, calc(100vw - 24px)); max-height: calc(100dvh - 48px); overflow: auto; overscroll-behavior: contain; color: var(--text);
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 30px 70px -30px rgb(var(--shadow-rgb) / calc(.35 * var(--shadow-k)));
+}
+.panel::backdrop { background: color-mix(in srgb, var(--paper) 74%, transparent); animation: in .3s var(--ease-ui); transition: opacity .3s; }
+.panel[data-closing]::backdrop { opacity: 0; }
+.inner { padding: 22px 26px 26px; }
+.panelHead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.panelHead > div { display: flex; gap: 6px; }
+.panelHead button { white-space: nowrap; }
+.panelHead button:disabled { opacity: .4; cursor: default; }
+.panelTitle { margin-top: 12px; font: 500 clamp(22px, 2.6vw, 28px)/1.15 var(--serif); letter-spacing: -.01em; }
+.section .best { margin-top: 8px; font: 500 16px/1.35 var(--sans); color: var(--red); }
+.section .facts { margin-top: 8px; font: 400 15px/1.5 var(--sans); }
+.facts b { font-weight: 500; }
+
+/* clips: a button each, and the film grows out of it into a card its own size */
+.watch { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.filmPanel { width: fit-content; max-width: calc(100vw - 24px); }
+.filmPanel .inner { width: min-content; padding: 18px 18px 20px; }
+.film { display: block; margin-top: 14px; height: min(64dvh, 680px); max-width: calc(100vw - 62px); border-radius: 10px; background: var(--floor); object-fit: cover; }
+.section .filmNote { margin-top: 12px; font: 300 13px/1.55 var(--sans); }
+
+/* a day's log */
+.strip { display: flex; align-items: flex-end; gap: 10px; height: 96px; margin-top: 20px; border-bottom: 1px solid var(--line); }
+.strip div { display: flex; align-items: flex-end; gap: 2px; min-width: 0; height: 100%; }
+.strip i { min-width: 2px; border-radius: 3px 3px 0 0; background: rgb(var(--ink-rgb) / .75); transform-origin: 50% 100%; animation: rise .5s var(--ease-ui) both; animation-delay: var(--d); }
+.strip i[data-kind='warm'] { background: rgb(var(--ink-rgb) / .18); }
+.strip i[data-kind='record'] { background: var(--red); }
+.code { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; margin-top: 18px; font: 15px/1.45 var(--sans); font-variant-numeric: tabular-nums; }
+.code > div { display: contents; }
+.code dt { font-weight: 500; color: var(--ink); }
+.code small { display: block; font-size: 13px; color: var(--mute); }
+.code [data-kind='warm'] { color: var(--mute); }
+.code [data-kind='record'] { font-weight: 500; color: var(--red); }
+
+/* competing */
+.meet { max-width: 760px; margin-top: 26px; padding-right: 20px; }
+.meet > div { display: grid; grid-template-columns: 80px 1fr; align-items: center; gap: 16px; height: 52px; }
+.meet dt { font: 300 15px var(--sans); color: var(--mute); }
+.meet dd { position: relative; height: 2px; background: var(--line); }
+.meet i { position: absolute; top: 0; height: 2px; background: rgb(var(--ink-rgb) / .45); }
+.meet b { position: absolute; top: -24px; translate: -50% 0; font: 500 14px/1.4 var(--sans); font-variant-numeric: tabular-nums; }
+.meet b::after { content: ''; position: absolute; left: 50%; top: 19px; width: 12px; height: 12px; translate: -50% 0; border: 1.5px solid var(--ink); border-radius: 50%; corner-shape: round; background: var(--paper); }
+.meet b[data-now] { color: var(--red); }
+.meet b[data-now]::after { border-color: var(--red); background: var(--red); }
+.volunteer { display: grid; grid-template-columns: minmax(0, 700px) 300px; justify-content: space-between; align-items: center; gap: 48px; margin-top: 40px; }
+.volunteer ul { list-style: none; margin-top: 14px; border-top: 1px solid var(--line); }
+.volunteer li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.volunteer li a { font: 500 16px var(--sans); letter-spacing: -.02em; color: var(--text); text-decoration: none; }
+.volunteer li a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.volunteer li span { font: 300 14px var(--sans); color: var(--mute); }
+.crest { height: 231px; }
+
+@media (max-width: 900px) {
+  .section { margin-top: 68px; }
+  .cards li, .cards li:nth-child(-n + 3) { grid-column: span 6; }
+  .cards li:first-child { grid-column: 1 / -1; }
+  .card { padding: 10px 12px 12px; }
+  .volunteer { grid-template-columns: 1fr; gap: 24px; }
+  .crest { width: 260px; height: 200px; }
+}
+@media (max-width: 640px) {
+  .inner { padding: 16px 16px 20px; }
+  .strip { gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lay rect, .rise, .dot, .late, .strip i { animation-delay: 0s; }
+  .tip, .panel::backdrop { transition: none; }
+}

@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import {
+import { Box3,
   BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, EdgesGeometry, ExtrudeGeometry, Group, HemisphereLight, Line, LineBasicMaterial,
   LineDashedMaterial, LineLoop, LineSegments, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, OrthographicCamera, PCFShadowMap,
   Plane, PlaneGeometry, Raycaster, Scene, ShadowMaterial, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
@@ -9,7 +9,7 @@ import {
 import { INK } from '@/styles/tokens'
 import { sound } from '@/ui/sound'
 import { CONTEXT_WALLS, columns, ROOMS, roomBBox, type Room, type RoomId } from './plan'
-import { outlineShape, roomCenter, W } from './planShapes'
+import { outlineShape, roomCenter, W, W as planPoint } from './planShapes'
 import type { Sky } from './sky'
 import { useRoomFlight } from './useRoomFlight'
 import { BACK_SHRINK_MS, popTo, roomShapes, takeBack } from '@/pop/pop'
@@ -17,6 +17,8 @@ import { archedWalls } from './arches'
 import { FIGURE_H, Walker, figureMesh, setPose } from './figures'
 import { VisitorLabel } from './VisitorLabel'
 import { BELFRY_AT, Pendulum, belfry } from './belfry'
+import { crane } from './crane'
+import { organ } from './organ'
 import { siteCircle, siteReach } from './site'
 import { BellCard, type BellStatus } from '@/bell/BellCard'
 import { ringBell, sendNote } from '@/bell/client'
@@ -210,6 +212,9 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     }
     // the bell-cote by the west door: tap the bell to ring it
     const cote = belfry(cardMat, lineMat); ctx.add(cote.group)
+    // what marks the two buildings on the square: the yard's crane, the Song School's organ
+    const marks = { liftingyard: crane(cardMat, lineMat), songschool: organ(cardMat, lineMat) }
+    ctx.add(...Object.values(marks))
     const swing = new Pendulum(reduced)
     // ?film: the tour capture is told where the bell stands on screen, so its cursor can ring it
     const film = new URLSearchParams(window.location.search).has('film'), bellAt = new Vector3()
@@ -230,6 +235,12 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       g.scale.y = 0.001
       return L
     })
+    // pressing the crane or the organ opens the building it stands in, not whatever is behind it: a box round each is what the pointer finds
+    for (const L of live) {
+      const mark = marks[L.r.id as keyof typeof marks]; if (!mark) continue
+      const b = new Box3().setFromObject(mark), s = b.getSize(new Vector3()), hit = new Mesh(new BoxGeometry(s.x, s.y, s.z), new MeshBasicMaterial({ visible: false }))
+      b.getCenter(hit.position).sub(mark.position); hit.userData.live = L; mark.add(hit); pickables.push(hit)
+    }
     ctx.scale.y = 0.001
 
     // visitors: scale figures re-walking real visits. An invisible box each is what the pointer finds.
@@ -539,7 +550,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       live.forEach((L, i) => {
         L.g.scale.y = Math.max(0.001, L.sp.x * (1 + L.hov.x * 0.18))
         const lbl = labels.current[i]; if (!lbl) return
-        const c = roomCenter(L.r); tmp.set(c.x, L.r.h * L.g.scale.y + 3, -c.y); pivot.localToWorld(tmp); tmp.project(cam)
+        const c = L.r.tag ? planPoint(L.r.tag[0], L.r.tag[1]) : roomCenter(L.r); tmp.set(c.x, (L.r.tag?.[2] ?? L.r.h) * L.g.scale.y + 3, -c.y); pivot.localToWorld(tmp); tmp.project(cam)
         tags.push({ lbl, x: ((tmp.x + 1) / 2) * size.w, y: ((1 - tmp.y) / 2) * size.h, w: tagSize[i].w, h: tagSize[i].h })
         lbl.style.opacity = String(mode === 'intro' ? 0 : L.r.hidden ? Math.max(0, Math.min(1, L.hov.x)) : 1)
       })
