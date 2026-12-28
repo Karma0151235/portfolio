@@ -17,18 +17,18 @@ describe('ThemeToggle', () => {
     await userEvent.click(sw)
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe('light'))
   })
-  it('slides the knob at once, and hands the ink the point where the knob comes to rest', async () => {
+  it('swings the balls at once, and hands the ink the point where the struck one comes to rest', async () => {
     const flips: [string, [number, number]][] = []
     render(<ThemeToggle onFlip={(t, at) => { flips.push([t, at]) }} />)
     const sw = screen.getByRole('switch', { name: 'Dark mode' })
     await userEvent.click(sw)
-    expect(sw.dataset.going).toBe('dark') // the knob is on its way before anything else changes
+    expect(sw.dataset.going).toBe('dark') // the balls are on their way before anything else changes
     expect(document.documentElement.dataset.theme).toBeUndefined()
     await waitFor(() => expect(flips).toHaveLength(1))
     expect(flips[0][0]).toBe('dark')
-    expect(flips[0][1][0]).toBe(22 + 0) // jsdom lays the knob out at 0,0 (20px wide would put the centre at 32)
+    expect(flips[0][1][0]).toBe(11) // jsdom lays the balls out at 0,0, so the centre is the swing alone
   })
-  it('a second tap while the knob is on its way does nothing', async () => {
+  it('a second tap while the balls are on their way does nothing', async () => {
     const flips: string[] = []
     render(<ThemeToggle onFlip={(t) => new Promise((r) => { flips.push(t); setTimeout(r, 300) })} />)
     const sw = screen.getByRole('switch', { name: 'Dark mode' })

@@ -363,7 +363,9 @@ test('dark mode: half-way through, the ink shows the real dark page and the rest
   await page.goto('/contact')
   await page.waitForTimeout(800)
   await page.getByRole('switch', { name: 'Dark mode' }).click()
-  await page.waitForTimeout(1000)
+  // counted from the ink's own start: the switch's two balls swing first
+  await expect(page.locator('html')).toHaveClass(/\binking\b/)
+  await page.waitForTimeout(750)
   const shot = (await page.screenshot()).toString('base64')
   const [near, far] = await page.evaluate(async (b64) => {
     const i = new Image(); i.src = 'data:image/png;base64,' + b64; await i.decode()
