@@ -35,6 +35,9 @@ const IDLE = 0.0022
 const TILT: [number, number] = [0.32, 1.25]
 const REST = { elev: 0.62, az: -0.62 }
 const TONE = ['small', 'medium', 'large'] as const
+/** a room's note when the pointer comes onto it: the scale rises from the west door to the east end */
+const middle = (r: Room) => (r.oct ? r.oct[0] : r.rect![0] + r.rect![2] / 2)
+const stepOf = (r: Room) => ROOMS.filter((o) => !o.hidden && middle(o) < middle(r)).length
 
 type Spring = { x: number; v: number; t: number; k: number; d: number }
 const spring = (x = 0, k = 0.14, d = 0.7): Spring => ({ x, v: 0, t: x, k, d })
@@ -460,6 +463,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       figHover = (hit?.userData.fig as Fig | undefined) ?? null
       hover = figHover || bellHover ? null : ((hit?.userData.live as Live | undefined) ?? null)
     }
+    let under: Live | null = null, heard: { room: Live | null; left: number } = { room: null, left: 0 }, moved = -Infinity
     let hover: Live | null = null, down: { x: number; y: number; lx: number; ly: number } | null = null, dragging = false
     const setNdc = (e: PointerEvent) => { const r = el.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1) }
     // picking a visitor up: the pointer moves on an upright plane through them, facing the viewer
@@ -493,7 +497,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       }
     }
     const onMove = (e: PointerEvent) => {
-      setNdc(e)
+      setNdc(e); moved = performance.now()
       if (holding) { const at = pointerLocal(holding.f); if (at) holding.rag.pin(holding.joint, at); return }
       if (!down || mode !== 'model') return
       const dx = e.clientX - down.lx, dy = e.clientY - down.ly; down.lx = e.clientX; down.ly = e.clientY
@@ -538,7 +542,15 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
         const r = el.getBoundingClientRect()
         el.dataset.bell = `${Math.round(r.left + (bellAt.x + 1) / 2 * r.width)},${Math.round(r.top + (1 - bellAt.y) / 2 * r.height)}`
       }
-      if (mode === 'model' && !dragging && !down && !touch) pick()
+      if (mode === 'model' && !dragging && !down && !touch) {
+        pick()
+        // a room come onto by the pointer is heard; one that turns under a resting pointer, or is come back to at once, is not
+        if (hover !== under) {
+          if (hover && now - moved < 150 && (hover !== heard.room || now - heard.left > 350)) sound.ooh(stepOf(hover.r))
+          if (under) heard = { room: under, left: now }
+          under = hover
+        }
+      }
       el.classList.toggle(styles.hovering, (!!hover || bellHover) && !dragging && mode === 'model')
       el.classList.toggle(styles.grab, !!figHover && !dragging && mode === 'model')
       const springs = [ctxSp, ...live.flatMap((L) => [L.sp, L.hov])]

@@ -1,12 +1,13 @@
 import { sfx, fromBalance, levels, lid, musicOn, needle, sound, toBalance, NOTE_THROTTLE_MS } from './sound'
 
-class FakeNode { gain = { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} }; frequency = { value: 0 }; type = ''; buffer: unknown = null
+class FakeNode { gain = { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {} }; detune = { value: 0 }; frequency = { value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {} }; Q = { value: 0 }; type = ''; buffer: unknown = null
   connect(n: unknown) { return n } start() {} stop() {} }
 let oscillators = 0
 const gains: number[] = []
-class FakeAC { currentTime = 0; sampleRate = 8000; destination = {}
+class FakeAC { state = 'running'; currentTime = 0; sampleRate = 8000; destination = {}
   createGain() { const g = new FakeNode(); gains.push(g as unknown as number); return g } createDynamicsCompressor() { return Object.assign(new FakeNode(), { threshold: { value: 0 }, knee: { value: 0 }, ratio: { value: 0 }, attack: { value: 0 }, release: { value: 0 } }) } createConvolver() { return new FakeNode() }
   createOscillator() { oscillators++; return new FakeNode() }
+  createBiquadFilter() { return new FakeNode() }
   createBufferSource() { const n = new FakeNode(); n.start = () => { sources++ }; return n }
   createBuffer(_c: number, len: number) { return { getChannelData: () => new Float32Array(len) } }
   resume() { return Promise.resolve() } }
@@ -51,6 +52,18 @@ describe('sound.note', () => {
     expect(oscillators).toBe(one)
     vi.setSystemTime(10_000 + NOTE_THROTTLE_MS + 20); sound.note(2, 'open')
     expect(oscillators).toBe(one * 2)
+  })
+})
+
+describe('the choir as the pointer comes onto a room', () => {
+  it('needs the sound on and its level up, and a quick sweep does not pile up', () => {
+    const sung = () => oscillators / 4
+    sound.ooh(0); expect(sung()).toBe(0)
+    sound.set(true); oscillators = 0
+    sound.ooh(0); expect(sung()).toBe(1)
+    vi.setSystemTime(10_020); sound.ooh(3); expect(sung()).toBe(1)
+    vi.setSystemTime(10_090); sound.ooh(9); expect(sung()).toBe(2)
+    sfx.set(0); vi.setSystemTime(10_400); sound.ooh(5); expect(sung()).toBe(2)
   })
 })
 

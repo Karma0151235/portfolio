@@ -166,11 +166,14 @@ if (typeof window !== 'undefined') {
   const wake = () => { if (ctx && audioHeld()) unlockAudio() }
   for (const e of ['pointerdown', 'keydown']) window.addEventListener(e, wake, { capture: true, passive: true })
 }
-let last = -Infinity, lastKey = -Infinity
+let last = -Infinity, lastKey = -Infinity, lastOoh = -Infinity
+/** where the choir sings (its room), and the voice that sang last */
+let stalls: GainNode | null = null, singing: GainNode | null = null
 const verbs = new Map<number, AudioBuffer>()
 export const NOTE_THROTTLE_MS = 120
 /** C major pentatonic, C4 up: any sequence of these sounds like a melody */
 const SCALE = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25]
+const CHOIR = [...SCALE, 783.99, 880]
 
 function tone(base: number, decay: number, level: number, len = 1.2) {
   if (sfx.level() === 0) return
@@ -264,6 +267,37 @@ export const sound = {
     const ac = audio()
     if (ac.state !== 'running') void ac.resume().catch(() => {}) // rung by a tap, so this is a gesture
     bellVoice(ac, output(ac), 0.5 * NOTE_GAIN * sfx.level())
+  },
+  /**
+   * The pointer coming onto a room of the model: a distant "ooh" that swells and fades, `i` its step of the scale. The
+   * last room's voice gives way to the next, so a sweep is a line and not a chord. A hover is not a gesture, so this
+   * never wakes the audio: until the visitor has clicked something, it stays silent.
+   */
+  ooh(i: number) {
+    const ac = existingAudio()
+    if (!ac || ac.state !== 'running' || !sound.enabled() || sfx.level() === 0) return
+    const now = Date.now()
+    if (now - lastOoh < 60) return
+    lastOoh = now
+    if (!stalls) {
+      const dry = ac.createGain(), verb = ac.createConvolver(), wet = ac.createGain()
+      verb.buffer = impulse(ac, 1.3); wet.gain.value = 0.5
+      dry.connect(output(ac)); dry.connect(verb); verb.connect(wet); wet.connect(output(ac))
+      stalls = dry
+    }
+    const t = ac.currentTime, step = Math.max(0, Math.min(CHOIR.length - 1, i)), f = CHOIR[step], voice = ac.createGain(), mouth = ac.createBiquadFilter()
+    singing?.gain.setTargetAtTime(0, t, 0.09)
+    singing = voice
+    voice.gain.value = 0.15 * 1.07 ** step * NOTE_GAIN * sfx.level() // the mouth softens the high notes: give some of it back
+    mouth.type = 'lowpass'; mouth.frequency.value = 950
+    mouth.connect(voice); voice.connect(stalls)
+    // three singers a hair apart, and one an octave down
+    for (const [type, hz, cents, amp] of [['triangle', f, -7, 0.25], ['triangle', f, 0, 0.25], ['triangle', f, 6, 0.25], ['sine', f / 2, 0, 0.14]] as const) {
+      const o = ac.createOscillator(), g = ac.createGain()
+      o.type = type; o.frequency.value = hz; o.detune.value = cents
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.09); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.75)
+      o.connect(g); g.connect(mouth); o.start(t); o.stop(t + 0.77)
+    }
   },
   /** a key pressed while writing: one dry, very quiet pluck, short enough that fast typing stays a patter and not a chord */
   key(i: number, soft = false) {
