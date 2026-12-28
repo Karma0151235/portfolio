@@ -5,11 +5,12 @@ import { BoxGeometry, BufferGeometry, EdgesGeometry, Group, type LineBasicMateri
  * in the model's card and ink. It only stands there; the yard under it is what opens.
  */
 /** plan units: the back of the yard, clear of the door in its north wall */
-export const CRANE_AT: [number, number] = [17.2, 83.4]
+export const CRANE_AT: [number, number] = [1.4, 71.8]
 
 export function crane(card: MeshLambertMaterial, ink: (opacity: number) => LineBasicMaterial) {
   const g = new Group()
   g.position.set(CRANE_AT[0] - 50, 0, CRANE_AT[1] - 38)
+  g.scale.setScalar(1.25)
   const line = ink(0.75)
   const add = (geo: BoxGeometry) => {
     const m = new Mesh(geo, card); m.castShadow = true

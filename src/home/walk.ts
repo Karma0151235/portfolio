@@ -10,16 +10,16 @@ export const NODES = {
   n0: [10, 38], n1: [18.5, 38], exp: [26, 38], n2: [33.5, 38], n3: [44, 38],
   x: [56, 38], e1: [70, 38], e2: [82, 38],
   pn: [56, 22], pn2: [56, 10], ps: [56, 61], ps2: [56, 67], tr: [68, 61],
-  an1: [18.5, 19], tf: [18.5, 11],
-  // the square before the west door, with the Song School on one side of it and the Lifting Yard on the other
-  sq: [-7, 50], ss: [-7, 63], yd: [10, 67], ly: [10, 80],
+  an1: [18.5, 19], tf: [18.5, 11], an2: [33.5, 19], ss: [33.5, 10],
+  // straight across the forecourt from the way in
+  ly: [-7, 67],
 } satisfies Record<string, [number, number]>
 
 export const EDGES: [NodeId, NodeId][] = [
   ['out', 'contact'], ['contact', 'n0'], ['n0', 'n1'], ['n1', 'exp'], ['exp', 'n2'], ['n2', 'n3'], ['n3', 'x'],
   ['x', 'e1'], ['e1', 'e2'], ['x', 'pn'], ['pn', 'pn2'], ['x', 'ps'], ['ps', 'ps2'], ['ps', 'tr'],
-  ['n1', 'an1'], ['an1', 'tf'],
-  ['out', 'sq'], ['sq', 'ss'], ['sq', 'yd'], ['yd', 'ly'],
+  ['n1', 'an1'], ['an1', 'tf'], ['n2', 'an2'], ['an2', 'ss'],
+  ['out', 'ly'],
 ]
 
 /** where a visit to each room pauses; the Repository stays hidden, so nobody is ever seen walking to it */

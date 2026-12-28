@@ -18,7 +18,7 @@ describe('the sun study ring', () => {
     for (const [dx, dy] of [[-2.5, -2.5], [2.5, -2.5], [-2.5, 2.5], [2.5, 2.5]]) expect(inside(BELFRY_AT[0] + dx, BELFRY_AT[1] + dy)).toBe(true)
   })
 
-  it('stays close round the square and its two buildings, so the sun arc still fits the frame', () => {
+  it('stays close round the building and the yard, so the sun arc still fits the frame', () => {
     expect(r).toBeLessThanOrEqual(66)
   })
 })
@@ -27,6 +27,6 @@ describe('framing the model on a narrow screen', () => {
   it('reaches far enough from the turning centre to keep the bell in view as the model turns', () => {
     const [bx, by] = BELFRY_AT
     expect(siteReach()).toBeGreaterThanOrEqual(Math.hypot(bx - 50, by - 38) + 2)
-    expect(siteReach()).toBeLessThan(75) // and no further, or the building shrinks for nothing
+    expect(siteReach()).toBeLessThan(72) // and no further, or the building shrinks for nothing
   })
 })

@@ -18,7 +18,6 @@ import { FIGURE_H, Walker, figureMesh, setPose } from './figures'
 import { VisitorLabel } from './VisitorLabel'
 import { BELFRY_AT, Pendulum, belfry } from './belfry'
 import { crane } from './crane'
-import { organ } from './organ'
 import { siteCircle, siteReach } from './site'
 import { BellCard, type BellStatus } from '@/bell/BellCard'
 import { ringBell, sendNote } from '@/bell/client'
@@ -128,7 +127,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     // the sun belongs to the building's site, so it turns with the model: its shadows fall where they really would
     pivot.add(sun, sun.target)
     const narrow = () => el.clientWidth < 760
-    const modelX = () => (narrow() ? 0 : 28)
+    const modelX = () => (narrow() ? 0 : 32)
     pivot.position.x = modelX()
 
     const cardMat = new MeshLambertMaterial({ color: 0xfdfdfe })
@@ -212,9 +211,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     }
     // the bell-cote by the west door: tap the bell to ring it
     const cote = belfry(cardMat, lineMat); ctx.add(cote.group)
-    // what marks the two buildings on the square: the yard's crane, the Song School's organ
-    const marks = { liftingyard: crane(cardMat, lineMat), songschool: organ(cardMat, lineMat) }
-    ctx.add(...Object.values(marks))
+    const lift = crane(cardMat, lineMat); ctx.add(lift)
     const swing = new Pendulum(reduced)
     // ?film: the tour capture is told where the bell stands on screen, so its cursor can ring it
     const film = new URLSearchParams(window.location.search).has('film'), bellAt = new Vector3()
@@ -235,11 +232,10 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       g.scale.y = 0.001
       return L
     })
-    // pressing the crane or the organ opens the building it stands in, not whatever is behind it: a box round each is what the pointer finds
-    for (const L of live) {
-      const mark = marks[L.r.id as keyof typeof marks]; if (!mark) continue
-      const b = new Box3().setFromObject(mark), s = b.getSize(new Vector3()), hit = new Mesh(new BoxGeometry(s.x, s.y, s.z), new MeshBasicMaterial({ visible: false }))
-      b.getCenter(hit.position).sub(mark.position); hit.userData.live = L; mark.add(hit); pickables.push(hit)
+    // pressing the crane opens the yard it stands in, not whatever is behind it: a box round it is what the pointer finds
+    {
+      const b = new Box3().setFromObject(lift), s = b.getSize(new Vector3()).divide(lift.scale), hit = new Mesh(new BoxGeometry(s.x, s.y, s.z), new MeshBasicMaterial({ visible: false }))
+      b.getCenter(hit.position).sub(lift.position).divide(lift.scale); hit.userData.live = live.find((L) => L.r.id === 'liftingyard'); lift.add(hit); pickables.push(hit)
     }
     ctx.scale.y = 0.001
 
