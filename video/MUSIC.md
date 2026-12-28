@@ -1,15 +1,22 @@
-# The tour film's music
+# The tour film's sound
 
-**"Baldachin"** by **Lee Rosevere**, from *Music For Podcasts – Ambient*.
-<https://freemusicarchive.org/music/lee-rosevere/music-for-podcasts-ambient/baldachin/>
+## Music
+
+**"Reunited"** by **Kevin MacLeod** (incompetech.com), ISRC USUAN1200068.
+<https://incompetech.com/music/royalty-free/mp3-royaltyfree/Reunited.mp3>
 
 Licence: Creative Commons Attribution 4.0 (CC BY 4.0), <https://creativecommons.org/licenses/by/4.0/>.
 It may be used anywhere, including commercially and on social media, with credit. The credit is shown on the
-film's end card and under the player on the site:
+film's end card and under the player on the site; put it in the post too when sharing the film:
 
-> Music: "Baldachin" by Lee Rosevere (CC BY 4.0)
+> Music: "Reunited" by Kevin MacLeod, incompetech.com (CC BY 4.0)
 
-Why this track: a baldachin is the canopy over a cathedral's altar, and the piece is a slow, spacious ambient
-swell (it builds over its first 15 s, then holds), which suits a card model of a cathedral rising from its plan.
+Why this track: piano and strings at exactly 120 bpm from its first sample, so a beat is half a second and every cut
+lands on one (`src/edit.ts`). It is quiet from 20 s, opens up at 38 s, where the run of projects starts, and comes to
+its own ending at about 56 s, under the end card.
 
-Backup: "Slow Lights" by Lee Rosevere, same album and licence, with more of a pulse.
+## Sound effects
+
+Made from arithmetic by `audio/make.ts` (`pnpm sfx`), as the site makes its own music; nothing is sampled, so nothing
+needs a licence. `src/sound.ts` says where each one goes. Two rules: a sound is only put to something the viewer can
+see happen, and the tuned ones are in C, the music's key.

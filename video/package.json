@@ -5,7 +5,8 @@
   "scripts": {
     "capture": "tsx capture/capture.ts",
     "studio": "remotion studio",
-    "render": "remotion render Tour out/tour.mp4 --crf=28 && remotion still Tour out/poster.jpg --frame=200 && cp out/tour.mp4 out/poster.jpg ../public/tour/",
+    "sfx": "tsx audio/make.ts",
+    "render": "pnpm sfx && remotion render Tour out/tour.mp4 --crf=27 --color-space=bt709 --x264-preset=slow --audio-bitrate=192k && remotion still Tour out/poster.jpg --frame=130 && cp out/tour.mp4 out/poster.jpg ../public/tour/",
     "test": "vitest run"
   },
   "dependencies": {

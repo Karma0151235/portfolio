@@ -1,6 +1,6 @@
 import { Composition, staticFile } from 'remotion'
+import { BEAT, FPS, SHOTS } from './edit'
 import { Tour, type TourProps } from './Tour'
-import { CROSSFADE } from './captions'
 import { totalFrames } from './timeline'
 
 export const Root = () => (
@@ -9,14 +9,13 @@ export const Root = () => (
     component={Tour}
     width={1920}
     height={1080}
-    fps={30}
-    durationInFrames={1}
-    defaultProps={{ scenes: [] } as TourProps}
+    fps={FPS}
+    durationInFrames={totalFrames(SHOTS, BEAT)}
+    defaultProps={{ filmed: {} } as TourProps}
     calculateMetadata={async () => {
       const r = await fetch(staticFile('frames/manifest.json'))
       if (!r.ok) throw new Error('Run pnpm capture first: no frames in video/public/frames')
-      const { scenes } = (await r.json()) as TourProps
-      return { durationInFrames: totalFrames(scenes, CROSSFADE), props: { scenes } }
+      return { props: { filmed: await r.json() } }
     }}
   />
 )

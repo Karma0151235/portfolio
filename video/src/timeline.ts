@@ -1,19 +1,36 @@
-/** The film's timeline: scenes laid end to end (overlapping by a crossfade), and the cursor drawn over them. */
+/** The film's sums: where shots start, where the camera and cursor are, and how a number counts up. */
+import type { CameraKey } from './edit'
 
-export type Caption = { text: string; sub?: string; from: number; to: number }
-export type Scene = { id: string; frames: number; caption?: Caption }
 export type CursorPoint = { f: number; x: number; y: number; down?: boolean }
+/** something that happened while filming that the film can put a sound to */
+export type Mark = { f: number; kind: 'click' | 'key' | 'swing' | 'strike' | 'dive' | 'answer' }
 
-/** the frame each scene starts on, overlapping the one before by `crossfade` frames */
-export function sceneStarts(scenes: Pick<Scene, 'frames'>[], crossfade = 0): number[] {
-  const out: number[] = []
+const clamp = (x: number) => Math.max(0, Math.min(1, x))
+export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+export const easeOut = (t: number) => 1 - (1 - t) ** 4
+const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
+
+/** the frame each shot starts on, laid end to end */
+export function shotStarts(shots: { beats: number }[], beat: number): number[] {
   let t = 0
-  for (const s of scenes) { out.push(t); t += s.frames - crossfade }
-  return out
+  return shots.map((s) => { const at = t; t += s.beats * beat; return at })
+}
+export const totalFrames = (shots: { beats: number }[], beat: number) => shots.reduce((n, s) => n + s.beats * beat, 0)
+
+/** the camera on frame f: at rest on each key, easing between them; zoom moves in even ratios so it never lurches */
+export function cameraAt(keys: CameraKey[], f: number): { x: number; y: number; z: number } {
+  if (f <= keys[0].f) return keys[0]
+  const last = keys[keys.length - 1]
+  if (f >= last.f) return last
+  const i = keys.findIndex((k) => k.f > f), a = keys[i - 1], b = keys[i]
+  const k = smooth((f - a.f) / (b.f - a.f))
+  return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z * (b.z / a.z) ** k }
 }
 
-export function totalFrames(scenes: Pick<Scene, 'frames'>[], crossfade: number): number {
-  return scenes.reduce((n, s) => n + s.frames, 0) - crossfade * Math.max(0, scenes.length - 1)
+/** the page's offset that puts the camera's point mid-frame, held so the frame never runs off the page */
+export function framing(cam: { x: number; y: number; z: number }, w: number, h: number): { left: number; top: number } {
+  const hold = (c: number, size: number) => Math.min(0, Math.max(size - size * cam.z, size / 2 - c * cam.z))
+  return { left: hold(cam.x, w), top: hold(cam.y, h) }
 }
 
 /** where the cursor is on frame f, in a line between recorded points; null outside the track */
@@ -27,7 +44,8 @@ export function cursorAt(track: CursorPoint[], f: number): CursorPoint | null {
   return { f, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, down: a.down }
 }
 
-export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+/** a number counting up to its value, arriving (never overshooting) after `over` frames */
+export const countAt = (value: number, f: number, over: number) => Math.round(value * easeOut(clamp(f / over)))
 
 /** `frames` points from a to b, eased at both ends */
 export function pathBetween(a: [number, number], b: [number, number], frames: number): [number, number][] {

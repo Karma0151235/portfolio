@@ -107,7 +107,7 @@ export function TourLink() {
             </div>
             {/* the click that opened the player is the gesture that lets the film play with sound (play() follows it) */}
             <video ref={video} className={styles.video} src="/tour/tour.mp4" poster="/tour/poster.jpg" preload="none" controls={ready} playsInline />
-            <p className={styles.credit}>Music: “Baldachin” by Lee Rosevere (CC BY 4.0)</p>
+            <p className={styles.credit}>Music: “Reunited” by Kevin MacLeod, incompetech.com (CC BY 4.0)</p>
           </div>
         </div>,
         document.body,

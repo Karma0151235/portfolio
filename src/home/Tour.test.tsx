@@ -33,7 +33,7 @@ describe('the tour', () => {
   it('credits the music', async () => {
     render(<TourLink />)
     await userEvent.click(screen.getByRole('button', { name: /watch the tour/i }))
-    expect(screen.getByRole('dialog')).toHaveTextContent('Baldachin')
+    expect(screen.getByRole('dialog')).toHaveTextContent('Reunited')
   })
 
   it('closes on Escape and on Close, giving focus back to the link', async () => {

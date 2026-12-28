@@ -45,5 +45,6 @@ playwright-report/
 
 # the tour film: captured frames and renders
 /video/public/frames/
+/video/public/sfx/
 /video/out/
 /video/node_modules/

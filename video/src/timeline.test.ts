@@ -1,16 +1,48 @@
 import { describe, expect, it } from 'vitest'
-import { cursorAt, easeInOut, pathBetween, sceneStarts, totalFrames } from './timeline'
+import { BEAT, END_AT, FPS, SHOTS, VIEW } from './edit'
+import { cameraAt, countAt, cursorAt, easeInOut, framing, pathBetween, shotStarts, totalFrames } from './timeline'
 
-const three = [{ id: 'a', frames: 30 }, { id: 'b', frames: 60 }, { id: 'c', frames: 10 }]
-
-describe('the film timeline', () => {
-  it('starts each scene where the last ended, less the crossfade', () => {
-    expect(sceneStarts(three)).toEqual([0, 30, 90])
-    expect(sceneStarts(three, 10)).toEqual([0, 20, 70])
+describe('the edit', () => {
+  const starts = shotStarts(SHOTS, BEAT)
+  it('lays shots end to end', () => {
+    expect(shotStarts([{ beats: 8 }, { beats: 4 }, { beats: 2 }], 30)).toEqual([0, 240, 360])
   })
-  it('runs as long as its scenes, overlapped at each crossfade', () => {
-    expect(totalFrames(three, 10)).toBe(80)
-    expect(totalFrames(three, 0)).toBe(100)
+  it('runs just under the minute the site promises', () => {
+    const s = totalFrames(SHOTS, BEAT) / FPS
+    expect(s).toBeGreaterThan(50); expect(s).toBeLessThanOrEqual(60)
+  })
+  it('opens the run of projects where the music opens up, at 38 seconds', () => {
+    expect(starts[SHOTS.findIndex((s) => s.id === 'aegis')] / FPS).toBe(38)
+  })
+  it('has each shot named once, with its camera moves in order and inside the shot', () => {
+    expect(new Set(SHOTS.map((s) => s.id)).size).toBe(SHOTS.length)
+    for (const s of SHOTS) (s.camera ?? []).forEach((k, i, all) => {
+      expect(k.f).toBeLessThanOrEqual(s.beats * BEAT)
+      if (i) expect(k.f).toBeGreaterThan(all[i - 1].f)
+    })
+  })
+  it('leaves the end card up long enough to read', () => {
+    expect(SHOTS[SHOTS.length - 1].beats * BEAT - END_AT).toBeGreaterThanOrEqual(4 * FPS)
+  })
+})
+
+describe('the camera', () => {
+  const keys = [{ f: 0, x: 100, y: 100, z: 1 }, { f: 10, x: 300, y: 200, z: 4 }]
+  it('rests on its first and last keys', () => {
+    expect(cameraAt(keys, -5)).toMatchObject({ x: 100, z: 1 }); expect(cameraAt(keys, 99)).toMatchObject({ x: 300, z: 4 })
+  })
+  it('is half way, by ratio, at half time', () => {
+    const c = cameraAt(keys, 5)
+    expect(c.x).toBeCloseTo(200); expect(c.z).toBeCloseTo(2)
+  })
+  it('never shows past the edge of the page', () => {
+    expect(framing({ x: 0, y: 0, z: 2 }, 1280, 720)).toEqual({ left: 0, top: 0 })
+    expect(framing({ x: 1280, y: 720, z: 2 }, 1280, 720)).toEqual({ left: -1280, top: -720 })
+    for (const s of SHOTS) for (const k of s.camera ?? []) {
+      const { left, top } = framing(k, VIEW.w, VIEW.h)
+      expect(left).toBeLessThanOrEqual(0); expect(left + VIEW.w * k.z).toBeGreaterThanOrEqual(VIEW.w - 1e-6)
+      expect(top).toBeLessThanOrEqual(0); expect(top + VIEW.h * k.z).toBeGreaterThanOrEqual(VIEW.h - 1e-6)
+    }
   })
 })
 
@@ -30,7 +62,11 @@ describe('the cursor', () => {
   })
 })
 
-describe('easing', () => {
+describe('counting and easing', () => {
+  it('counts up to exactly the number, and stays there', () => {
+    expect(countAt(95, 0, 40)).toBe(0); expect(countAt(95, 40, 40)).toBe(95); expect(countAt(95, 400, 40)).toBe(95)
+    for (let f = 1; f <= 40; f++) expect(countAt(95, f, 40)).toBeGreaterThanOrEqual(countAt(95, f - 1, 40))
+  })
   it('starts at 0, ends at 1 and passes the middle at half way', () => {
     expect(easeInOut(0)).toBe(0); expect(easeInOut(1)).toBe(1); expect(easeInOut(0.5)).toBeCloseTo(0.5)
   })
