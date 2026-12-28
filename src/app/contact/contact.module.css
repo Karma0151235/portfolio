@@ -1,3 +1,7 @@
+/* who and where on the left, the letter on the right; on a narrow screen the letter comes straight after the title */
+.page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); column-gap: 72px; grid-template-rows: auto auto 1fr; }
+.letter { grid-column: 2; grid-row: 1 / span 2; padding-top: 128px; } /* and it ends level with the list */
+.links, .rest { grid-column: 1; align-self: start; }
 .links { list-style: none; margin-top: 48px; border-top: 1px solid var(--line); }
 .links li { display: grid; grid-template-columns: 140px 1fr; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .k { font: 11px var(--mono); color: var(--ink); text-transform: uppercase; letter-spacing: .06em; }
@@ -9,3 +13,4 @@
 .mark { display: inline-block; margin-top: 64px; font: 14px var(--mono); color: var(--ink); opacity: .3; text-decoration: none; padding: 8px; margin-left: -8px; transition: opacity .2s; }
 .mark:hover, .mark:focus-visible { opacity: 1; }
 @media (max-width: 560px) { .links li { grid-template-columns: 96px 1fr; } }
+@media (max-width: 900px) { .page { display: block; } .letter { padding-top: 72px; } }

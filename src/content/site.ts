@@ -6,7 +6,7 @@ export const site = {
   sub: 'Strategy, product and AI · Kuala Lumpur',
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? 'stephentee88@gmail.com',
   /** null until the user confirms publishing the PDF (it carries contact details) */
-  resume: '/stephen-tee-resume.pdf' as string | null,
+  resume: '/Stephen_Tee_Resume.pdf' as string | null,
   links: {
     linkedin: 'https://www.linkedin.com/in/stephen-tee-9297182a0/',
     github: 'https://github.com/Karma0151235',

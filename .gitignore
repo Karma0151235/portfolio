@@ -48,3 +48,6 @@ playwright-report/
 /video/public/sfx/
 /video/out/
 /video/node_modules/
+
+# copied from pdfjs-dist by scripts/pdfjs.mjs
+/public/pdfjs/

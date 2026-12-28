@@ -166,7 +166,7 @@ if (typeof window !== 'undefined') {
   const wake = () => { if (ctx && audioHeld()) unlockAudio() }
   for (const e of ['pointerdown', 'keydown']) window.addEventListener(e, wake, { capture: true, passive: true })
 }
-let last = -Infinity
+let last = -Infinity, lastKey = -Infinity
 const verbs = new Map<number, AudioBuffer>()
 export const NOTE_THROTTLE_MS = 120
 /** C major pentatonic, C4 up: any sequence of these sounds like a melody */
@@ -264,6 +264,19 @@ export const sound = {
     const ac = audio()
     if (ac.state !== 'running') void ac.resume().catch(() => {}) // rung by a tap, so this is a gesture
     bellVoice(ac, output(ac), 0.5 * NOTE_GAIN * sfx.level())
+  },
+  /** a key pressed while writing: one dry, very quiet pluck, short enough that fast typing stays a patter and not a chord */
+  key(i: number, soft = false) {
+    if (!sound.enabled() || typeof AudioContext === 'undefined' || sfx.level() === 0) return
+    const now = Date.now()
+    if (now - lastKey < 28) return
+    lastKey = now
+    const ac = audio(), t = ac.currentTime
+    if (ac.state !== 'running') void ac.resume().catch(() => {}) // a key press is a gesture
+    const o = ac.createOscillator(), g = ac.createGain(), len = soft ? 0.09 : 0.2
+    o.type = 'triangle'; o.frequency.value = SCALE[((i % SCALE.length) + SCALE.length) % SCALE.length] * (soft ? 0.5 : 1)
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((soft ? 0.035 : 0.05) * NOTE_GAIN * sfx.level(), t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + len)
+    o.connect(g).connect(output(ac)); o.start(t); o.stop(t + len + 0.02)
   },
   /**
    * A short note for an interaction. `i` picks a step of the pentatonic scale, so moving across items plays a melody;

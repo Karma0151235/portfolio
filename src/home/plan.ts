@@ -1,4 +1,4 @@
-export type RoomId = 'contact' | 'experience' | 'projects' | 'education' | 'treasury' | 'repository' | 'songschool' | 'tracingfloor' | 'liftingyard'
+export type RoomId = 'contact' | 'experience' | 'projects' | 'education' | 'treasury' | 'repository' | 'songschool' | 'tracingfloor' | 'liftingyard' | 'chess' | 'almonry'
 export type Room = {
   id: RoomId; label: string; index: string; href: string; h: number
   /** plan units (x 0..100, y 0..76): [x, y, w, h] */
@@ -27,6 +27,10 @@ export const ROOMS: Room[] = [
   // on its own to the south, across from the transept's end and in line with its west wall, where the masons would have
   // worked: the stone, the crane, and the powerlifting
   { id: 'liftingyard', label: 'Lifting Yard', index: '08', href: '/lifting-yard', rect: [50, 78, 18, 13], h: 4, tag: [61, 84.5, 14.6], tone: 1, aside: true },
+  // the west side of the cloister, off the south aisle: the one room where talking was allowed, and now where the chess is
+  { id: 'chess', label: 'Chess Parlour', index: '09', href: '/chess', rect: [7, 60, 15, 12], h: 6, tag: [14.5, 66, 11.6], tone: 0, aside: true },
+  // on the other side of the Song School: where things were given away to whoever needed them, and where the PDF editor is
+  { id: 'almonry', label: 'Almonry', index: '10', href: '/almonry', rect: [40, 6, 10, 10], h: 7, tone: 0, aside: true },
   { id: 'repository', label: 'Repository', index: '∗', href: '/repository', oct: [33, 71, 5.2], h: 7, hidden: true, tone: 0 },
 ]
 

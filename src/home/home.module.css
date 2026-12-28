@@ -20,6 +20,10 @@
 .cap { position: absolute; right: 22px; bottom: 18px; z-index: 3; font: 10.5px/1.6 var(--mono); color: var(--ink); opacity: .65; text-align: right; pointer-events: none; transition: opacity .35s; }
 .lbl { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; font: 10.5px/1.25 var(--mono); color: var(--ink); text-align: center; white-space: nowrap; will-change: transform; padding: 3px 7px 2px; border-radius: 4px; background: color-mix(in srgb, var(--paper-home) 90%, transparent); border: 1px solid rgb(var(--ink-rgb) / .18); letter-spacing: .04em; }
 .lbl b { display: block; font-weight: 400; }
+/* the five rooms that matter most are solid plates; the side rooms are named quietly, for whoever goes looking */
+.lbl[data-main] { z-index: 3; background: var(--ink); border-color: var(--ink); color: var(--on-ink); font-size: 11.5px; padding: 5px 9px 4px; }
+.lbl[data-main] b { font-weight: 500; }
+.lbl:not([data-main]) { border-color: transparent; font-size: 9.5px; padding: 2px 4px 1px; background: color-mix(in srgb, var(--paper-home) 72%, transparent); }
 .flying .copy { opacity: 0; transform: translateY(-6px); }
 .flying .nav, .flying .cap, .flying .lbl, .flying .corner { opacity: 0 !important; }
 .flying .nav { pointer-events: none; }
@@ -31,6 +35,7 @@
 .fallbackWrap { position: absolute; inset: 0; display: grid; place-items: center; padding: 160px 24px 100px; }
 .fallback { width: min(900px, 100%); height: auto; max-height: 100%; }
 .fbRoom path, .fbRoom rect, .fbRoom circle { fill: var(--surface); stroke: var(--ink); stroke-width: .35; transition: fill .2s; }
+.fbRoom[data-main] text { font-weight: 600; }
 .fbRoom text { font: 2.1px var(--mono); fill: var(--ink); text-anchor: middle; letter-spacing: .08em; }
 .fbRoom:hover path, .fbRoom:hover rect, .fbRoom:hover circle, .fbRoom:focus-visible rect { fill: rgb(var(--ink-rgb) / .06); }
 .fbHidden circle { stroke-opacity: .35; }
@@ -92,7 +97,7 @@
   .copy { right: 24px; }
   .links { gap: 8px; }
   .links .set, .links .cta { padding: 0 12px; }
-  .lbl { font-size: 9.5px; padding: 2px 5px 1px; }
+  .lbl[data-main] { font-size: 9.5px; padding: 3px 6px 2px; } .lbl:not([data-main]) { font-size: 8px; padding: 1px 3px; }
 }
 /* phones: the model is drawn small, so the hour names and the north mark would sit on the rooms' tags; the sun path
    keeps its dots and the sun */

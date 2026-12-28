@@ -17,6 +17,7 @@ import { archedWalls } from './arches'
 import { FIGURE_H, Walker, figureMesh, setPose } from './figures'
 import { VisitorLabel } from './VisitorLabel'
 import { BELFRY_AT, Pendulum, belfry } from './belfry'
+import { bishop } from './bishop'
 import { crane } from './crane'
 import { siteCircle, siteReach } from './site'
 import { BellCard, type BellStatus } from '@/bell/BellCard'
@@ -212,7 +213,8 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     }
     // the bell-cote by the west door: tap the bell to ring it
     const cote = belfry(cardMat, lineMat); ctx.add(cote.group)
-    const lift = crane(cardMat, lineMat); ctx.add(lift)
+    const crn = crane(cardMat, lineMat); ctx.add(crn)
+    const mitre = bishop(cardMat, lineMat); ctx.add(mitre)
     const swing = new Pendulum(reduced)
     // ?film: the tour capture is told where the bell stands on screen, so its cursor can ring it
     const film = new URLSearchParams(window.location.search).has('film'), bellAt = new Vector3()
@@ -233,10 +235,11 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
       g.scale.y = 0.001
       return L
     })
-    // pressing the crane opens the yard it stands in, not whatever is behind it: a box round it is what the pointer finds
-    {
+    // pressing the crane or the chess bishop opens the room it stands in, not whatever is behind it: a box round each is
+    // what the pointer finds
+    for (const [lift, id] of [[crn, 'liftingyard'], [mitre, 'chess']] as const) {
       const b = new Box3().setFromObject(lift), s = b.getSize(new Vector3()).divide(lift.scale), hit = new Mesh(new BoxGeometry(s.x, s.y, s.z), new MeshBasicMaterial({ visible: false }))
-      b.getCenter(hit.position).sub(lift.position).divide(lift.scale); hit.userData.live = live.find((L) => L.r.id === 'liftingyard'); lift.add(hit); pickables.push(hit)
+      b.getCenter(hit.position).sub(lift.position).divide(lift.scale); hit.userData.live = live.find((L) => L.r.id === id); lift.add(hit); pickables.push(hit)
     }
     ctx.scale.y = 0.001
 
@@ -636,7 +639,7 @@ export default function Model({ reduced, sky, from, lit, onFlying, onReady, bind
     <>
       <div ref={host} className={styles.gl} aria-hidden="true" data-ink-3d="" />
       {ROOMS.map((r, i) => (
-        <div key={r.id} ref={(n) => { labels.current[i] = n }} className={styles.lbl} aria-hidden="true" data-ink-live="">
+        <div key={r.id} ref={(n) => { labels.current[i] = n }} className={styles.lbl} data-main={r.aside || r.hidden ? undefined : ''} aria-hidden="true" data-ink-live="">
           <b>{r.label.toUpperCase()}</b>
         </div>
       ))}

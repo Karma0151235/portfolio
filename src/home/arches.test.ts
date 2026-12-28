@@ -16,19 +16,19 @@ describe('arched doorways', () => {
     expect(west.a[1] + (Math.sign(west.b[1] - west.a[1]) * ops[0].at)).toBeCloseTo(38, 5)
   })
 
-  it('opens the nave wherever a route leaves it: west, east, and into the north aisle twice', () => {
+  it('opens the nave wherever a route leaves it: west, east, into the north aisle three times and the south once', () => {
     const walls = rectWalls(room('experience').rect!, 0.7, 11)
     const count = (pred: (w: (typeof walls)[number]) => boolean) => walls.filter(pred).reduce((n, w) => n + openings(w, segs).length, 0)
     expect(count((w) => w.a[0] === 7 && w.b[0] === 7)).toBe(1) // west, from the porch
     expect(count((w) => w.a[0] === 50 && w.b[0] === 50)).toBe(1) // east, into the crossing
-    expect(count((w) => w.a[1] === 22 && w.b[1] === 22)).toBe(2) // north, to the Tracing Floor and the Song School
-    expect(count((w) => w.a[1] === 54 && w.b[1] === 54)).toBe(0) // south: nowhere to go (the Repository stays hidden)
+    expect(count((w) => w.a[1] === 22 && w.b[1] === 22)).toBe(3) // north, to the Tracing Floor and the Song School
+    expect(count((w) => w.a[1] === 54 && w.b[1] === 54)).toBe(1) // south, to the Chess Parlour (the Repository stays hidden)
   })
 
   it('opens both slabs of a shared wall, and the aisle walls the routes pass through', () => {
     const aisle = CONTEXT_WALLS[0]
     const n = rectWalls(aisle.rect, 0.6, aisle.h).reduce((s, w) => s + openings(w, segs).length, 0)
-    expect(n).toBe(4) // two routes, each through the aisle's south and north walls
+    expect(n).toBe(6) // two routes, each through the aisle's south and north walls
   })
 
   it('gives low walls a doorway a figure fits through, and tall walls a proportioned one', () => {

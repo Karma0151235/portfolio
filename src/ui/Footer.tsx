@@ -6,6 +6,7 @@ import { FooterSheet } from './FooterSheet'
 const ROOMS: Record<string, [string, string]> = {
   experience: ['A', 'Experience'], projects: ['B', 'Projects'], education: ['C', 'Education'], treasury: ['D', 'Treasury'],
   repository: ['E', 'Repository'], contact: ['F', 'Contact'], 'song-school': ['G', 'Song School'], 'tracing-floor': ['H', 'Tracing Floor'], 'lifting-yard': ['J', 'Lifting Yard'],
+  chess: ['K', 'Chess Parlour'], almonry: ['L', 'Almonry'],
   resume: ['R', 'Résumé'], drawings: ['S', 'Drawing set'], privacy: ['P', 'Privacy'],
 }
 

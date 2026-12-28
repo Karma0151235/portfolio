@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const ROUTES = ['/', '/experience', '/projects', '/education', '/treasury', '/contact', '/repository', '/resume', '/song-school', '/tracing-floor', '/lifting-yard', '/drawings',
+const ROUTES = ['/', '/experience', '/projects', '/education', '/treasury', '/contact', '/repository', '/resume', '/song-school', '/tracing-floor', '/lifting-yard', '/chess', '/almonry', '/drawings',
   '/experience/junzo', '/experience/ambank', '/experience/axium',
   '/projects/finintel', '/projects/aegis', '/projects/terang', '/projects/minto', '/projects/maustudy', '/projects/mst']
 
@@ -163,8 +163,9 @@ test('the résumé turns to its source and fits a phone', async ({ page }) => {
   await expect(page.getByText('\\begin').last()).toBeVisible()
   await page.getByRole('button', { name: 'drawing' }).click()
   await expect(page.getByRole('heading', { name: 'Stephen Tee Wei Xin' })).toBeVisible()
-  const pdf = await page.request.get('/stephen-tee-resume.pdf')
+  const pdf = await page.request.get('/Stephen_Tee_Resume.pdf')
   expect(pdf.headers()['content-type']).toContain('pdf')
+  expect((await page.request.get('/stephen-tee-resume.pdf')).url()).toContain('/Stephen_Tee_Resume.pdf') // the old address still works
   expect(errors).toEqual([])
 })
 
@@ -424,4 +425,64 @@ test('under the logos of where I worked, the schools: the degrees, the current o
   expect(hrefs).toEqual(['um', 'lancaster', 'lancaster', 'stpauls', 'ecole42'].map((id) => `/education?open=${id}`))
   await page.goto('/education?open=stpauls')
   await expect(page.locator('section[aria-label="Education"] [aria-live]').getByRole('heading', { name: /St. Paul/ })).toBeVisible()
+})
+
+test('a letter from the Contact room: it asks how to reply, the dove takes it, and the thanks stays', async ({ page }) => {
+  const posts: string[] = []
+  await page.route('**/api/letter', (r) => { posts.push(r.request().postData() ?? ''); return r.fulfill({ json: { ok: true } }) })
+  await page.goto('/contact')
+  const send = page.getByRole('button', { name: /^Send/ })
+  await expect(async () => {
+    await page.getByRole('textbox', { name: 'Write to me' }).fill('Hello from a test')
+    await expect(page.getByRole('textbox', { name: 'Your name' })).toBeVisible({ timeout: 500 })
+  }).toPass()
+  await page.getByRole('textbox', { name: 'Your name' }).fill('Aisha')
+  await send.click()
+  await expect(page.getByText('Add an email or phone number so I can reply.')).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Email or phone' })).toBeFocused()
+  await page.keyboard.type('aisha@firm.co'); await page.keyboard.press('Enter')
+  await expect(page.locator('[data-dove]')).toHaveCount(1)
+  await expect(page.getByRole('heading', { name: 'Thanks, Aisha.' })).toBeVisible()
+  await expect(page.locator('[data-dove]')).toHaveCount(0)
+  expect(JSON.parse(posts[0])).toEqual({ name: 'Aisha', contact: 'aisha@firm.co', message: 'Hello from a test' })
+})
+
+test('chess: the opponent answers a move, shows what it weighed up, and each visit starts a new game', async ({ page }) => {
+  await page.goto('/chess')
+  await page.locator('[data-sq=e2]').click(); await page.locator('[data-sq=e4]').click()
+  const moves = page.getByRole('list', { name: 'Moves' }).getByRole('listitem')
+  await expect(moves).toHaveCount(2, { timeout: 20_000 })
+  await expect(page.getByText(/positions looked at/)).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(moves).toHaveCount(0)
+  await page.locator('[data-sq=e2]').click(); await page.locator('[data-sq=e4]').click()
+  await expect(moves).toHaveCount(2, { timeout: 20_000 })
+  await page.reload()
+  await expect(page.locator('[data-sq=e2]')).toBeVisible()
+  await expect(moves).toHaveCount(0)
+})
+
+test('almonry: change a line of a PDF, move a page without opening it, and save, sending nothing anywhere', async ({ page }) => {
+  const sent: string[] = []
+  page.on('request', (r) => { if (r.method() === 'POST' && !/visits|_vercel/.test(r.url())) sent.push(r.url()) })
+  await page.goto('/almonry')
+  await page.getByRole('button', { name: /try it on my résumé/ }).click()
+  await page.getByRole('button', { name: /^Page 1\./ }).click()
+  await page.getByRole('button', { name: 'Change text' }).click()
+  await page.getByRole('button', { name: 'Change: Stephen Tee Wei Xin' }).click()
+  const box = page.getByRole('textbox', { name: 'Text on the page' })
+  await expect(box).toBeFocused()
+  await box.fill('Someone Else'); await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'All pages' }).click()
+  await page.getByRole('button', { name: 'Add a blank page' }).click()
+  const pages = page.locator('ol > li').filter({ has: page.getByRole('checkbox') })
+  await expect(pages).toHaveCount(2)
+  await page.waitForTimeout(700) // the desk scrolls into place
+  const a = (await pages.nth(1).boundingBox())!, b = (await pages.nth(0).boundingBox())!
+  await page.mouse.move(a.x + 60, a.y + 60); await page.mouse.down(); await page.mouse.move(b.x + 10, b.y + 80, { steps: 6 }); await page.mouse.up()
+  await expect(pages.nth(1).locator('svg').first()).toContainText('Someone Else')
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save PDF' }).click()])
+  expect(file.suggestedFilename()).toBe('Stephen_Tee_Resume-edited.pdf')
+  await expect(page.getByRole('status')).toContainText('2 pages')
+  expect(sent).toEqual([])
 })

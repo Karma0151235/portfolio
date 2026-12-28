@@ -5,11 +5,11 @@ const dev = process.env.NODE_ENV !== 'production'
 /**
  * The content policy: everything from this origin, plus the few things embedded from elsewhere (the Scratch game,
  * the demo films, and the live sites of three projects). Inline scripts and styles stay allowed for Next's own
- * bootstrapping; nothing may frame this site.
+ * bootstrapping, and WebAssembly for the chess engine and the PDF reader; nothing may frame this site.
  */
 const CSP = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -44,6 +44,8 @@ const nextConfig = {
     return [
       { source: '/work', destination: '/projects', permanent: true },
       { source: '/work/:slug', destination: '/projects/:slug', permanent: true },
+      // the résumé's old address, for links already sent out
+      { source: '/stephen-tee-resume.pdf', destination: '/Stephen_Tee_Resume.pdf', permanent: true },
       // the Music Room's instruments moved into the Song School
       { source: '/music-room', destination: '/song-school', permanent: true },
     ]

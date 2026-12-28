@@ -101,6 +101,18 @@ export function buildIndex(): Entry[] {
       strong: 'powerlifting lifting gym hobby hobbies squat bench deadlift strength training sport fitness outside work',
       text: 'powerlifting barbell coach meet competition log',
     },
+    {
+      id: 'chess', room: 'chess', href: '/chess', cite: 'Chess Parlour', name: 'Chess Parlour',
+      answer: '**You can play chess here**: against Stockfish, running in your own browser, at four levels, with what it is thinking drawn on the board.',
+      strong: 'chess game play stockfish engine board parlour fun',
+      text: 'opponent level novice monk prior abbot',
+    },
+    {
+      id: 'almonry', room: 'almonry', href: '/almonry', cite: 'Almonry', name: 'Almonry',
+      answer: '**There is a free PDF editor in the Almonry**: change, sign, merge, split and fill in PDFs. The files never leave your browser.',
+      strong: 'pdf editor tool tools free useful edit merge split sign fill form almonry',
+      text: 'document pages adobe acrobat utility',
+    },
   ]
   return [...about, ...stories, ...awards, ...studies]
 }
